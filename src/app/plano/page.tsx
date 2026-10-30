@@ -2,9 +2,18 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { FormPerfil } from "@/components/FormPerfil";
-import { diasAte, gerarCronograma } from "@/lib/plano";
+import {
+  dataCurta,
+  dataDoConcurso,
+  diasAte,
+  fimDoSemestre,
+  gerarCronograma,
+  provasDaMateria,
+  proximasProvas,
+  textoDias,
+} from "@/lib/plano";
 import { adicionar, atualizar, remover, useColecao, usePerfil } from "@/lib/store";
-import { CORES, DIAS_SEMANA, type Materia } from "@/lib/tipos";
+import { CORES, DIAS_SEMANA, type Materia, type Prova } from "@/lib/tipos";
 import { formatarMinutos } from "@/lib/indice";
 
 export default function PlanoPage() {
@@ -12,7 +21,9 @@ export default function PlanoPage() {
   const { itens: materias } = useColecao("materia");
   const cronograma = useMemo(() => (perfil ? gerarCronograma(perfil, materias) : null), [perfil, materias]);
   const concurseiro = perfil?.modo === "concurseiro";
-  const restam = diasAte(perfil?.dataProva);
+  const diasConcurso = diasAte(dataDoConcurso(perfil));
+  const diasSemestre = diasAte(fimDoSemestre(perfil));
+  const provas = useMemo(() => (concurseiro ? [] : proximasProvas(materias)), [concurseiro, materias]);
 
   return (
     <div className="space-y-8">
@@ -27,64 +38,126 @@ export default function PlanoPage() {
         <SecaoMaterias concurseiro={concurseiro} />
       </div>
 
+      {provas.length > 0 && (
+        <section className="cartao" aria-labelledby="titulo-provas">
+          <h2 id="titulo-provas" className="font-titulo text-xl font-semibold">
+            Próximas provas
+          </h2>
+          <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {provas.slice(0, 9).map((p) => (
+              <li
+                key={`${p.materia.id}-${p.data}-${p.nome}`}
+                className={`flex items-center gap-3 rounded-2xl border p-3 ${p.dias <= 14 ? "border-ambar/40 bg-ambar-claro" : "border-linha"}`}
+              >
+                <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-superficie py-1 leading-tight">
+                  <span className="font-titulo text-lg font-bold">{dataCurta(p.data, { day: "2-digit" })}</span>
+                  <span className="text-xs uppercase text-tinta-suave">{dataCurta(p.data, { month: "short" }).replace(".", "")}</span>
+                </span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.materia.dados.cor }} aria-hidden="true" />
+                    <span className="truncate">{p.materia.dados.nome}</span>
+                  </span>
+                  <span className={`block text-sm ${p.dias <= 14 ? "font-semibold text-ambar" : "text-tinta-suave"}`}>
+                    {p.nome || "Prova"} · {textoDias(p.dias)}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          {provas.length > 9 && <p className="mt-3 text-sm text-tinta-suave">e mais {provas.length - 9} provas depois.</p>}
+        </section>
+      )}
+
       <section className="cartao" aria-labelledby="titulo-cronograma">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2 id="titulo-cronograma" className="font-titulo text-xl font-semibold">
             3. Cronograma da semana
           </h2>
-          {restam !== null && restam >= 0 && (
-            <p className="etiqueta bg-ambar-claro text-ambar">
-              {restam === 0 ? "A prova é hoje!" : `Faltam ${restam} dias para a prova`}
-            </p>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {concurseiro && diasConcurso !== null && diasConcurso >= 0 && (
+              <p className="etiqueta bg-ambar-claro text-ambar">
+                {diasConcurso === 0 ? "A prova é hoje!" : `Faltam ${diasConcurso} dias para a prova`}
+              </p>
+            )}
+            {!concurseiro && provas[0] && (
+              <p className="etiqueta bg-ambar-claro text-ambar">
+                Próxima prova: {provas[0].materia.dados.nome} ({provas[0].nome || "Prova"}) {textoDias(provas[0].dias)}
+              </p>
+            )}
+            {!concurseiro && diasSemestre !== null && diasSemestre >= 0 && (
+              <p className="etiqueta bg-destaque-claro text-destaque-forte">
+                {diasSemestre === 0 ? "O semestre termina hoje" : `Semestre termina em ${diasSemestre} dias`}
+              </p>
+            )}
+          </div>
         </div>
         {!perfil ? (
           <p className="subtitulo mt-3">Salve seu perfil para gerar o cronograma.</p>
         ) : !materias.length ? (
           <p className="subtitulo mt-3">Cadastre ao menos uma matéria.</p>
         ) : (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-            {DIAS_SEMANA.map((nome, d) => {
-              const blocos = cronograma?.[d];
-              if (!blocos) return null;
-              const total = blocos.reduce((t, b) => t + b.minutos, 0);
-              return (
-                <div key={nome} className="rounded-xl border border-linha p-3">
-                  <h3 className="flex items-baseline justify-between font-bold">
-                    {nome} <span className="text-xs font-normal text-tinta-suave">{formatarMinutos(total)}</span>
-                  </h3>
-                  <ul className="mt-2 space-y-2">
-                    {blocos.map((b, i) => (
-                      <li key={i} className="rounded-lg border-l-4 bg-papel p-2 text-sm" style={{ borderLeftColor: b.cor }}>
-                        <span className="block font-semibold">{b.nome}</span>
-                        <span className="text-tinta-suave">
-                          {b.minutos} min · {b.tipo}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
+          <>
+            {!concurseiro && (
+              <p className="subtitulo mt-1 text-sm">Disciplinas com prova nos próximos 14 dias ganham o dobro de tempo.</p>
+            )}
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+              {DIAS_SEMANA.map((nome, d) => {
+                const blocos = cronograma?.[d];
+                if (!blocos) return null;
+                const total = blocos.reduce((t, b) => t + b.minutos, 0);
+                return (
+                  <div key={nome} className="rounded-xl border border-linha p-3">
+                    <h3 className="flex items-baseline justify-between font-bold">
+                      {nome} <span className="text-xs font-normal text-tinta-suave">{formatarMinutos(total)}</span>
+                    </h3>
+                    <ul className="mt-2 space-y-2">
+                      {blocos.map((b, i) => (
+                        <li key={i} className="rounded-lg border-l-4 bg-papel p-2 text-sm" style={{ borderLeftColor: b.cor }}>
+                          <span className="block font-semibold">{b.nome}</span>
+                          <span className="text-tinta-suave">
+                            {b.minutos} min · {b.tipo}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </section>
     </div>
   );
 }
 
+const MATERIA_VAZIA: Materia = { nome: "", peso: 3, cor: CORES[0], provas: [] };
+
 function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
   const { itens: materias } = useColecao("materia");
-  const [nova, setNova] = useState<Materia>({ nome: "", peso: 3, cor: CORES[0] });
+  const [nova, setNova] = useState<Materia>(MATERIA_VAZIA);
   const [editando, setEditando] = useState<string | null>(null);
+  const provas = nova.provas ?? [];
+
+  function mudarProva(i: number, p: Partial<Prova>) {
+    setNova({ ...nova, provas: provas.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+  }
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
     if (!nova.nome.trim()) return;
-    if (editando) await atualizar("materia", editando, nova);
-    else await adicionar("materia", nova);
+    // provas sem data são descartadas; dataProva (formato antigo) já foi migrada para `provas` ao editar
+    const dados: Materia = {
+      ...nova,
+      nome: nova.nome.trim(),
+      provas: provas.filter((p) => p.data).map((p) => ({ nome: p.nome.trim(), data: p.data })),
+      dataProva: undefined,
+    };
+    if (editando) await atualizar("materia", editando, dados);
+    else await adicionar("materia", dados);
     setEditando(null);
-    setNova({ nome: "", peso: 3, cor: CORES[(materias.length + 1) % CORES.length] });
+    setNova({ ...MATERIA_VAZIA, cor: CORES[(materias.length + 1) % CORES.length] });
   }
 
   return (
@@ -118,21 +191,51 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
             ))}
           </select>
         </div>
+
         {!concurseiro && (
-          <div>
-            <label htmlFor="mat-prova" className="rotulo">
-              Data da próxima prova
-            </label>
-            <input
-              id="mat-prova"
-              type="date"
-              className="campo"
-              value={nova.dataProva ?? ""}
-              onChange={(e) => setNova({ ...nova, dataProva: e.target.value || undefined })}
-            />
-          </div>
+          <fieldset className="sm:col-span-2">
+            <legend className="rotulo">Provas e avaliações</legend>
+            {provas.length > 0 && (
+              <ul className="mb-2 space-y-2">
+                {provas.map((p, i) => (
+                  <li key={i} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] gap-2">
+                    <input
+                      className="campo"
+                      aria-label={`Nome da avaliação ${i + 1}`}
+                      placeholder="P1, Trabalho…"
+                      value={p.nome}
+                      onChange={(e) => mudarProva(i, { nome: e.target.value })}
+                    />
+                    <input
+                      type="date"
+                      className="campo"
+                      aria-label={`Data da avaliação ${i + 1}`}
+                      value={p.data}
+                      onChange={(e) => mudarProva(i, { data: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="btn-perigo min-h-11 px-3"
+                      onClick={() => setNova({ ...nova, provas: provas.filter((_, j) => j !== i) })}
+                    >
+                      <span aria-hidden="true">✕</span>
+                      <span className="sr-only">Remover avaliação {i + 1}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button
+              type="button"
+              className="btn-secundario min-h-10 text-sm"
+              onClick={() => setNova({ ...nova, provas: [...provas, { nome: `P${provas.length + 1}`, data: "" }] })}
+            >
+              + Adicionar prova
+            </button>
+          </fieldset>
         )}
-        <fieldset className={concurseiro ? "sm:col-span-2" : ""}>
+
+        <fieldset className="sm:col-span-2">
           <legend className="rotulo">Cor</legend>
           <div className="flex flex-wrap gap-2">
             {CORES.map((c, i) => (
@@ -158,7 +261,7 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
               className="btn-secundario"
               onClick={() => {
                 setEditando(null);
-                setNova({ nome: "", peso: 3, cor: CORES[0] });
+                setNova(MATERIA_VAZIA);
               }}
             >
               Cancelar
@@ -170,22 +273,31 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
       {materias.length > 0 && (
         <ul className="divide-y divide-linha">
           {materias.map((m) => {
-            const dias = diasAte(m.dados.dataProva);
+            const futuras = provasDaMateria(m.dados)
+              .map((p) => ({ ...p, dias: diasAte(p.data)! }))
+              .filter((p) => p.dias >= 0);
             return (
-              <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
+              <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
                 <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: m.dados.cor }} aria-hidden="true" />
-                <span className="font-semibold">{m.dados.nome}</span>
+                <span className="mr-1 font-semibold">{m.dados.nome}</span>
                 <span className="etiqueta bg-destaque-claro text-destaque-forte">peso {m.dados.peso}</span>
-                {dias !== null && dias >= 0 && (
-                  <span className={`etiqueta ${dias <= 14 ? "bg-ambar-claro text-ambar" : "bg-papel text-tinta-suave"}`}>prova em {dias}d</span>
-                )}
+                {!concurseiro &&
+                  futuras.slice(0, 3).map((p) => (
+                    <span
+                      key={p.data + p.nome}
+                      className={`etiqueta ${p.dias <= 14 ? "bg-ambar-claro text-ambar" : "bg-papel text-tinta-suave"}`}
+                    >
+                      {p.nome || "Prova"} · {dataCurta(p.data)}
+                    </span>
+                  ))}
+                {!concurseiro && futuras.length > 3 && <span className="etiqueta bg-papel text-tinta-suave">+{futuras.length - 3}</span>}
                 <span className="ml-auto flex gap-1">
                   <button
                     type="button"
                     className="btn-secundario min-h-9 px-3 text-sm"
                     onClick={() => {
                       setEditando(m.id);
-                      setNova(m.dados);
+                      setNova({ ...m.dados, provas: provasDaMateria(m.dados), dataProva: undefined });
                     }}
                   >
                     Editar<span className="sr-only"> {m.dados.nome}</span>

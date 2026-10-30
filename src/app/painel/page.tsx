@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { Avatar } from "@/components/Avatar";
 import { AnelIndice, BarraProgresso } from "@/components/Graficos";
 import { calcularIndice, formatarMinutos, rotuloIndice } from "@/lib/indice";
-import { diasAte, gerarCronograma } from "@/lib/plano";
+import { dataDoConcurso, diasAte, gerarCronograma, proximasProvas, textoDias } from "@/lib/plano";
 import { useColecao, usePerfil } from "@/lib/store";
 import { DIAS_SEMANA } from "@/lib/tipos";
 
@@ -19,7 +19,10 @@ export default function PainelPage() {
   const r = useMemo(() => calcularIndice(perfil, sessoes, tentativas), [perfil, sessoes, tentativas]);
   const hoje = new Date().getDay();
   const blocosHoje = useMemo(() => (perfil ? gerarCronograma(perfil, materias)[hoje] ?? [] : []), [perfil, materias, hoje]);
-  const restam = diasAte(perfil?.dataProva);
+  // concurseiro: a prova do concurso; universitário: a próxima prova entre as disciplinas
+  const proxima = useMemo(() => (perfil?.modo === "universitario" ? proximasProvas(materias)[0] ?? null : null), [perfil, materias]);
+  const restam = perfil?.modo === "concurseiro" ? diasAte(dataDoConcurso(perfil)) : proxima?.dias ?? null;
+  const textoProva = proxima ? `${proxima.materia.dados.nome} (${proxima.nome || "Prova"})` : "a prova";
   const pendentes = questionarios.filter((q) => !tentativas.some((t) => t.dados.questionarioId === q.id));
 
   if (!carregando && !perfil) {
@@ -43,13 +46,17 @@ export default function PainelPage() {
           <h1 className="titulo-pagina">{perfil?.nome ? `Olá, ${perfil.nome.split(" ")[0]}!` : "Seu painel"}</h1>
           <p className="subtitulo">
             {perfil?.objetivo ? `${perfil.objetivo} · ` : ""}
-            {restam !== null && restam >= 0 ? `${restam} dias até a prova` : "Mantenha a constância, um dia de cada vez."}
+            {restam !== null && restam >= 0
+              ? `${proxima ? "Próxima prova: " : ""}${textoProva} ${textoDias(restam)}`
+              : "Mantenha a constância, um dia de cada vez."}
           </p>
         </div>
         {restam !== null && restam >= 0 && (
-          <div className="cartao rounded-2xl px-5 py-3 text-center">
+          <div className="cartao max-w-48 rounded-2xl px-5 py-3 text-center">
             <p className="font-titulo text-3xl font-extrabold text-ambar">{restam}</p>
-            <p className="text-xs font-semibold text-tinta-suave">dias para a prova</p>
+            <p className="text-xs font-semibold text-tinta-suave">
+              {restam === 1 ? "dia" : "dias"} para {proxima ? <span className="block truncate">{proxima.materia.dados.nome}</span> : "a prova"}
+            </p>
           </div>
         )}
       </header>

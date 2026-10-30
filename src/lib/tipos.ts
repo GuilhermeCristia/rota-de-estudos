@@ -5,7 +5,8 @@ export interface Perfil {
   modo: Modo;
   metaHorasSemana: number;
   diasDisponiveis: number[]; // 0 = domingo ... 6 = sábado
-  dataProva?: string; // ISO (concurso ou próxima prova)
+  dataProva?: string; // ISO; concurseiros: data da prova do concurso (perfis antigos de universitário guardavam aqui o fim do semestre)
+  fimSemestre?: string; // ISO; universitários
   objetivo?: string; // ex.: "TCE-MA Auditor" ou "Engenharia de Software - 6º período"
   avatarCor?: string; // uma das CORES_AVATAR
   bio?: string;
@@ -15,7 +16,13 @@ export interface Materia {
   nome: string;
   peso: number; // 1 a 5 (prioridade / peso no edital)
   cor: string;
-  dataProva?: string; // universitários: data da prova da disciplina
+  provas?: Prova[]; // universitários: provas da disciplina no semestre
+  dataProva?: string; // legado (uma única prova); lido por provasDaMateria()
+}
+
+export interface Prova {
+  nome: string; // ex.: "P1", "Trabalho", "Final"
+  data: string; // ISO (AAAA-MM-DD)
 }
 
 export interface Sessao {

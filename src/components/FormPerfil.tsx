@@ -22,7 +22,14 @@ export function FormPerfil({ titulo, completo = false }: { titulo: ReactNode; co
   const [salvo, setSalvo] = useState(false);
 
   useEffect(() => {
-    if (perfil) setForm({ ...PERFIL_PADRAO, ...perfil });
+    if (!perfil) return;
+    const f = { ...PERFIL_PADRAO, ...perfil };
+    // perfis antigos de universitário guardavam o fim do semestre em dataProva
+    if (f.modo === "universitario" && f.dataProva && !f.fimSemestre) {
+      f.fimSemestre = f.dataProva;
+      f.dataProva = undefined;
+    }
+    setForm(f);
   }, [perfil]);
 
   const concurseiro = form.modo === "concurseiro";
@@ -133,16 +140,37 @@ export function FormPerfil({ titulo, completo = false }: { titulo: ReactNode; co
           />
         </div>
         <div>
-          <label htmlFor="prova" className="rotulo">
-            {concurseiro ? "Data da prova" : "Fim do semestre (opcional)"}
-          </label>
-          <input
-            id="prova"
-            type="date"
-            className="campo"
-            value={form.dataProva ?? ""}
-            onChange={(e) => setForm({ ...form, dataProva: e.target.value || undefined })}
-          />
+          {concurseiro ? (
+            <>
+              <label htmlFor="prova" className="rotulo">
+                Data da prova do concurso
+              </label>
+              <input
+                id="prova"
+                type="date"
+                className="campo"
+                value={form.dataProva ?? ""}
+                onChange={(e) => setForm({ ...form, dataProva: e.target.value || undefined })}
+              />
+            </>
+          ) : (
+            <>
+              <label htmlFor="fim-semestre" className="rotulo">
+                Fim do semestre <span className="font-normal text-tinta-suave">(opcional)</span>
+              </label>
+              <input
+                id="fim-semestre"
+                type="date"
+                className="campo"
+                aria-describedby="dica-semestre"
+                value={form.fimSemestre ?? ""}
+                onChange={(e) => setForm({ ...form, fimSemestre: e.target.value || undefined })}
+              />
+              <p id="dica-semestre" className="mt-1 text-sm text-tinta-suave">
+                As datas de prova ficam em cada disciplina.
+              </p>
+            </>
+          )}
         </div>
         {completo && (
           <div className="sm:col-span-2">
