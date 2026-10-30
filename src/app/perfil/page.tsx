@@ -68,7 +68,7 @@ export default function PerfilPage() {
   async function exportar() {
     setExportando(true);
     try {
-      const tipos: TipoRegistro[] = ["perfil", "materia", "sessao", "mapa", "questionario", "tentativa"];
+      const tipos: TipoRegistro[] = ["perfil", "materia", "sessao", "mapa", "questionario", "tentativa", "anexo", "anotacao"];
       const dados = Object.fromEntries(await Promise.all(tipos.map(async (t) => [t, await listar(t)] as const)));
       const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" }));
       const a = document.createElement("a");

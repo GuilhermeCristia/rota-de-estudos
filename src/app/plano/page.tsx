@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { FormPerfil } from "@/components/FormPerfil";
+import { removerMateria } from "@/lib/anexos";
 import {
   dataCurta,
   dataDoConcurso,
@@ -12,7 +14,7 @@ import {
   proximasProvas,
   textoDias,
 } from "@/lib/plano";
-import { adicionar, atualizar, remover, useColecao, usePerfil } from "@/lib/store";
+import { adicionar, atualizar, useColecao, usePerfil } from "@/lib/store";
 import { CORES, DIAS_SEMANA, type Materia, type Prova } from "@/lib/tipos";
 import { formatarMinutos } from "@/lib/indice";
 
@@ -134,8 +136,14 @@ export default function PlanoPage() {
 
 const MATERIA_VAZIA: Materia = { nome: "", peso: 3, cor: CORES[0], provas: [] };
 
+function contar(itens: { dados: { materiaId: string } }[], materiaId: string) {
+  return itens.filter((x) => x.dados.materiaId === materiaId).length;
+}
+
 function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
   const { itens: materias } = useColecao("materia");
+  const { itens: anexos } = useColecao("anexo");
+  const { itens: anotacoes } = useColecao("anotacao");
   const [nova, setNova] = useState<Materia>(MATERIA_VAZIA);
   const [editando, setEditando] = useState<string | null>(null);
   const provas = nova.provas ?? [];
@@ -279,7 +287,9 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
             return (
               <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
                 <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: m.dados.cor }} aria-hidden="true" />
-                <span className="mr-1 font-semibold">{m.dados.nome}</span>
+                <Link href={`/disciplinas/${m.id}`} className="mr-1 font-semibold underline-offset-4 hover:text-destaque hover:underline">
+                  {m.dados.nome}
+                </Link>
                 <span className="etiqueta bg-destaque-claro text-destaque-forte">peso {m.dados.peso}</span>
                 {!concurseiro &&
                   futuras.slice(0, 3).map((p) => (
@@ -291,6 +301,9 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
                     </span>
                   ))}
                 {!concurseiro && futuras.length > 3 && <span className="etiqueta bg-papel text-tinta-suave">+{futuras.length - 3}</span>}
+                <Link href={`/disciplinas/${m.id}`} className="etiqueta bg-papel text-tinta-suave hover:text-destaque">
+                  {contar(anexos, m.id)} {contar(anexos, m.id) === 1 ? "PDF" : "PDFs"} · {contar(anotacoes, m.id)} {contar(anotacoes, m.id) === 1 ? "anotação" : "anotações"}
+                </Link>
                 <span className="ml-auto flex gap-1">
                   <button
                     type="button"
@@ -305,7 +318,9 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
                   <button
                     type="button"
                     className="btn-perigo min-h-9 px-3 text-sm"
-                    onClick={() => confirm(`Remover "${m.dados.nome}"?`) && remover("materia", m.id)}
+                    onClick={() =>
+                      confirm(`Remover "${m.dados.nome}"? Os PDFs e anotações desta disciplina também serão apagados.`) && removerMateria(m.id)
+                    }
                   >
                     Remover<span className="sr-only"> {m.dados.nome}</span>
                   </button>

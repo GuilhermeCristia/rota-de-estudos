@@ -66,6 +66,23 @@ export interface Tentativa {
   data: string;
 }
 
+/** PDF de apoio de uma disciplina. O arquivo fica no Supabase Storage (logado) ou no IndexedDB (modo local). */
+export interface Anexo {
+  materiaId: string;
+  nome: string;
+  tamanho: number; // bytes
+  local: boolean; // true = IndexedDB deste navegador
+  caminho: string; // caminho no bucket ou chave no IndexedDB
+}
+
+export interface Anotacao {
+  materiaId: string;
+  texto: string;
+  data: string; // ISO
+  editadaEm?: string;
+  anexoId?: string; // anotação sobre um PDF específico
+}
+
 export interface MapaTipos {
   perfil: Perfil;
   materia: Materia;
@@ -73,6 +90,8 @@ export interface MapaTipos {
   mapa: MapaMental;
   questionario: Questionario;
   tentativa: Tentativa;
+  anexo: Anexo;
+  anotacao: Anotacao;
 }
 
 export type TipoRegistro = keyof MapaTipos;

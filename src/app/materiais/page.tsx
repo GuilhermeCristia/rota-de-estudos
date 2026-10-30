@@ -5,7 +5,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { MapaMental } from "@/components/MapaMental";
 import { gerarMapaLocal, gerarQuestoesLocal } from "@/lib/gerador";
 import { extrairTextoPdf } from "@/lib/pdf";
-import { adicionar, remover, useColecao, usePerfil } from "@/lib/store";
+import { baixarAnexo } from "@/lib/anexos";
+import { adicionar, listar, remover, useColecao, usePerfil } from "@/lib/store";
 import type { NoMapa, Questao } from "@/lib/tipos";
 
 type Etapa = { tipo: "ocioso" } | { tipo: "lendo"; pagina: number; total: number } | { tipo: "gerando" } | { tipo: "erro"; msg: string };
@@ -35,6 +36,26 @@ export default function MateriaisPage() {
   useEffect(() => {
     if (!selecionado && mapas.length) setSelecionado(mapas[mapas.length - 1].id);
   }, [mapas, selecionado]);
+
+  // Vindo da página da disciplina: /materiais?anexo=<id> já preenche o PDF de apoio
+  const [deAnexo, setDeAnexo] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("anexo");
+    if (!id) return;
+    (async () => {
+      const anexo = (await listar("anexo")).find((a) => a.id === id);
+      if (!anexo) return;
+      try {
+        const blob = await baixarAnexo(anexo.dados);
+        setArquivo(new File([blob], anexo.dados.nome, { type: "application/pdf" }));
+        setTitulo(anexo.dados.nome.replace(/\.pdf$/i, ""));
+        setMateriaId(anexo.dados.materiaId);
+        setDeAnexo(anexo.dados.nome);
+      } catch {
+        setEtapa({ tipo: "erro", msg: "Não foi possível carregar o PDF de apoio. Envie o arquivo manualmente." });
+      }
+    })();
+  }, []);
 
   async function gerar(e: FormEvent) {
     e.preventDefault();
@@ -94,6 +115,7 @@ export default function MateriaisPage() {
         `Mapa mental criado${questoes.length ? ` e questionário com ${questoes.length} questões salvo` : ""}${origem === "ia" ? " (com IA)" : ""}.`
       );
       setArquivo(null);
+      setDeAnexo(null);
       setTextoColado("");
       setTitulo("");
       const campoPdf = document.getElementById("pdf") as HTMLInputElement | null;
@@ -128,9 +150,29 @@ export default function MateriaisPage() {
               type="file"
               accept="application/pdf"
               className="campo file:mr-3 file:rounded-lg file:border-0 file:bg-destaque-claro file:px-3 file:py-1 file:font-semibold"
-              onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                setArquivo(e.target.files?.[0] ?? null);
+                setDeAnexo(null);
+              }}
               aria-describedby="dica-pdf"
             />
+            {deAnexo && arquivo && (
+              <p className="mt-2 flex items-center gap-2 rounded-xl bg-destaque-claro px-3 py-2 text-sm">
+                <span className="min-w-0 flex-1 truncate">
+                  Usando o material de apoio <strong>{deAnexo}</strong>
+                </span>
+                <button
+                  type="button"
+                  className="font-semibold text-destaque underline"
+                  onClick={() => {
+                    setArquivo(null);
+                    setDeAnexo(null);
+                  }}
+                >
+                  Trocar
+                </button>
+              </p>
+            )}
             <p id="dica-pdf" className="mt-1 text-sm text-tinta-suave">
               O PDF é lido no seu navegador. Até 80 páginas.
             </p>

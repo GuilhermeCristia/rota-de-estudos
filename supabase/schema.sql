@@ -19,3 +19,16 @@ create policy "atualizar os proprios registros" on public.registros
   for update using (auth.uid() = user_id);
 create policy "apagar os proprios registros" on public.registros
   for delete using (auth.uid() = user_id);
+
+-- ---------- Storage: PDFs de apoio das disciplinas ----------
+-- Bucket privado; cada usuário só acessa a própria pasta (<id do usuário>/...).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('materiais', 'materiais', false, 26214400, array['application/pdf'])
+on conflict (id) do nothing;
+
+create policy "ler os proprios arquivos" on storage.objects
+  for select to authenticated using (bucket_id = 'materiais' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "enviar os proprios arquivos" on storage.objects
+  for insert to authenticated with check (bucket_id = 'materiais' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "apagar os proprios arquivos" on storage.objects
+  for delete to authenticated using (bucket_id = 'materiais' and (storage.foldername(name))[1] = auth.uid()::text);
