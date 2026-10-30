@@ -9,10 +9,17 @@ const INSTRUCOES = `Você é um professor que prepara material de estudo em port
 A partir do texto de um material de estudo, responda APENAS com um JSON válido, sem markdown, no formato:
 {
   "mapa": { "texto": "tema central", "filhos": [ { "texto": "tópico", "filhos": [ { "texto": "ideia-chave curta" } ] } ] },
-  "questoes": [ { "enunciado": "...", "alternativas": ["...", "...", "...", "..."], "correta": 0, "explicacao": "..." } ]
+  "questoes": [ { "tipo": "...", "nivel": "facil|medio|dificil", "enunciado": "...", "alternativas": ["...", "...", "...", "..."], "correta": 0, "explicacao": "..." } ]
 }
 Regras do mapa: 4 a 8 tópicos principais, cada um com 2 a 5 filhos; textos curtos (até 80 caracteres); até 3 níveis.
-Regras das questões: {QTD} questões de múltipla escolha com 4 alternativas, no estilo {ESTILO}; "correta" é o índice (0-3) da alternativa certa; varie a posição da correta; explicação de 1 a 2 frases citando o conteúdo.
+Regras das questões (exatamente {QTD}, no estilo {ESTILO}):
+- Misture os tipos: "definicao" (qual a definição de X), "conceito" (a descrição corresponde a qual conceito), "certo-errado" (alternativas exatamente ["Certo", "Errado"]), "afirmativas" (I, II e III no enunciado; alternativas como "Apenas I e III"), "exceto" (todas corretas menos uma), "numerica" (prazos, valores, percentuais) e "aplicacao" (situação-problema curta que exige aplicar o conceito). Use pelo menos 4 tipos diferentes.
+- Distribua as questões por todas as partes do texto, não só pelo começo; não repita o mesmo trecho em duas questões.
+- Níveis: cerca de 30% fácil, 50% médio, 20% difícil.
+- Distratores plausíveis e do mesmo assunto (conceitos vizinhos, erros comuns, valores próximos), com tamanho e estrutura parecidos com a correta. Nunca use "todas as anteriores", "nenhuma das anteriores" nem alternativas absurdas.
+- Enunciados autossuficientes e sem pistas gramaticais que entreguem a resposta.
+- "correta" é o índice da alternativa certa; distribua a posição da correta de forma equilibrada.
+- Explicação de 1 a 3 frases: por que a correta está certa, citando o conteúdo, e o erro do distrator mais tentador.
 Use somente informações presentes no texto.`;
 
 export async function POST(req: Request) {

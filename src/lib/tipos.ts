@@ -49,7 +49,11 @@ export interface Questao {
   alternativas: string[];
   correta: number;
   explicacao?: string;
+  tipo?: TipoQuestao;
+  nivel?: "facil" | "medio" | "dificil";
 }
+
+export type TipoQuestao = "definicao" | "conceito" | "certo-errado" | "afirmativas" | "exceto" | "numerica" | "lacuna" | "aplicacao";
 
 export interface Questionario {
   titulo: string;

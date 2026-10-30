@@ -3,7 +3,19 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { adicionar, remover, useColecao } from "@/lib/store";
-import type { Questao, Questionario, Registro } from "@/lib/tipos";
+import type { Questao, Questionario, Registro, TipoQuestao } from "@/lib/tipos";
+
+const ROTULO_TIPO: Record<TipoQuestao, string> = {
+  definicao: "Definição",
+  conceito: "Conceito",
+  "certo-errado": "Certo ou errado",
+  afirmativas: "Afirmativas",
+  exceto: "Exceto",
+  numerica: "Valores e prazos",
+  lacuna: "Lacuna",
+  aplicacao: "Aplicação",
+};
+const ROTULO_NIVEL = { facil: "Fácil", medio: "Médio", dificil: "Difícil" } as const;
 
 export default function QuestionariosPage() {
   const { itens: questionarios } = useColecao("questionario");
@@ -146,7 +158,7 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
             <ol className="mt-3 space-y-4">
               {erradas.map(({ x, i }) => (
                 <li key={i} className="border-l-4 border-vermelho pl-3">
-                  <p className="font-semibold">
+                  <p className="whitespace-pre-line font-semibold">
                     {i + 1}. {x.enunciado}
                   </p>
                   <p className="text-sm">
@@ -187,7 +199,13 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
       >
         <fieldset>
           <legend>
-            <h1 ref={tituloRef} tabIndex={-1} className="text-lg font-bold outline-none sm:text-xl">
+            {(q.tipo || q.nivel) && (
+              <p className="mb-2 flex flex-wrap gap-1.5">
+                {q.tipo && <span className="etiqueta bg-destaque-claro text-destaque-forte">{ROTULO_TIPO[q.tipo]}</span>}
+                {q.nivel && <span className="etiqueta bg-papel text-tinta-suave">{ROTULO_NIVEL[q.nivel]}</span>}
+              </p>
+            )}
+            <h1 ref={tituloRef} tabIndex={-1} className="whitespace-pre-line text-lg font-bold outline-none sm:text-xl">
               {q.enunciado}
             </h1>
           </legend>

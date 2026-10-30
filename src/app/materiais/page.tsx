@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { MapaMental } from "@/components/MapaMental";
-import { gerarMapaLocal, gerarQuestoesLocal } from "@/lib/gerador";
+import { gerarMapaLocal } from "@/lib/gerador";
+import { gerarQuestoesLocal } from "@/lib/questoes";
 import { extrairTextoPdf } from "@/lib/pdf";
 import { baixarAnexo } from "@/lib/anexos";
 import { adicionar, listar, remover, useColecao, usePerfil } from "@/lib/store";
@@ -102,8 +103,12 @@ export default function MateriaisPage() {
 
       if (!raiz) {
         raiz = gerarMapaLocal(texto, nome);
-        questoes = gerarQuestoesLocal(texto, qtd);
+        questoes = gerarQuestoesLocal(texto, qtd, perfil?.modo);
+      } else if (questoes.length < qtd) {
+        // a IA devolveu menos que o pedido: completa com o gerador local
+        questoes = [...questoes, ...gerarQuestoesLocal(texto, qtd - questoes.length, perfil?.modo)];
       }
+      questoes = questoes.slice(0, qtd);
 
       const idMapa = await adicionar("mapa", { titulo: nome, materiaId: materiaId || undefined, origem, raiz });
       if (questoes.length) {
@@ -112,7 +117,8 @@ export default function MateriaisPage() {
       setSelecionado(idMapa);
       setEtapa({ tipo: "ocioso" });
       setResultado(
-        `Mapa mental criado${questoes.length ? ` e questionário com ${questoes.length} questões salvo` : ""}${origem === "ia" ? " (com IA)" : ""}.`
+        `Mapa mental criado${questoes.length ? ` e questionário com ${questoes.length} questões salvo` : ""}${origem === "ia" ? " (com IA)" : ""}.` +
+          (questoes.length < qtd ? ` O material rendeu ${questoes.length} das ${qtd} questões pedidas; materiais mais longos ou com definições e listas geram mais.` : "")
       );
       setArquivo(null);
       setDeAnexo(null);
@@ -210,7 +216,7 @@ export default function MateriaisPage() {
                 Nº de questões
               </label>
               <select id="qtd" className="campo" value={qtd} onChange={(e) => setQtd(Number(e.target.value))}>
-                {[5, 10, 15, 20].map((n) => (
+                {[10, 15, 20].map((n) => (
                   <option key={n}>{n}</option>
                 ))}
               </select>

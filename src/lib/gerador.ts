@@ -1,11 +1,11 @@
-import type { NoMapa, Questao } from "./tipos";
+import type { NoMapa } from "./tipos";
 
 /*
- * Geração "local" (sem IA) de mapa mental e questionário a partir do texto de um PDF.
- * Usa títulos/numeração do documento e frequência de termos.
+ * Geração "local" (sem IA) de mapa mental a partir do texto de um PDF, e utilitários de texto
+ * usados também pelo gerador de questões (questoes.ts). Usa títulos/numeração e frequência de termos.
  */
 
-const STOPWORDS = new Set(
+export const STOPWORDS = new Set(
   (
     "a o e é de da do das dos em no na nos nas um uma uns umas para por pelo pela pelos pelas com sem que se " +
     "ao aos à às ou como mais menos muito muita muitos muitas seu sua seus suas ele ela eles elas isso isto " +
@@ -27,7 +27,7 @@ export function normalizarTexto(texto: string) {
     .trim();
 }
 
-function semAcento(s: string) {
+export function semAcento(s: string) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
@@ -65,14 +65,14 @@ export function frases(texto: string): string[] {
     .filter((f) => f.length >= 40 && f.length <= 260 && /[a-zà-ú]/.test(f));
 }
 
-function encurtar(texto: string, max = 90) {
+export function encurtar(texto: string, max = 90) {
   const t = texto.replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
   const corte = t.slice(0, max);
   return corte.slice(0, Math.max(corte.lastIndexOf(" "), 40)) + "…";
 }
 
-function pontuarFrase(frase: string, chaves: Set<string>) {
+export function pontuarFrase(frase: string, chaves: Set<string>) {
   const palavras = frase.match(/[A-Za-zÀ-ÖØ-öø-ÿ-]{4,}/g) ?? [];
   let pontos = 0;
   for (const p of palavras) if (chaves.has(semAcento(p))) pontos++;
@@ -94,7 +94,7 @@ interface Secao {
   corpo: string[];
 }
 
-function detectarTitulo(linha: string): number | null {
+export function detectarTitulo(linha: string): number | null {
   const l = linha.trim();
   if (l.length < 3 || l.length > 90) return null;
   if (/[.,;:]$/.test(l) && !/^(art\.?|artigo)\s/i.test(l)) return null;
@@ -165,11 +165,11 @@ export function gerarMapaLocal(textoBruto: string, titulo: string): NoMapa {
   return { texto: titulo, filhos: ramos };
 }
 
-function escapar(s: string) {
+export function escapar(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function embaralhar<T>(lista: T[], semente: number): T[] {
+export function embaralhar<T>(lista: T[], semente: number): T[] {
   const a = [...lista];
   let s = semente || 1;
   for (let i = a.length - 1; i > 0; i--) {
@@ -178,48 +178,4 @@ function embaralhar<T>(lista: T[], semente: number): T[] {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
-}
-
-export function gerarQuestoesLocal(textoBruto: string, quantidade = 10): Questao[] {
-  const texto = normalizarTexto(textoBruto);
-  const chaves = palavrasChave(texto, 50);
-  if (chaves.length < 4) return [];
-  const lista = frases(texto);
-  const questoes: Questao[] = [];
-  const respostasUsadas = new Set<string>();
-  const frasesUsadas = new Set<number>();
-
-  for (const termo of chaves) {
-    if (questoes.length >= quantidade) break;
-    if (respostasUsadas.has(semAcento(termo))) continue;
-    const re = new RegExp(`(^|[^\\p{L}])(${escapar(termo)})(?=[^\\p{L}]|$)`, "iu");
-    const idx = lista.findIndex((f, i) => !frasesUsadas.has(i) && re.test(f));
-    if (idx === -1) continue;
-    const frase = lista[idx];
-    const original = frase.match(re)![2];
-
-    const radical = (x: string) => semAcento(x).slice(0, 6);
-    const distratores: string[] = [];
-    const candidatos = embaralhar(
-      chaves.filter((c) => radical(c) !== radical(termo) && !re.test(c)),
-      idx + questoes.length * 7
-    ).sort((a, b) => Math.abs(a.length - termo.length) - Math.abs(b.length - termo.length));
-    for (const c of candidatos) {
-      if (distratores.length >= 3) break;
-      if (distratores.some((d) => radical(d) === radical(c))) continue;
-      distratores.push(c);
-    }
-    if (distratores.length < 3) continue;
-
-    const alternativas = embaralhar([original, ...distratores], idx + 3);
-    questoes.push({
-      enunciado: `Complete a lacuna: "${frase.replace(re, "$1_____")}"`,
-      alternativas,
-      correta: alternativas.indexOf(original),
-      explicacao: `Trecho original: "${frase}"`,
-    });
-    frasesUsadas.add(idx);
-    respostasUsadas.add(semAcento(termo));
-  }
-  return questoes;
 }
