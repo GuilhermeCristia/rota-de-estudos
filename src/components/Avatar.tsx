@@ -1,7 +1,8 @@
 import { CORES_AVATAR } from "@/lib/tipos";
 
 export function iniciais(nome?: string | null) {
-  const partes = (nome ?? "").trim().split(/[\s@._-]+/).filter(Boolean);
+  // para e-mail, usa só a parte antes do @ ("guilherme.scutrim@cest.edu.br" → GS)
+  const partes = (nome ?? "").split("@")[0].trim().split(/[\s._-]+/).filter(Boolean);
   if (!partes.length) return "?";
   return ((partes[0][0] ?? "") + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
 }
