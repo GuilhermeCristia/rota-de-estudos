@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *));
+
+:root {
+  --papel: #f7f4ee;
+  --superficie: #ffffff;
+  --tinta: #1b2333;
+  --tinta-suave: #4a5468;
+  --linha: #e2ddd2;
+  --destaque: #3b4cca;
+  --destaque-forte: #2a379c;
+  --destaque-claro: #e8ebff;
+  --ambar: #c26a00;
+  --ambar-claro: #fff1db;
+  --verde: #1d7a4f;
+  --verde-claro: #e2f5ea;
+  --vermelho: #b42318;
+  --vermelho-claro: #fde8e6;
+  --foco: #c26a00;
+  --escala-fonte: 1;
+}
+
+[data-tema="escuro"] {
+  --papel: #12151d;
+  --superficie: #1b202b;
+  --tinta: #eef0f5;
+  --tinta-suave: #a9b0c0;
+  --linha: #2e3544;
+  --destaque: #8c99ff;
+  --destaque-forte: #b3bcff;
+  --destaque-claro: #232a4a;
+  --ambar: #ffb547;
+  --ambar-claro: #3a2a10;
+  --verde: #5fd39a;
+  --verde-claro: #143223;
+  --vermelho: #ff8a80;
+  --vermelho-claro: #3b1a18;
+  --foco: #ffb547;
+}
+
+/* Alto contraste: bordas fortes, cores puras */
+[data-contraste="alto"] {
+  --papel: #ffffff;
+  --superficie: #ffffff;
+  --tinta: #000000;
+  --tinta-suave: #000000;
+  --linha: #000000;
+  --destaque: #0000c8;
+  --destaque-forte: #000080;
+  --destaque-claro: #ffffff;
+  --foco: #d00000;
+}
+[data-contraste="alto"][data-tema="escuro"] {
+  --papel: #000000;
+  --superficie: #000000;
+  --tinta: #ffffff;
+  --tinta-suave: #ffffff;
+  --linha: #ffffff;
+  --destaque: #ffff00;
+  --destaque-forte: #ffff00;
+  --destaque-claro: #000000;
+  --foco: #00ffff;
+}
+
+@theme inline {
+  --color-papel: var(--papel);
+  --color-superficie: var(--superficie);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-linha: var(--linha);
+  --color-destaque: var(--destaque);
+  --color-destaque-forte: var(--destaque-forte);
+  --color-destaque-claro: var(--destaque-claro);
+  --color-ambar: var(--ambar);
+  --color-ambar-claro: var(--ambar-claro);
+  --color-verde: var(--verde);
+  --color-verde-claro: var(--verde-claro);
+  --color-vermelho: var(--vermelho);
+  --color-vermelho-claro: var(--vermelho-claro);
+  --font-sans: var(--fonte-corpo), system-ui, sans-serif;
+  --font-titulo: var(--fonte-titulo), Georgia, serif;
+}
+
+html {
+  font-size: calc(100% * var(--escala-fonte));
+  background: var(--papel);
+}
+
+body {
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .cartao {
+    @apply rounded-2xl border border-linha bg-superficie p-5 sm:p-6;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primario {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-destaque text-white hover:bg-destaque-forte;
+  }
+  .btn-secundario {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-linha bg-superficie text-tinta hover:bg-destaque-claro;
+  }
+  .btn-perigo {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 text-vermelho hover:bg-vermelho-claro;
+  }
+  .campo {
+    @apply min-h-11 w-full rounded-xl border border-linha bg-superficie px-3 py-2 text-tinta placeholder:text-tinta-suave;
+  }
+  .rotulo {
+    @apply mb-1 block text-sm font-semibold;
+  }
+  .titulo-pagina {
+    @apply font-titulo text-3xl font-semibold tracking-tight sm:text-4xl;
+  }
+  .subtitulo {
+    @apply text-tinta-suave;
+  }
+  .etiqueta {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+}
+
+.sr-only-focavel:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[data-tema="escuro"] .btn-primario {
+  color: var(--papel);
+}
