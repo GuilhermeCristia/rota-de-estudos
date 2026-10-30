@@ -124,5 +124,6 @@ function traduzirErro(msg: string) {
   if (/invalid login/i.test(msg)) return "E-mail ou senha incorretos.";
   if (/already registered/i.test(msg)) return "Este e-mail já está cadastrado.";
   if (/email not confirmed/i.test(msg)) return "Confirme seu e-mail antes de entrar.";
+  if (/rate limit/i.test(msg)) return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.";
   return msg;
 }
