@@ -7,6 +7,8 @@ export interface Perfil {
   diasDisponiveis: number[]; // 0 = domingo ... 6 = sábado
   dataProva?: string; // ISO (concurso ou próxima prova)
   objetivo?: string; // ex.: "TCE-MA Auditor" ou "Engenharia de Software - 6º período"
+  avatarCor?: string; // uma das CORES_AVATAR
+  bio?: string;
 }
 
 export interface Materia {
@@ -76,4 +78,14 @@ export interface Registro<T> {
 
 export const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export const CORES = ["#4f46e5", "#0891b2", "#059669", "#d97706", "#dc2626", "#db2777", "#7c3aed", "#475569"];
+/** Fundos do avatar: gradientes escuros o bastante para texto branco (≥ 4,5:1). */
+export const CORES_AVATAR = [
+  "linear-gradient(135deg, #5b3df5, #8a3ffc)",
+  "linear-gradient(135deg, #b4440a, #d6336c)",
+  "linear-gradient(135deg, #0b7a53, #0e7fa6)",
+  "linear-gradient(135deg, #4325d6, #0e7fa6)",
+  "linear-gradient(135deg, #be185d, #7c3aed)",
+  "linear-gradient(135deg, #16132b, #55516f)",
+];
+
+export const CORES = ["#5b3df5", "#0e8fb8", "#0b9b6a", "#e8590c", "#e11d48", "#d6336c", "#8a3ffc", "#55516f"];

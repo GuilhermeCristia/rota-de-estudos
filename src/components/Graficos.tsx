@@ -38,8 +38,8 @@ export function BarraProgresso({ valor, rotulo, detalhe }: { valor: number; rotu
         <span className="font-semibold">{rotulo}</span>
         <span className="text-tinta-suave">{detalhe ?? `${v}%`}</span>
       </div>
-      <div className="mt-1 h-3 overflow-hidden rounded-full bg-linha" role="progressbar" aria-label={rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v}>
-        <div className="h-full rounded-full bg-destaque" style={{ width: `${v}%` }} />
+      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-linha" role="progressbar" aria-label={rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v}>
+        <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${v}%`, background: "var(--gradiente)" }} />
       </div>
     </div>
   );

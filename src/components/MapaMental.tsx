@@ -8,7 +8,7 @@ const ESPACO_COLUNA = 270;
 const ALTURA_LINHA = 19;
 const PAD_V = 12;
 const ESPACO_V = 14;
-const PALETA = ["#3b4cca", "#0e7490", "#1d7a4f", "#b45309", "#b42318", "#9d174d", "#6d28d9", "#475569"];
+const PALETA = ["#5b3df5", "#0e7fa6", "#0b7a53", "#b45309", "#c8102e", "#be185d", "#7c3aed", "#55516f"];
 
 interface NoPosicionado {
   caminho: string;
@@ -101,7 +101,7 @@ export function MapaMental({ raiz, titulo }: { raiz: NoMapa; titulo: string }) {
     const clone = svgRef.current.cloneNode(true) as SVGSVGElement;
     const estilo = getComputedStyle(document.documentElement);
     let svg = new XMLSerializer().serializeToString(clone);
-    ["--destaque", "--tinta", "--superficie", "--papel", "--linha"].forEach((v) => {
+    ["--destaque", "--sobre-destaque", "--tinta", "--superficie", "--papel", "--linha"].forEach((v) => {
       svg = svg.replaceAll(`var(${v})`, estilo.getPropertyValue(v).trim() || "#000");
     });
     const blob = new Blob([svg], { type: "image/svg+xml" });
@@ -125,7 +125,7 @@ export function MapaMental({ raiz, titulo }: { raiz: NoMapa; titulo: string }) {
               type="button"
               aria-pressed={visao === v}
               onClick={() => setVisao(v)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${visao === v ? "bg-destaque text-white" : ""}`}
+              className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${visao === v ? "bg-destaque text-sobre-destaque" : ""}`}
             >
               {v === "mapa" ? "Mapa" : "Lista (leitor de tela)"}
             </button>
@@ -204,7 +204,7 @@ export function MapaMental({ raiz, titulo }: { raiz: NoMapa; titulo: string }) {
                     stroke={n.cor}
                     strokeWidth={raizNo ? 0 : ramo ? 2 : 1.2}
                   />
-                  <text x={12} y={PAD_V + 14} fontSize={raizNo ? 16 : ramo ? 14 : 13} fontWeight={raizNo || ramo ? 700 : 400} fill={raizNo ? "#fff" : "var(--tinta)"}>
+                  <text x={12} y={PAD_V + 14} fontSize={raizNo ? 16 : ramo ? 14 : 13} fontWeight={raizNo || ramo ? 700 : 400} fill={raizNo ? "var(--sobre-destaque)" : "var(--tinta)"}>
                     {n.linhas.map((l, i) => (
                       <tspan key={i} x={12} dy={i === 0 ? 0 : ALTURA_LINHA}>
                         {l}

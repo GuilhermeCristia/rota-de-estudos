@@ -37,6 +37,7 @@ export function Provedores({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<Preferencias>(PREF_PADRAO);
   const [sessao, setSessao] = useState<Session | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [prefLida, setPrefLida] = useState(false);
 
   useEffect(() => {
     try {
@@ -46,14 +47,17 @@ export function Provedores({ children }: { children: ReactNode }) {
     } catch {
       /* sem armazenamento */
     }
+    setPrefLida(true);
   }, []);
 
   useEffect(() => {
+    // o script em layout.tsx já aplicou o tema; só sobrescreve depois de ler a preferência
+    if (!prefLida) return;
     const html = document.documentElement;
     html.dataset.tema = pref.tema;
     html.dataset.contraste = pref.contraste;
     html.style.setProperty("--escala-fonte", String(pref.escala));
-  }, [pref]);
+  }, [pref, prefLida]);
 
   const setPref = (p: Partial<Preferencias>) => {
     setPrefState((atual) => {

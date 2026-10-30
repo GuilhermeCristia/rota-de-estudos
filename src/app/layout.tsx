@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
+import Link from "next/link";
+import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
 import { Cabecalho } from "@/components/Cabecalho";
 import { AvisoModoLocal } from "@/components/AvisoModoLocal";
+import { FundoAnimado } from "@/components/FundoAnimado";
 import { Provedores } from "@/components/Provedores";
 import "./globals.css";
 
@@ -12,7 +14,7 @@ const corpo = Atkinson_Hyperlegible({
   display: "swap",
 });
 
-const titulo = Fraunces({
+const titulo = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--fonte-titulo",
   display: "swap",
@@ -24,21 +26,46 @@ export const metadata: Metadata = {
     "Monte seu plano de estudos, gere mapas mentais e questionários a partir de PDFs e acompanhe seu índice de evolução.",
 };
 
+/* Aplica tema/contraste/escala antes da primeira pintura (evita o "flash" claro). Mesma regra de Provedores. */
+const SCRIPT_TEMA = `try{var p=JSON.parse(localStorage.getItem("plano-estudos:preferencias")||"null")||{};var h=document.documentElement;h.dataset.tema=p.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro");h.dataset.contraste=p.contraste||"normal";if(p.escala)h.style.setProperty("--escala-fonte",String(p.escala))}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${corpo.variable} ${titulo.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen antialiased">
-        <a href="#conteudo" className="sr-only-focavel fixed left-4 top-4 z-50 rounded-lg bg-destaque px-4 py-2 font-semibold text-white">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
+      <body className="min-h-screen overflow-x-clip antialiased">
+        <a
+          href="#conteudo"
+          className="sr-only-focavel fixed left-4 top-4 z-50 rounded-xl bg-destaque px-4 py-2 font-semibold text-sobre-destaque"
+        >
           Pular para o conteúdo
         </a>
+        <FundoAnimado />
         <Provedores>
           <Cabecalho />
           <AvisoModoLocal />
-          <main id="conteudo" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none">
+          <main id="conteudo" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none sm:py-10">
             {children}
           </main>
-          <footer className="mx-auto max-w-6xl px-4 pb-10 pt-4 text-sm text-tinta-suave">
-            Rota de Estudos · feito para quem estuda com constância.
+          <footer className="mx-auto mt-8 max-w-6xl px-4 pb-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-linha pt-6 text-sm text-tinta-suave">
+              <p>
+                <span className="font-titulo font-bold text-tinta">Rota de Estudos</span> · feito para quem estuda com constância.
+              </p>
+              <nav aria-label="Rodapé" className="flex gap-4">
+                <Link href="/plano" className="hover:text-tinta">
+                  Plano
+                </Link>
+                <Link href="/evolucao" className="hover:text-tinta">
+                  Evolução
+                </Link>
+                <Link href="/perfil" className="hover:text-tinta">
+                  Perfil
+                </Link>
+              </nav>
+            </div>
           </footer>
         </Provedores>
       </body>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { Avatar } from "@/components/Avatar";
 import { AnelIndice, BarraProgresso } from "@/components/Graficos";
 import { calcularIndice, formatarMinutos, rotuloIndice } from "@/lib/indice";
 import { diasAte, gerarCronograma } from "@/lib/plano";
@@ -35,12 +36,22 @@ export default function PainelPage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="titulo-pagina">{perfil?.nome ? `Olá, ${perfil.nome.split(" ")[0]}!` : "Seu painel"}</h1>
-        <p className="subtitulo mt-1">
-          {perfil?.objetivo ? `${perfil.objetivo} · ` : ""}
-          {restam !== null && restam >= 0 ? `${restam} dias até a prova` : "Mantenha a constância, um dia de cada vez."}
-        </p>
+      <header className="surgir flex flex-wrap items-center gap-4">
+        <Avatar nome={perfil?.nome} cor={perfil?.avatarCor} tamanho={56} />
+        <div className="min-w-0 flex-1">
+          <p className="sobrelinha">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1 className="titulo-pagina">{perfil?.nome ? `Olá, ${perfil.nome.split(" ")[0]}!` : "Seu painel"}</h1>
+          <p className="subtitulo">
+            {perfil?.objetivo ? `${perfil.objetivo} · ` : ""}
+            {restam !== null && restam >= 0 ? `${restam} dias até a prova` : "Mantenha a constância, um dia de cada vez."}
+          </p>
+        </div>
+        {restam !== null && restam >= 0 && (
+          <div className="cartao rounded-2xl px-5 py-3 text-center">
+            <p className="font-titulo text-3xl font-extrabold text-ambar">{restam}</p>
+            <p className="text-xs font-semibold text-tinta-suave">dias para a prova</p>
+          </div>
+        )}
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[auto_1fr]">

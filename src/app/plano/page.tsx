@@ -1,45 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { FormPerfil } from "@/components/FormPerfil";
 import { diasAte, gerarCronograma } from "@/lib/plano";
 import { adicionar, atualizar, remover, useColecao, usePerfil } from "@/lib/store";
-import { CORES, DIAS_SEMANA, type Materia, type Perfil } from "@/lib/tipos";
+import { CORES, DIAS_SEMANA, type Materia } from "@/lib/tipos";
 import { formatarMinutos } from "@/lib/indice";
 
-const PERFIL_PADRAO: Perfil = {
-  nome: "",
-  modo: "universitario",
-  metaHorasSemana: 12,
-  diasDisponiveis: [1, 2, 3, 4, 5],
-};
-
 export default function PlanoPage() {
-  const { perfil, salvar, carregando } = usePerfil();
+  const { perfil } = usePerfil();
   const { itens: materias } = useColecao("materia");
-  const [form, setForm] = useState<Perfil>(PERFIL_PADRAO);
-  const [salvo, setSalvo] = useState(false);
-
-  useEffect(() => {
-    if (perfil) setForm({ ...PERFIL_PADRAO, ...perfil });
-  }, [perfil]);
-
   const cronograma = useMemo(() => (perfil ? gerarCronograma(perfil, materias) : null), [perfil, materias]);
-  const concurseiro = form.modo === "concurseiro";
-
-  async function salvarPerfil(e: FormEvent) {
-    e.preventDefault();
-    await salvar(form);
-    setSalvo(true);
-    setTimeout(() => setSalvo(false), 2500);
-  }
-
-  function alternarDia(d: number) {
-    setForm((f) => ({
-      ...f,
-      diasDisponiveis: f.diasDisponiveis.includes(d) ? f.diasDisponiveis.filter((x) => x !== d) : [...f.diasDisponiveis, d].sort(),
-    }));
-  }
-
+  const concurseiro = perfil?.modo === "concurseiro";
   const restam = diasAte(perfil?.dataProva);
 
   return (
@@ -50,112 +22,7 @@ export default function PlanoPage() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
-        <form onSubmit={salvarPerfil} className="cartao space-y-5" aria-labelledby="titulo-perfil">
-          <h2 id="titulo-perfil" className="font-titulo text-xl font-semibold">
-            1. Seu perfil
-          </h2>
-
-          <fieldset>
-            <legend className="rotulo">Você estuda para…</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(
-                [
-                  ["universitario", "Faculdade", "Disciplinas e provas do semestre"],
-                  ["concurseiro", "Concurso", "Edital, pesos e data da prova"],
-                ] as const
-              ).map(([valor, rotulo, desc]) => (
-                <label
-                  key={valor}
-                  className={`cursor-pointer rounded-xl border-2 p-3 ${form.modo === valor ? "border-destaque bg-destaque-claro" : "border-linha"}`}
-                >
-                  <input
-                    type="radio"
-                    name="modo"
-                    value={valor}
-                    className="sr-only"
-                    checked={form.modo === valor}
-                    onChange={() => setForm({ ...form, modo: valor })}
-                  />
-                  <span className="block font-bold">{rotulo}</span>
-                  <span className="block text-sm text-tinta-suave">{desc}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="nome" className="rotulo">
-                Seu nome
-              </label>
-              <input id="nome" className="campo" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
-            </div>
-            <div>
-              <label htmlFor="objetivo" className="rotulo">
-                {concurseiro ? "Concurso / cargo" : "Curso / período"}
-              </label>
-              <input
-                id="objetivo"
-                className="campo"
-                placeholder={concurseiro ? "Ex.: TCE-MA – Auditor" : "Ex.: Sistemas de Informação – 7º"}
-                value={form.objetivo ?? ""}
-                onChange={(e) => setForm({ ...form, objetivo: e.target.value })}
-              />
-            </div>
-            <div>
-              <label htmlFor="meta" className="rotulo">
-                Meta de horas por semana
-              </label>
-              <input
-                id="meta"
-                type="number"
-                min={1}
-                max={80}
-                className="campo"
-                value={form.metaHorasSemana}
-                onChange={(e) => setForm({ ...form, metaHorasSemana: Number(e.target.value) })}
-              />
-            </div>
-            <div>
-              <label htmlFor="prova" className="rotulo">
-                {concurseiro ? "Data da prova" : "Fim do semestre (opcional)"}
-              </label>
-              <input
-                id="prova"
-                type="date"
-                className="campo"
-                value={form.dataProva ?? ""}
-                onChange={(e) => setForm({ ...form, dataProva: e.target.value || undefined })}
-              />
-            </div>
-          </div>
-
-          <fieldset>
-            <legend className="rotulo">Dias disponíveis para estudar</legend>
-            <div className="flex flex-wrap gap-2">
-              {DIAS_SEMANA.map((d, i) => (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={form.diasDisponiveis.includes(i)}
-                  onClick={() => alternarDia(i)}
-                  className={form.diasDisponiveis.includes(i) ? "btn-primario min-w-14" : "btn-secundario min-w-14"}
-                >
-                  {d}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="flex items-center gap-3">
-            <button type="submit" className="btn-primario" disabled={carregando}>
-              Salvar perfil
-            </button>
-            <span role="status" className="text-sm font-semibold text-verde">
-              {salvo ? "Perfil salvo!" : ""}
-            </span>
-          </div>
-        </form>
+        <FormPerfil titulo="1. Seu perfil" />
 
         <SecaoMaterias concurseiro={concurseiro} />
       </div>
