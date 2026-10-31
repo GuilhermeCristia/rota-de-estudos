@@ -80,8 +80,10 @@ export default function MateriaisPage() {
       let raiz: NoMapa | null = null;
       let questoes: Questao[] = [];
       let origem: "ia" | "local" = "local";
+      let avisoIa = "";
 
       if (iaDisponivel && usarIa) {
+        avisoIa = " A IA não respondeu agora, então usamos a geração automática.";
         try {
           const r = await fetch("/api/gerar", {
             method: "POST",
@@ -95,6 +97,9 @@ export default function MateriaisPage() {
               (q: Questao) => q.enunciado && Array.isArray(q.alternativas) && q.alternativas.length >= 2 && q.correta >= 0 && q.correta < q.alternativas.length
             );
             origem = "ia";
+            avisoIa = "";
+          } else if (r.status === 429) {
+            avisoIa = " A cota gratuita da IA acabou por hoje, então usamos a geração automática.";
           }
         } catch {
           /* cai na geração local */
@@ -118,6 +123,7 @@ export default function MateriaisPage() {
       setEtapa({ tipo: "ocioso" });
       setResultado(
         `Mapa mental criado${questoes.length ? ` e questionário com ${questoes.length} questões salvo` : ""}${origem === "ia" ? " (com IA)" : ""}.` +
+          avisoIa +
           (questoes.length < qtd ? ` O material rendeu ${questoes.length} das ${qtd} questões pedidas; materiais mais longos ou com definições e listas geram mais.` : "")
       );
       setArquivo(null);
