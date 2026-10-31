@@ -145,14 +145,18 @@ export default function Inicio() {
         </div>
         <ul className="grid gap-4 sm:grid-cols-2">
           {RECURSOS.map((r) => (
-            <li key={r.titulo} className="cartao group transition hover:-translate-y-1 hover:border-destaque/40">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-destaque-claro text-destaque transition group-hover:scale-110">
-                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={r.icone} />
-                </svg>
-              </span>
-              <h3 className="mt-4 font-titulo text-xl font-bold">{r.titulo}</h3>
-              <p className="mt-1.5 text-tinta-suave">{r.texto}</p>
+            // o <li> recebe o hover e fica parado; só o cartão interno sobe (senão, com o mouse
+            // na borda, o cartão sai de baixo do cursor e o hover entra em loop)
+            <li key={r.titulo} className="group">
+              <div className="cartao h-full transition duration-200 group-hover:-translate-y-1 group-hover:border-destaque/40">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-destaque-claro text-destaque transition group-hover:scale-110">
+                  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={r.icone} />
+                  </svg>
+                </span>
+                <h3 className="mt-4 font-titulo text-xl font-bold">{r.titulo}</h3>
+                <p className="mt-1.5 text-tinta-suave">{r.texto}</p>
+              </div>
             </li>
           ))}
         </ul>

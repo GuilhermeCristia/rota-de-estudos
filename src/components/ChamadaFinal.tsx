@@ -20,7 +20,7 @@ export function ChamadaFinal() {
         Sua próxima prova já tem rota.
       </h2>
       <p className="relative mx-auto mt-3 max-w-xl text-white/90">Comece agora, sem cadastro. Quando quiser, crie uma conta para sincronizar entre aparelhos.</p>
-      <Link href="/plano" className="relative mt-6 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-7 font-bold text-[#4325d6] transition hover:-translate-y-0.5">
+      <Link href="/plano" className="relative mt-6 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-7 font-bold text-[#4325d6] transition hover:shadow-[0_12px_28px_-10px_rgb(0_0_0/0.55)]">
         Começar agora <span aria-hidden="true">→</span>
       </Link>
     </section>

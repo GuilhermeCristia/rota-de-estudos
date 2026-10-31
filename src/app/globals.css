@@ -158,9 +158,10 @@ body {
     color: var(--sobre-destaque);
     box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--destaque) 70%, transparent);
   }
+  /* "levanta" com sombra, sem mover: um hover que desloca o próprio botão entra em loop com o mouse na borda */
   .btn-primario:not(:disabled):hover {
     background: var(--destaque-forte);
-    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -8px color-mix(in oklab, var(--destaque) 85%, transparent);
   }
   .btn-secundario {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-linha bg-superficie px-4 py-2 font-semibold text-tinta transition hover:border-destaque hover:bg-destaque-claro disabled:cursor-not-allowed disabled:opacity-50;
