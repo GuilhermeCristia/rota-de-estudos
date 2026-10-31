@@ -102,6 +102,21 @@ export interface Anotacao {
   anexoId?: string; // anotação sobre um PDF específico
 }
 
+export type TamanhoResumo = "curto" | "medio" | "detalhado";
+
+/** Resumo de estudo estruturado de um material (PDF, slides ou texto). */
+export interface Resumo {
+  titulo: string;
+  materiaId?: string;
+  origem: "ia" | "local";
+  tamanho: TamanhoResumo;
+  visaoGeral: string;
+  secoes: { titulo: string; pontos: string[]; destaque?: string }[];
+  conceitos: { termo: string; definicao: string }[];
+  atencao: string[]; // pegadinhas, exceções, erros comuns
+  revisao: string[]; // perguntas de autoteste
+}
+
 export type Jogo = "pares" | "relampago" | "montar" | "flashcards";
 
 /** Resultado de uma partida de mini game; os acertos entram no índice de evolução. */
@@ -140,6 +155,7 @@ export interface MapaTipos {
   anotacao: Anotacao;
   partida: Partida;
   cartao: Cartao;
+  resumo: Resumo;
 }
 
 export type TipoRegistro = keyof MapaTipos;

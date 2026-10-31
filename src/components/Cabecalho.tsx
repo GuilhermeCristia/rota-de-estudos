@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/plano", rotulo: "Plano" },
   { href: "/estudar", rotulo: "Estudar" },
   { href: "/materiais", rotulo: "Mapas mentais" },
+  { href: "/resumos", rotulo: "Resumos" },
   { href: "/questionarios", rotulo: "Questionários" },
   { href: "/jogos", rotulo: "Jogos" },
   { href: "/evolucao", rotulo: "Evolução" },
@@ -69,10 +70,10 @@ export function Cabecalho() {
       <div className="cartao mx-auto flex max-w-6xl items-center gap-3 rounded-2xl px-3 py-2 sm:px-4 sm:py-2">
         <Link href="/" className="flex items-center gap-2.5 font-titulo text-lg font-bold tracking-tight text-tinta" aria-label="Rota de Estudos, página inicial">
           <Logo />
-          <span className="hidden sm:inline">Rota de Estudos</span>
+          <span className="hidden whitespace-nowrap sm:inline">Rota de Estudos</span>
         </Link>
 
-        <nav aria-label="Principal" className="ml-auto hidden lg:block">
+        <nav aria-label="Principal" className="ml-auto hidden xl:block">
           <ul className="flex items-center gap-0.5">
             {LINKS.map((l) => {
               const ativo = caminho.startsWith(l.href);
@@ -81,7 +82,7 @@ export function Cabecalho() {
                   <Link
                     href={l.href}
                     aria-current={ativo ? "page" : undefined}
-                    className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                    className={`whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold transition ${
                       ativo ? "bg-destaque-claro text-destaque-forte" : "text-tinta-suave hover:bg-destaque-claro/60 hover:text-tinta"
                     }`}
                   >
@@ -93,7 +94,7 @@ export function Cabecalho() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-1">
+        <div className="ml-auto flex items-center gap-2 xl:ml-1">
           <div className="relative">
             <button
               type="button"
@@ -131,7 +132,7 @@ export function Cabecalho() {
 
           <button
             type="button"
-            className="btn-secundario min-h-10 rounded-xl px-3 lg:hidden"
+            className="btn-secundario min-h-10 rounded-xl px-3 xl:hidden"
             aria-expanded={menuAberto}
             aria-controls="menu-movel"
             onClick={() => setMenuAberto((v) => !v)}
@@ -143,7 +144,7 @@ export function Cabecalho() {
       </div>
 
       {menuAberto && (
-        <nav id="menu-movel" aria-label="Principal (celular)" className="cartao surgir mx-auto mt-2 max-w-6xl rounded-2xl p-2 lg:hidden">
+        <nav id="menu-movel" aria-label="Principal (celular)" className="cartao surgir mx-auto mt-2 max-w-6xl rounded-2xl p-2 xl:hidden">
           <ul className="grid gap-1">
             {[...LINKS, { href: "/perfil", rotulo: "Meu perfil" }].map((l) => (
               <li key={l.href}>

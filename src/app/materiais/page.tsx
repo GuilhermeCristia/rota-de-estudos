@@ -6,10 +6,11 @@ import { EditorMapa } from "@/components/EditorMapa";
 import { MapaMental } from "@/components/MapaMental";
 import { contarNos, gerarMapaLocal, type MapaGerado } from "@/lib/mapa";
 import { gerarQuestoesLocal } from "@/lib/questoes";
+import { gerarResumoLocal, TAMANHOS } from "@/lib/resumo";
 import { extrairTextoPdf } from "@/lib/pdf";
 import { baixarAnexo } from "@/lib/anexos";
 import { adicionar, listar, remover, useColecao, usePerfil } from "@/lib/store";
-import type { MapaMental as Mapa, Questao, Registro } from "@/lib/tipos";
+import type { MapaMental as Mapa, Questao, Registro, Resumo, TamanhoResumo } from "@/lib/tipos";
 
 type Etapa = { tipo: "ocioso" } | { tipo: "lendo"; pagina: number; total: number } | { tipo: "gerando" } | { tipo: "erro"; msg: string };
 
@@ -24,8 +25,9 @@ export default function MateriaisPage() {
   const [titulo, setTitulo] = useState("");
   const [materiaId, setMateriaId] = useState("");
   const [qtd, setQtd] = useState(10);
-  const [gerarO, setGerarO] = useState<"ambos" | "mapa" | "questoes">("ambos");
-  const [temQuestoes, setTemQuestoes] = useState(false);
+  const [alvos, setAlvos] = useState({ mapa: true, questoes: true, resumo: false });
+  const [tamanhoResumo, setTamanhoResumo] = useState<TamanhoResumo>("medio");
+  const [gerados, setGerados] = useState({ questoes: false, resumo: false }); // links do resultado
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "ocioso" });
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [resultado, setResultado] = useState<string>("");
@@ -83,23 +85,23 @@ export default function MateriaisPage() {
 
       // mapa e questões em chamadas separadas e paralelas (cada uma com instruções próprias);
       // se uma parte falhar, só ela cai na geração local
-      const pedirIa = async (alvo: "mapa" | "questoes") => {
+      const pedirIa = async (alvo: "mapa" | "questoes" | "resumo") => {
         const r = await fetch("/api/gerar", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ texto, titulo: nome, quantidade: qtd, modo: perfil?.modo, alvo }),
+          body: JSON.stringify({ texto, titulo: nome, quantidade: qtd, modo: perfil?.modo, alvo, tamanho: tamanhoResumo }),
         });
         if (!r.ok) throw r.status;
         return r.json();
       };
       const usar = iaDisponivel && usarIa;
-      const querMapa = gerarO !== "questoes";
-      const querQuestoes = gerarO !== "mapa";
+      const { mapa: querMapa, questoes: querQuestoes, resumo: querResumo } = alvos;
       const naoPedido = Promise.reject<never>(null);
       naoPedido.catch(() => undefined);
-      const [rMapa, rQuestoes] = await Promise.allSettled([
+      const [rMapa, rQuestoes, rResumo] = await Promise.allSettled([
         usar && querMapa ? pedirIa("mapa") : naoPedido,
         usar && querQuestoes ? pedirIa("questoes") : naoPedido,
+        usar && querResumo ? pedirIa("resumo") : naoPedido,
       ]);
 
       let mapa: MapaGerado | null = null;
@@ -125,9 +127,17 @@ export default function MateriaisPage() {
         questoes = questoes.slice(0, qtd);
       }
 
-      const comIa = (querMapa && origemMapa === "ia") || (querQuestoes && origemQuestoes === "ia");
-      const faltouIa = usar && ((querMapa && origemMapa === "local") || (querQuestoes && origemQuestoes === "local"));
-      const cota = [rMapa, rQuestoes].some((r) => r.status === "rejected" && r.reason === 429);
+      let resumo: Omit<Resumo, "materiaId"> | null = null;
+      if (querResumo) resumo = rResumo.status === "fulfilled" && rResumo.value.resumo ? rResumo.value.resumo : gerarResumoLocal(texto, nome, tamanhoResumo);
+
+      const partes = [
+        { pediu: querMapa, ia: origemMapa === "ia" },
+        { pediu: querQuestoes, ia: origemQuestoes === "ia" },
+        { pediu: querResumo, ia: resumo?.origem === "ia" },
+      ].filter((p) => p.pediu);
+      const comIa = partes.some((p) => p.ia);
+      const faltouIa = usar && partes.some((p) => !p.ia);
+      const cota = [rMapa, rQuestoes, rResumo].some((r) => r.status === "rejected" && r.reason === 429);
       const avisoIa = faltouIa
         ? cota
           ? " A cota gratuita da IA acabou por hoje, então parte do material usou a geração automática."
@@ -135,19 +145,25 @@ export default function MateriaisPage() {
         : "";
 
       const feitos: string[] = [];
+      const vinculo = { titulo: nome, materiaId: materiaId || undefined };
       if (mapa) {
-        const idMapa = await adicionar("mapa", { titulo: nome, materiaId: materiaId || undefined, origem: origemMapa, ...mapa });
+        const idMapa = await adicionar("mapa", { ...vinculo, origem: origemMapa, ...mapa });
         setSelecionado(idMapa);
-        feitos.push("Mapa mental criado");
+        feitos.push("mapa mental");
       }
       if (questoes.length) {
-        await adicionar("questionario", { titulo: nome, materiaId: materiaId || undefined, origem: origemQuestoes, questoes });
-        feitos.push(`${mapa ? "questionário" : "Questionário"} com ${questoes.length} questões salvo`);
+        await adicionar("questionario", { ...vinculo, origem: origemQuestoes, questoes });
+        feitos.push(`questionário com ${questoes.length} questões`);
       }
+      if (resumo) {
+        await adicionar("resumo", { ...resumo, ...vinculo });
+        feitos.push(`resumo ${TAMANHOS[resumo.tamanho].rotulo.toLowerCase()}`);
+      }
+      const lista = feitos.length > 1 ? `${feitos.slice(0, -1).join(", ")} e ${feitos[feitos.length - 1]}` : feitos[0];
       setEtapa({ tipo: "ocioso" });
-      setTemQuestoes(questoes.length > 0);
+      setGerados({ questoes: questoes.length > 0, resumo: !!resumo });
       setResultado(
-        (feitos.length ? `${feitos.join(" e ")}${comIa ? " (com IA)" : ""}.` : "Não foi possível gerar questões com este material.") +
+        (lista ? `Pronto: ${lista}${comIa ? " (com IA)" : ""}.` : "Não foi possível gerar questões com este material.") +
           avisoIa +
           (querQuestoes && questoes.length < qtd
             ? ` O material rendeu ${questoes.length} das ${qtd} questões pedidas; materiais mais longos ou com definições e listas geram mais.`
@@ -168,11 +184,21 @@ export default function MateriaisPage() {
   const mapaAtual = mapas.find((m) => m.id === selecionado);
   const ocupado = etapa.tipo === "lendo" || etapa.tipo === "gerando";
 
+  // pelo menos uma opção de "O que gerar" fica marcada
+  function alternarAlvo(alvo: keyof typeof alvos) {
+    setAlvos((a) => {
+      const novo = { ...a, [alvo]: !a[alvo] };
+      return novo.mapa || novo.questoes || novo.resumo ? novo : a;
+    });
+  }
+  const escolhidos = [alvos.mapa && "mapa mental", alvos.questoes && "questionário", alvos.resumo && "resumo"].filter(Boolean) as string[];
+  const nomesAlvos = escolhidos.length > 1 ? `${escolhidos.slice(0, -1).join(", ")} e ${escolhidos[escolhidos.length - 1]}` : escolhidos[0];
+
   return (
     <div className="space-y-8">
       <header>
         <h1 className="titulo-pagina">Mapas mentais</h1>
-        <p className="subtitulo mt-1">Envie um PDF (apostila, slides, lei seca) para gerar um mapa mental, um questionário ou os dois.</p>
+        <p className="subtitulo mt-1">Envie um PDF (apostila, slides, lei seca) para gerar mapa mental, questionário e resumo.</p>
       </header>
 
       <form onSubmit={gerar} className="cartao grid gap-5 lg:grid-cols-2" aria-labelledby="titulo-envio">
@@ -229,18 +255,24 @@ export default function MateriaisPage() {
             <div className="grid grid-cols-3 gap-1 rounded-2xl border border-linha p-1">
               {(
                 [
-                  ["ambos", "Mapa e questionário"],
-                  ["mapa", "Só o mapa"],
-                  ["questoes", "Só o questionário"],
+                  ["mapa", "Mapa mental"],
+                  ["questoes", "Questionário"],
+                  ["resumo", "Resumo"],
                 ] as const
               ).map(([valor, rotulo]) => (
                 <label
                   key={valor}
-                  className={`cursor-pointer rounded-xl px-2 py-2 text-center text-sm font-semibold transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--foco)] ${
-                    gerarO === valor ? "bg-destaque text-sobre-destaque" : "hover:bg-destaque-claro"
+                  className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-center text-sm font-semibold transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--foco)] ${
+                    alvos[valor] ? "bg-destaque text-sobre-destaque" : "hover:bg-destaque-claro"
                   }`}
                 >
-                  <input type="radio" name="gerar-o" value={valor} className="sr-only" checked={gerarO === valor} onChange={() => setGerarO(valor)} />
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={alvos[valor]}
+                    onChange={() => alternarAlvo(valor)}
+                  />
+                  <span aria-hidden="true">{alvos[valor] ? "✓" : "+"}</span>
                   {rotulo}
                 </label>
               ))}
@@ -252,7 +284,26 @@ export default function MateriaisPage() {
             </label>
             <input id="titulo" className="campo" placeholder="Ex.: Atos administrativos" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
           </div>
-          <div className={`grid gap-3 ${gerarO === "mapa" ? "" : "grid-cols-2"}`}>
+          {alvos.resumo && (
+            <fieldset>
+              <legend className="rotulo">Tamanho do resumo</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {(Object.keys(TAMANHOS) as TamanhoResumo[]).map((t) => (
+                  <label
+                    key={t}
+                    className={`cursor-pointer rounded-xl border-2 px-2 py-1.5 text-center transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--foco)] ${
+                      tamanhoResumo === t ? "border-destaque bg-destaque-claro" : "border-linha hover:border-destaque/50"
+                    }`}
+                  >
+                    <input type="radio" name="tamanho-resumo" className="sr-only" checked={tamanhoResumo === t} onChange={() => setTamanhoResumo(t)} />
+                    <span className="block text-sm font-bold">{TAMANHOS[t].rotulo}</span>
+                    <span className="block text-xs text-tinta-suave">{TAMANHOS[t].descricao}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <div className={`grid gap-3 ${alvos.questoes ? "grid-cols-2" : ""}`}>
             <div>
               <label htmlFor="materia" className="rotulo">
                 Matéria
@@ -266,7 +317,7 @@ export default function MateriaisPage() {
                 ))}
               </select>
             </div>
-            {gerarO !== "mapa" && (
+            {alvos.questoes && (
               <div>
                 <label htmlFor="qtd" className="rotulo">
                   Nº de questões
@@ -285,9 +336,15 @@ export default function MateriaisPage() {
               <span>
                 <span className="block font-semibold">Usar IA</span>
                 <span className="text-sm text-tinta-suave">
-                  {gerarO === "mapa"
-                    ? "Mapa mais profundo, com explicações e conexões entre ramos."
-                    : `${gerarO === "questoes" ? "Questões" : "Mapas e questões"} mais elaborados${perfil?.modo === "concurseiro" ? ", no estilo das bancas" : ""}.`}
+                  {[
+                    alvos.mapa && "mapa com explicações e conexões",
+                    alvos.questoes && `questões${perfil?.modo === "concurseiro" ? " no estilo das bancas" : " mais elaboradas"}`,
+                    alvos.resumo && "resumo escrito com as próprias palavras",
+                  ]
+                    .filter(Boolean)
+                    .join(", ")
+                    .replace(/^./, (c) => c.toUpperCase())}
+                  .
                 </span>
               </span>
             </label>
@@ -300,17 +357,22 @@ export default function MateriaisPage() {
             {etapa.tipo === "lendo"
               ? `Lendo página ${etapa.pagina} de ${etapa.total || "…"}`
               : etapa.tipo === "gerando"
-                ? { ambos: "Gerando mapa e questões…", mapa: "Gerando mapa…", questoes: "Gerando questões…" }[gerarO]
-                : { ambos: "Gerar mapa mental e questionário", mapa: "Gerar mapa mental", questoes: "Gerar questionário" }[gerarO]}
+                ? "Gerando…"
+                : `Gerar ${nomesAlvos}`}
           </button>
           <div aria-live="polite">
             {etapa.tipo === "erro" && <p className="rounded-lg bg-vermelho-claro p-3 text-sm text-vermelho">{etapa.msg}</p>}
             {resultado && (
               <p className="rounded-lg bg-verde-claro p-3 text-sm text-verde">
                 {resultado}{" "}
-                {temQuestoes && (
-                  <Link href="/questionarios" className="font-semibold underline">
+                {gerados.questoes && (
+                  <Link href="/questionarios" className="mr-3 font-semibold underline">
                     Responder agora
+                  </Link>
+                )}
+                {gerados.resumo && (
+                  <Link href="/resumos" className="font-semibold underline">
+                    Ler o resumo
                   </Link>
                 )}
               </p>

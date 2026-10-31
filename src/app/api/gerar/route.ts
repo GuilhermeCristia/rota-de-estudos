@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { normalizarConexoes, normalizarNo } from "@/lib/mapa";
+import { normalizarResumo } from "@/lib/resumo";
+import type { TamanhoResumo } from "@/lib/tipos";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -7,7 +9,30 @@ export const maxDuration = 60;
 // ~40 mil tokens: cobre apostilas inteiras (Gemini e Claude aceitam bem mais)
 const LIMITE_TEXTO = 150000;
 
-type Alvo = "mapa" | "questoes";
+type Alvo = "mapa" | "questoes" | "resumo";
+
+const INSTRUCOES_RESUMO = `Você é especialista em didática e prepara resumos de estudo em português do Brasil para {PUBLICO}.
+Faça um RESUMO DE ESTUDO do material. Responda APENAS com um JSON válido, sem markdown, no formato:
+{
+  "visaoGeral": "3 a 5 frases: do que trata o material e quais são as ideias centrais",
+  "secoes": [ { "titulo": "...", "destaque": "a ideia mais importante da seção, em uma frase", "pontos": ["...", "..."] } ],
+  "conceitos": [ { "termo": "...", "definicao": "..." } ],
+  "atencao": ["pegadinhas, exceções, erros comuns e o que costuma cair em prova"],
+  "revisao": ["perguntas curtas de autoteste"]
+}
+Tamanho: {TAMANHO}.
+Regras:
+- Siga a ordem lógica do material e cubra TODO o conteúdo, inclusive o fim do texto; não repita a mesma ideia em seções diferentes.
+- Cada ponto é uma frase completa, clara e autossuficiente (até 30 palavras), escrita com suas palavras: não copie parágrafos inteiros.
+- Preserve exatamente números, prazos, datas, siglas, nomes e artigos de lei.
+- "conceitos": os termos centrais do material, com definição de uma frase. "atencao": 2 a 6 itens. "revisao": 3 a 6 perguntas.
+Use somente informações presentes no texto; não invente conteúdo.`;
+
+const TAMANHOS_IA = {
+  curto: "curto, cerca de 1 página: 3 a 5 seções com 2 a 4 pontos cada e 5 a 8 conceitos",
+  medio: "médio, 2 a 3 páginas: 4 a 7 seções com 3 a 6 pontos cada e 8 a 12 conceitos",
+  detalhado: "detalhado: 5 a 10 seções com 4 a 8 pontos cada (inclua exemplos do material) e 10 a 15 conceitos",
+} as const;
 
 const INSTRUCOES_MAPA = `Você é especialista em aprendizagem e em mapas conceituais (Novak) e prepara material de estudo em português do Brasil para {PUBLICO}.
 Construa um mapa mental do material. Responda APENAS com um JSON válido, sem markdown, no formato:
@@ -137,7 +162,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ erro: "IA não configurada (defina GEMINI_API_KEY ou ANTHROPIC_API_KEY)." }, { status: 501 });
   }
 
-  let corpo: { texto?: string; titulo?: string; quantidade?: number; modo?: string; alvo?: Alvo };
+  let corpo: { texto?: string; titulo?: string; quantidade?: number; modo?: string; alvo?: Alvo; tamanho?: TamanhoResumo };
   try {
     corpo = await req.json();
   } catch {
@@ -152,10 +177,12 @@ export async function POST(req: Request) {
     corpo.modo === "concurseiro"
       ? "de bancas de concurso (FGV, CESPE/Cebraspe, FCC), cobrando detalhes e pegadinhas comuns"
       : "de provas universitárias, priorizando compreensão de conceitos";
-  const alvo: Alvo = corpo.alvo === "mapa" ? "mapa" : "questoes";
+  const alvo: Alvo = corpo.alvo === "mapa" || corpo.alvo === "resumo" ? corpo.alvo : "questoes";
+  const tamanho: TamanhoResumo = corpo.tamanho && corpo.tamanho in TAMANHOS_IA ? corpo.tamanho : "medio";
   const publico =
     corpo.modo === "concurseiro" ? "concurseiros (dê ênfase ao que as bancas costumam cobrar)" : "universitários (dê ênfase à compreensão dos conceitos)";
-  const sistema = (alvo === "mapa" ? INSTRUCOES_MAPA : INSTRUCOES_QUESTOES)
+  const sistema = (alvo === "mapa" ? INSTRUCOES_MAPA : alvo === "resumo" ? INSTRUCOES_RESUMO : INSTRUCOES_QUESTOES)
+    .replace("{TAMANHO}", TAMANHOS_IA[tamanho])
     .replace("{PUBLICO}", publico)
     .replace("{QTD}", String(quantidade))
     .replace("{ESTILO}", estilo);
@@ -177,6 +204,11 @@ ${texto}`;
     const fim = saida.lastIndexOf("}");
     const json = JSON.parse(saida.slice(inicio, fim + 1));
     if (alvo === "questoes") return NextResponse.json({ questoes: Array.isArray(json.questoes) ? json.questoes : [] });
+    if (alvo === "resumo") {
+      const resumo = normalizarResumo(json, corpo.titulo ?? "Material", tamanho);
+      if (!resumo) throw new Error("resumo vazio");
+      return NextResponse.json({ resumo });
+    }
     // o mapa é validado aqui: textos limitados, tipos válidos, conexões só entre nós que existem
     const mapa = normalizarNo(json.mapa);
     if (!mapa?.filhos?.length) throw new Error("mapa vazio");

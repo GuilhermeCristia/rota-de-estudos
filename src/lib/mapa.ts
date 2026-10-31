@@ -49,7 +49,7 @@ function ideiaChave(frase: string) {
 }
 
 /** "INTRODUÇÃO AOS SISTEMAS" → "Introdução aos sistemas"; tira a numeração do início. */
-function tituloDeRamo(titulo: string) {
+export function tituloDeRamo(titulo: string) {
   const t = titulo.replace(/^[\dIVX]+(\.\d+)*[.)]?\s+/, "").trim();
   return maiuscula(encurtar(t === t.toUpperCase() ? t.toLowerCase() : t, 60));
 }
