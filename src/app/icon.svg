@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Rota de Estudos: uma rota (do ponto de partida) que chega à bandeira (a aprovação) -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b3df5"/>
+      <stop offset="0.55" stop-color="#8a3ffc"/>
+      <stop offset="1" stop-color="#e8590c"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#g)"/>
+  <path d="M8.5 25C8.5 18 20 22 20 15.5V6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="8.5" cy="25" r="2.7" fill="#fff"/>
+  <path d="M20.6 5.6h5.9l-1.7 2.8 1.7 2.8h-5.9z" fill="#fff"/>
+</svg>

@@ -20,7 +20,8 @@ const LINKS = [
 
 export function Logo() {
   return (
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+    // mesmo desenho de src/app/icon.svg (favicon): a rota que chega à bandeira
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
       <defs>
         <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#5b3df5" />
@@ -28,11 +29,10 @@ export function Logo() {
           <stop offset="1" stopColor="#e8590c" />
         </linearGradient>
       </defs>
-      <rect width="34" height="34" rx="11" fill="url(#logo-grad)" />
-      <path d="M9 24c2-6 6-5 8-9s4-4 7-5" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeDasharray="0.1 4.6" />
-      <circle cx="9" cy="24" r="2.6" fill="#fff" />
-      <circle cx="25" cy="10" r="4" fill="#fff" />
-      <circle cx="25" cy="10" r="1.7" fill="#8a3ffc" />
+      <rect width="32" height="32" rx="9" fill="url(#logo-grad)" />
+      <path d="M8.5 25C8.5 18 20 22 20 15.5V6.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="8.5" cy="25" r="2.7" fill="#fff" />
+      <path d="M20.6 5.6h5.9l-1.7 2.8 1.7 2.8h-5.9z" fill="#fff" />
     </svg>
   );
 }
