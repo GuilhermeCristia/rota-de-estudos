@@ -8,18 +8,18 @@ import { BarraJogo, gradienteJogo, TelaResultado, useCronometro, usePontosFlutua
 
 const BOTOES: { r: Resposta; rotulo: string; tecla: string; classe: string }[] = [
   { r: "errei", rotulo: "Errei", tecla: "1", classe: "border-vermelho text-vermelho hover:bg-vermelho-claro" },
-  { r: "dificil", rotulo: "Difícil", tecla: "2", classe: "border-ambar text-ambar hover:bg-ambar-claro" },
-  { r: "acertei", rotulo: "Acertei", tecla: "3", classe: "border-verde text-verde hover:bg-verde-claro" },
+  { r: "acertei", rotulo: "Acertei", tecla: "2", classe: "border-verde text-verde hover:bg-verde-claro" },
 ];
 
 function quandoVolta(r: Resposta, caixa: number) {
   if (r === "errei") return "amanhã";
-  const dias = r === "dificil" ? Math.max(1, Math.round(INTERVALOS[Math.max(1, caixa)] / 2)) : INTERVALOS[Math.min(5, caixa + 1)];
+  const dias = INTERVALOS[Math.min(5, caixa + 1)];
   return dias === 1 ? "1 dia" : `${dias} dias`;
 }
 
 /**
- * Sessão de revisão espaçada: vira a carta (Espaço ou clique) e se avalia (1, 2, 3).
+ * Sessão de revisão espaçada no estilo do Anki: a pergunta fica na carta e a resposta
+ * aparece embaixo (Espaço ou clique); depois a pessoa se avalia (1 = errei, 2 = acertei).
  * "Errei" devolve a carta ao fim da fila desta sessão e a agenda para amanhã.
  */
 export function Flashcards({
@@ -36,35 +36,34 @@ export function Flashcards({
   aoSair: () => void;
 }) {
   const [fila, setFila] = useState(() => cartoes.map((c) => ({ id: c.id, dados: c.dados, repetido: false })));
-  const [virado, setVirado] = useState(false);
-  const [contagem, setContagem] = useState({ errei: 0, dificil: 0, acertei: 0 });
+  const [revelada, setRevelada] = useState(false);
+  const [contagem, setContagem] = useState({ errei: 0, acertei: 0 });
   const [resultado, setResultado] = useState<ResultadoJogo | null>(null);
   const segundos = useCronometro(!resultado);
   const { lancar, camada } = usePontosFlutuantes();
   const atual = fila[0];
-  const feitos = contagem.errei + contagem.dificil + contagem.acertei;
+  const feitos = contagem.errei + contagem.acertei;
 
   const responder = useCallback(
     async (r: Resposta) => {
-      if (!atual || !virado) return;
+      if (!atual || !revelada) return;
       const novo = responderCartao(atual.dados, r);
       atualizar("cartao", atual.id, novo); // salva sem travar a sessão
       const nova = { ...contagem, [r]: contagem[r] + 1 };
       setContagem(nova);
-      if (r !== "errei") lancar(r === "acertei" ? "+20" : "+10", r === "acertei" ? "var(--verde)" : "var(--ambar)");
+      if (r === "acertei") lancar("+20");
       // errou pela primeira vez nesta sessão: a carta volta no fim da fila
       const resto = fila.slice(1);
       const proxima = r === "errei" && !atual.repetido ? [...resto, { ...atual, dados: novo, repetido: true }] : resto;
       setFila(proxima);
-      setVirado(false);
+      setRevelada(false);
       if (!proxima.length) {
-        const total = nova.errei + nova.dificil + nova.acertei;
-        const res: ResultadoJogo = { pontos: nova.acertei * 20 + nova.dificil * 10, acertos: nova.acertei + nova.dificil, total, segundos };
+        const res: ResultadoJogo = { pontos: nova.acertei * 20, acertos: nova.acertei, total: nova.errei + nova.acertei, segundos };
         setResultado(res);
         aoTerminar(res);
       }
     },
-    [atual, virado, contagem, fila, segundos, aoTerminar, lancar]
+    [atual, revelada, contagem, fila, segundos, aoTerminar, lancar]
   );
 
   useEffect(() => {
@@ -72,7 +71,7 @@ export function Flashcards({
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || resultado) return;
       if (e.key === " ") {
         e.preventDefault();
-        setVirado(true);
+        setRevelada(true);
       }
       const b = BOTOES.find((x) => x.tecla === e.key);
       if (b) responder(b.r);
@@ -84,7 +83,7 @@ export function Flashcards({
   if (resultado) {
     return (
       <TelaResultado jogo="flashcards" titulo="Flashcards" resultado={resultado} recordeAnterior={recorde} aoRepetir={aoRepetir} aoSair={aoSair}>
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-2 text-center text-sm">
+        <div className="mx-auto grid max-w-xs grid-cols-2 gap-2 text-center text-sm">
           {BOTOES.map((b) => (
             <div key={b.r} className={`rounded-2xl border-2 p-2 ${b.classe}`}>
               <p className="font-titulo text-2xl font-extrabold">{contagem[b.r]}</p>
@@ -107,7 +106,7 @@ export function Flashcards({
         titulo="Flashcards"
         placar={[
           ["Restam", fila.length],
-          ["Acertos", contagem.acertei + contagem.dificil],
+          ["Acertos", contagem.acertei],
         ]}
         extra={camada}
         aoSair={aoSair}
@@ -120,47 +119,47 @@ export function Flashcards({
       <div className="relative pb-4">
         {fila.length > 2 && <div aria-hidden="true" className="absolute inset-x-6 bottom-0 top-4 rounded-3xl border-2 border-linha bg-papel opacity-50" />}
         {fila.length > 1 && <div aria-hidden="true" className="absolute inset-x-3 bottom-2 top-2 rounded-3xl border-2 border-linha bg-papel opacity-80" />}
-        <div className="cena-3d relative">
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setVirado((v) => !v)}
-            onKeyDown={(e) => e.key === "Enter" && setVirado((v) => !v)}
-            className={`carta-3d w-full cursor-pointer rounded-3xl text-left ${virado ? "virada" : ""}`}
-            aria-label={virado ? "Carta virada: resposta. Toque para ver a pergunta." : "Carta: pergunta. Toque para ver a resposta."}
-          >
-            <div key={`f-${atual.id}-${feitos}`} className="face anim-entrar flex min-h-60 flex-col rounded-3xl border-2 border-linha bg-superficie p-6 shadow-md sm:p-8">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                {/* o tema evita perguntas ambíguas ("classificação" em quê?) */}
-                <span className="sobrelinha min-w-0 truncate" title={atual.dados.contexto}>
-                  {atual.dados.contexto ?? "Pergunta"}
-                </span>
-                <span className="flex gap-1" aria-label={`Domínio: caixa ${caixa} de 5`}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <span key={n} className={`h-2 w-4 rounded-full ${n <= caixa ? "" : "bg-linha"}`} style={n <= caixa ? { background: gradienteJogo("flashcards") } : undefined} />
-                  ))}
-                </span>
-              </div>
-              <p className="my-auto whitespace-pre-line text-lg font-semibold leading-relaxed sm:text-xl">{atual.dados.frente}</p>
-              <p className="mt-4 text-center text-xs text-tinta-suave">Toque na carta ou aperte Espaço para virar</p>
-            </div>
-            <div
-              className="face verso flex min-h-60 flex-col rounded-3xl border-2 p-6 shadow-md sm:p-8"
-              style={{ borderColor: "var(--verde)", background: "color-mix(in oklab, var(--verde) 7%, var(--superficie))" }}
-            >
-              <span className="sobrelinha mb-3 text-verde">Resposta</span>
-              <p className="my-auto whitespace-pre-line leading-relaxed">{atual.dados.verso}</p>
-            </div>
+        <div
+          key={`${atual.id}-${feitos}`}
+          role={revelada ? undefined : "button"}
+          tabIndex={revelada ? undefined : 0}
+          onClick={() => setRevelada(true)}
+          onKeyDown={(e) => e.key === "Enter" && setRevelada(true)}
+          aria-label={revelada ? undefined : "Carta: toque para ver a resposta"}
+          className={`anim-entrar relative flex min-h-60 flex-col rounded-3xl border-2 bg-superficie p-6 shadow-md transition-colors sm:p-8 ${
+            revelada ? "border-verde/60" : "cursor-pointer border-linha hover:border-destaque/50"
+          }`}
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            {/* o tema evita perguntas ambíguas ("classificação" em quê?) */}
+            <span className="sobrelinha min-w-0 truncate" title={atual.dados.contexto}>
+              {atual.dados.contexto ?? "Pergunta"}
+            </span>
+            <span className="flex shrink-0 gap-1" aria-label={`Domínio: caixa ${caixa} de 5`}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <span key={n} className={`h-2 w-4 rounded-full ${n <= caixa ? "" : "bg-linha"}`} style={n <= caixa ? { background: gradienteJogo("flashcards") } : undefined} />
+              ))}
+            </span>
           </div>
+          <p className={`whitespace-pre-line text-lg font-semibold leading-relaxed sm:text-xl ${revelada ? "" : "my-auto"}`}>{atual.dados.frente}</p>
+          {revelada ? (
+            // a pergunta continua visível e a resposta aparece embaixo, como no Anki
+            <div className="surgir mt-5 border-t-2 border-dashed border-verde/50 pt-5" aria-live="polite">
+              <span className="sobrelinha mb-2 block text-verde">Resposta</span>
+              <p className="whitespace-pre-line leading-relaxed">{atual.dados.verso}</p>
+            </div>
+          ) : (
+            <p className="mt-4 text-center text-xs text-tinta-suave">Pense na resposta e toque na carta (ou aperte Espaço)</p>
+          )}
         </div>
       </div>
 
-      {!virado ? (
-        <button type="button" className="btn-primario w-full min-h-14 text-lg" onClick={() => setVirado(true)} style={{ background: gradienteJogo("flashcards"), color: "#fff" }}>
+      {!revelada ? (
+        <button type="button" className="btn-primario w-full min-h-14 text-lg" onClick={() => setRevelada(true)} style={{ background: gradienteJogo("flashcards"), color: "#fff" }}>
           Mostrar resposta <kbd className="ml-2 rounded bg-black/15 px-1.5 text-xs">Espaço</kbd>
         </button>
       ) : (
-        <div className="anim-entrar grid grid-cols-3 gap-2">
+        <div className="anim-entrar grid grid-cols-2 gap-3">
           {BOTOES.map((b) => (
             <button key={b.r} type="button" className={`btn-secundario min-h-16 border-2 ${b.classe}`} onClick={() => responder(b.r)}>
               <span className="flex flex-col leading-tight">

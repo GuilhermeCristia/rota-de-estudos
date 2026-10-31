@@ -262,21 +262,6 @@ body {
   animation: confete 1.8s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
 }
 
-/* flashcard que vira em 3D: as duas faces ocupam a mesma célula do grid */
-.cena-3d { perspective: 1400px; }
-.carta-3d {
-  display: grid;
-  transform-style: preserve-3d;
-  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-.carta-3d.virada { transform: rotateY(180deg); }
-.carta-3d > .face {
-  grid-area: 1 / 1;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.carta-3d > .face.verso { transform: rotateY(180deg); }
-
 [data-contraste="alto"] .confete,
 [data-contraste="alto"] .pontos-flutuantes { display: none; }
 

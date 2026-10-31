@@ -329,15 +329,11 @@ function somarDias(dias: number, hoje = new Date()) {
   return chaveDia(d);
 }
 
-export type Resposta = "errei" | "dificil" | "acertei";
+export type Resposta = "errei" | "acertei";
 
 /** Atualiza a caixa e a próxima data de revisão de um cartão. */
 export function responderCartao(c: Cartao, resposta: Resposta, hoje = new Date()): Cartao {
   if (resposta === "errei") return { ...c, caixa: 0, proxima: somarDias(1, hoje), erros: c.erros + 1 };
-  if (resposta === "dificil") {
-    const caixa = Math.max(1, c.caixa);
-    return { ...c, caixa, proxima: somarDias(Math.max(1, Math.round(INTERVALOS[caixa] / 2)), hoje), acertos: c.acertos + 1 };
-  }
   const caixa = Math.min(5, c.caixa + 1);
   return { ...c, caixa, proxima: somarDias(INTERVALOS[caixa], hoje), acertos: c.acertos + 1 };
 }
