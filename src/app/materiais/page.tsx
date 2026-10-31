@@ -24,6 +24,8 @@ export default function MateriaisPage() {
   const [titulo, setTitulo] = useState("");
   const [materiaId, setMateriaId] = useState("");
   const [qtd, setQtd] = useState(10);
+  const [gerarO, setGerarO] = useState<"ambos" | "mapa" | "questoes">("ambos");
+  const [temQuestoes, setTemQuestoes] = useState(false);
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "ocioso" });
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [resultado, setResultado] = useState<string>("");
@@ -91,46 +93,65 @@ export default function MateriaisPage() {
         return r.json();
       };
       const usar = iaDisponivel && usarIa;
-      const [rMapa, rQuestoes] = await Promise.allSettled(usar ? [pedirIa("mapa"), pedirIa("questoes")] : []);
+      const querMapa = gerarO !== "questoes";
+      const querQuestoes = gerarO !== "mapa";
+      const naoPedido = Promise.reject<never>(null);
+      naoPedido.catch(() => undefined);
+      const [rMapa, rQuestoes] = await Promise.allSettled([
+        usar && querMapa ? pedirIa("mapa") : naoPedido,
+        usar && querQuestoes ? pedirIa("questoes") : naoPedido,
+      ]);
 
-      let mapa: MapaGerado;
+      let mapa: MapaGerado | null = null;
       let origemMapa: "ia" | "local" = "local";
-      if (rMapa?.status === "fulfilled" && rMapa.value.mapa?.texto) {
-        mapa = { raiz: rMapa.value.mapa, resumo: rMapa.value.resumo, conexoes: rMapa.value.conexoes };
-        origemMapa = "ia";
-      } else mapa = gerarMapaLocal(texto, nome);
+      if (querMapa) {
+        if (rMapa.status === "fulfilled" && rMapa.value.mapa?.texto) {
+          mapa = { raiz: rMapa.value.mapa, resumo: rMapa.value.resumo, conexoes: rMapa.value.conexoes };
+          origemMapa = "ia";
+        } else mapa = gerarMapaLocal(texto, nome);
+      }
 
       let questoes: Questao[] = [];
       let origemQuestoes: "ia" | "local" = "local";
-      if (rQuestoes?.status === "fulfilled") {
-        questoes = (rQuestoes.value.questoes ?? []).filter(
-          (q: Questao) => q.enunciado && Array.isArray(q.alternativas) && q.alternativas.length >= 2 && q.correta >= 0 && q.correta < q.alternativas.length
-        );
-        if (questoes.length) origemQuestoes = "ia";
+      if (querQuestoes) {
+        if (rQuestoes.status === "fulfilled") {
+          questoes = (rQuestoes.value.questoes ?? []).filter(
+            (q: Questao) => q.enunciado && Array.isArray(q.alternativas) && q.alternativas.length >= 2 && q.correta >= 0 && q.correta < q.alternativas.length
+          );
+          if (questoes.length) origemQuestoes = "ia";
+        }
+        // a IA devolveu menos que o pedido (ou falhou): completa com o gerador local
+        if (questoes.length < qtd) questoes = [...questoes, ...gerarQuestoesLocal(texto, qtd - questoes.length, perfil?.modo)];
+        questoes = questoes.slice(0, qtd);
       }
-      // a IA devolveu menos que o pedido (ou falhou): completa com o gerador local
-      if (questoes.length < qtd) questoes = [...questoes, ...gerarQuestoesLocal(texto, qtd - questoes.length, perfil?.modo)];
-      questoes = questoes.slice(0, qtd);
 
-      const origem = origemMapa === "ia" || origemQuestoes === "ia" ? "ia" : "local";
-      const cota = [rMapa, rQuestoes].some((r) => r?.status === "rejected" && r.reason === 429);
-      const avisoIa =
-        usar && (origemMapa === "local" || origemQuestoes === "local")
-          ? cota
-            ? " A cota gratuita da IA acabou por hoje, então parte do material usou a geração automática."
-            : " A IA não respondeu a tudo agora, então parte do material usou a geração automática."
-          : "";
+      const comIa = (querMapa && origemMapa === "ia") || (querQuestoes && origemQuestoes === "ia");
+      const faltouIa = usar && ((querMapa && origemMapa === "local") || (querQuestoes && origemQuestoes === "local"));
+      const cota = [rMapa, rQuestoes].some((r) => r.status === "rejected" && r.reason === 429);
+      const avisoIa = faltouIa
+        ? cota
+          ? " A cota gratuita da IA acabou por hoje, então parte do material usou a geração automática."
+          : " A IA não respondeu a tudo agora, então parte do material usou a geração automática."
+        : "";
 
-      const idMapa = await adicionar("mapa", { titulo: nome, materiaId: materiaId || undefined, origem: origemMapa, ...mapa });
+      const feitos: string[] = [];
+      if (mapa) {
+        const idMapa = await adicionar("mapa", { titulo: nome, materiaId: materiaId || undefined, origem: origemMapa, ...mapa });
+        setSelecionado(idMapa);
+        feitos.push("Mapa mental criado");
+      }
       if (questoes.length) {
         await adicionar("questionario", { titulo: nome, materiaId: materiaId || undefined, origem: origemQuestoes, questoes });
+        feitos.push(`${mapa ? "questionário" : "Questionário"} com ${questoes.length} questões salvo`);
       }
-      setSelecionado(idMapa);
       setEtapa({ tipo: "ocioso" });
+      setTemQuestoes(questoes.length > 0);
       setResultado(
-        `Mapa mental criado${questoes.length ? ` e questionário com ${questoes.length} questões salvo` : ""}${origem === "ia" ? " (com IA)" : ""}.` +
+        (feitos.length ? `${feitos.join(" e ")}${comIa ? " (com IA)" : ""}.` : "Não foi possível gerar questões com este material.") +
           avisoIa +
-          (questoes.length < qtd ? ` O material rendeu ${questoes.length} das ${qtd} questões pedidas; materiais mais longos ou com definições e listas geram mais.` : "")
+          (querQuestoes && questoes.length < qtd
+            ? ` O material rendeu ${questoes.length} das ${qtd} questões pedidas; materiais mais longos ou com definições e listas geram mais.`
+            : "")
       );
       setArquivo(null);
       setDeAnexo(null);
@@ -151,7 +172,7 @@ export default function MateriaisPage() {
     <div className="space-y-8">
       <header>
         <h1 className="titulo-pagina">Mapas mentais</h1>
-        <p className="subtitulo mt-1">Envie um PDF (apostila, slides, lei seca) para gerar um mapa mental e um questionário.</p>
+        <p className="subtitulo mt-1">Envie um PDF (apostila, slides, lei seca) para gerar um mapa mental, um questionário ou os dois.</p>
       </header>
 
       <form onSubmit={gerar} className="cartao grid gap-5 lg:grid-cols-2" aria-labelledby="titulo-envio">
@@ -203,13 +224,35 @@ export default function MateriaisPage() {
           </div>
         </div>
         <div className="space-y-4">
+          <fieldset>
+            <legend className="rotulo">O que gerar</legend>
+            <div className="grid grid-cols-3 gap-1 rounded-2xl border border-linha p-1">
+              {(
+                [
+                  ["ambos", "Mapa e questionário"],
+                  ["mapa", "Só o mapa"],
+                  ["questoes", "Só o questionário"],
+                ] as const
+              ).map(([valor, rotulo]) => (
+                <label
+                  key={valor}
+                  className={`cursor-pointer rounded-xl px-2 py-2 text-center text-sm font-semibold transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--foco)] ${
+                    gerarO === valor ? "bg-destaque text-sobre-destaque" : "hover:bg-destaque-claro"
+                  }`}
+                >
+                  <input type="radio" name="gerar-o" value={valor} className="sr-only" checked={gerarO === valor} onChange={() => setGerarO(valor)} />
+                  {rotulo}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div>
             <label htmlFor="titulo" className="rotulo">
               Título (opcional)
             </label>
             <input id="titulo" className="campo" placeholder="Ex.: Atos administrativos" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className={`grid gap-3 ${gerarO === "mapa" ? "" : "grid-cols-2"}`}>
             <div>
               <label htmlFor="materia" className="rotulo">
                 Matéria
@@ -223,23 +266,29 @@ export default function MateriaisPage() {
                 ))}
               </select>
             </div>
-            <div>
-              <label htmlFor="qtd" className="rotulo">
-                Nº de questões
-              </label>
-              <select id="qtd" className="campo" value={qtd} onChange={(e) => setQtd(Number(e.target.value))}>
-                {[10, 15, 20].map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </div>
+            {gerarO !== "mapa" && (
+              <div>
+                <label htmlFor="qtd" className="rotulo">
+                  Nº de questões
+                </label>
+                <select id="qtd" className="campo" value={qtd} onChange={(e) => setQtd(Number(e.target.value))}>
+                  {[10, 15, 20].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
           {iaDisponivel ? (
             <label className="flex items-start gap-3 rounded-xl bg-destaque-claro p-3">
               <input type="checkbox" className="mt-1 h-5 w-5" checked={usarIa} onChange={(e) => setUsarIa(e.target.checked)} />
               <span>
                 <span className="block font-semibold">Usar IA</span>
-                <span className="text-sm text-tinta-suave">Mapas e questões mais elaborados{perfil?.modo === "concurseiro" ? ", no estilo das bancas" : ""}.</span>
+                <span className="text-sm text-tinta-suave">
+                  {gerarO === "mapa"
+                    ? "Mapa mais profundo, com explicações e conexões entre ramos."
+                    : `${gerarO === "questoes" ? "Questões" : "Mapas e questões"} mais elaborados${perfil?.modo === "concurseiro" ? ", no estilo das bancas" : ""}.`}
+                </span>
               </span>
             </label>
           ) : (
@@ -251,17 +300,19 @@ export default function MateriaisPage() {
             {etapa.tipo === "lendo"
               ? `Lendo página ${etapa.pagina} de ${etapa.total || "…"}`
               : etapa.tipo === "gerando"
-                ? "Gerando mapa e questões…"
-                : "Gerar mapa mental e questionário"}
+                ? { ambos: "Gerando mapa e questões…", mapa: "Gerando mapa…", questoes: "Gerando questões…" }[gerarO]
+                : { ambos: "Gerar mapa mental e questionário", mapa: "Gerar mapa mental", questoes: "Gerar questionário" }[gerarO]}
           </button>
           <div aria-live="polite">
             {etapa.tipo === "erro" && <p className="rounded-lg bg-vermelho-claro p-3 text-sm text-vermelho">{etapa.msg}</p>}
             {resultado && (
               <p className="rounded-lg bg-verde-claro p-3 text-sm text-verde">
                 {resultado}{" "}
-                <Link href="/questionarios" className="font-semibold underline">
-                  Responder agora
-                </Link>
+                {temQuestoes && (
+                  <Link href="/questionarios" className="font-semibold underline">
+                    Responder agora
+                  </Link>
+                )}
               </p>
             )}
           </div>
