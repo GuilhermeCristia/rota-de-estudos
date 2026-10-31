@@ -134,8 +134,10 @@ export interface Partida {
 
 /** Flashcard com repetição espaçada (caixas de Leitner). */
 export interface Cartao {
-  frente: string;
-  verso: string;
+  frente: string; // sempre uma pergunta completa
+  verso: string; // resposta curta primeiro; detalhes depois de uma linha em branco
+  contexto?: string; // tema mostrado acima da pergunta ("Redes › Protocolos")
+  versao?: number; // 2 = gerado com as regras de formulação; sem versão = formato antigo
   origem: string; // id do mapa ou questionário de onde saiu
   materiaId?: string;
   caixa: number; // 0 = novo/errado … 5 = dominado

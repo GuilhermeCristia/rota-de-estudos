@@ -9,7 +9,21 @@ export const maxDuration = 60;
 // ~40 mil tokens: cobre apostilas inteiras (Gemini e Claude aceitam bem mais)
 const LIMITE_TEXTO = 150000;
 
-type Alvo = "mapa" | "questoes" | "resumo";
+type Alvo = "mapa" | "questoes" | "resumo" | "cartoes";
+
+const INSTRUCOES_CARTOES = `Você é especialista em aprendizagem e em repetição espaçada, e segue as 20 regras de formulação de conhecimento de Piotr Wozniak (SuperMemo). Crie flashcards em português do Brasil para {PUBLICO}, a partir do material de estudo.
+Responda APENAS com um JSON válido, sem markdown: { "cartoes": [ { "contexto": "tema curto", "frente": "pergunta", "verso": "resposta" } ] }
+Regras:
+- Até {QTD} cartões, cerca de um por ideia importante, cobrindo o material inteiro.
+- A frente é SEMPRE uma pergunta completa e específica, com uma única resposta certa. Nunca um termo solto ("Classificação") nem perguntas vagas ("Fale sobre…").
+- "contexto": o tema ou a seção, em até 6 palavras, para a pergunta não ficar ambígua.
+- Informação mínima: cada cartão cobra UMA ideia. A resposta começa com o essencial em até 15 palavras; se precisar, uma linha em branco e no máximo uma frase de explicação.
+- Varie os formatos: definição ("O que é…?"), causa e consequência ("Por que…?"), comparação ("Qual a diferença entre X e Y?"), aplicação ("Em que situação se usa…?"), números, prazos e datas ("Quantas…?", "Qual o prazo…?") e lacuna ("Complete: …_____…").
+- Listas: prefira um cartão por item; se for uma lista curta, diga a quantidade ("Quais são os 3…?").
+- Um fato por cartão: não pergunte dois valores juntos ("respectivamente"); faça dois cartões.
+- A resposta traz a informação em si, nunca só o nome da regra ("Devido ao teorema X" é circular: diga o que o teorema afirma).
+- Evite perguntas de sim/não, óbvias ou que só funcionam com alternativas.
+- Preserve números, siglas e nomes exatamente. Use somente o material.`;
 
 const INSTRUCOES_RESUMO = `Você é especialista em didática e prepara resumos de estudo em português do Brasil para {PUBLICO}.
 Faça um RESUMO DE ESTUDO do material. Responda APENAS com um JSON válido, sem markdown, no formato:
@@ -177,14 +191,15 @@ export async function POST(req: Request) {
     corpo.modo === "concurseiro"
       ? "de bancas de concurso (FGV, CESPE/Cebraspe, FCC), cobrando detalhes e pegadinhas comuns"
       : "de provas universitárias, priorizando compreensão de conceitos";
-  const alvo: Alvo = corpo.alvo === "mapa" || corpo.alvo === "resumo" ? corpo.alvo : "questoes";
+  const alvo: Alvo = corpo.alvo === "mapa" || corpo.alvo === "resumo" || corpo.alvo === "cartoes" ? corpo.alvo : "questoes";
   const tamanho: TamanhoResumo = corpo.tamanho && corpo.tamanho in TAMANHOS_IA ? corpo.tamanho : "medio";
   const publico =
     corpo.modo === "concurseiro" ? "concurseiros (dê ênfase ao que as bancas costumam cobrar)" : "universitários (dê ênfase à compreensão dos conceitos)";
-  const sistema = (alvo === "mapa" ? INSTRUCOES_MAPA : alvo === "resumo" ? INSTRUCOES_RESUMO : INSTRUCOES_QUESTOES)
+  const instrucoes: Record<Alvo, string> = { mapa: INSTRUCOES_MAPA, resumo: INSTRUCOES_RESUMO, questoes: INSTRUCOES_QUESTOES, cartoes: INSTRUCOES_CARTOES };
+  const sistema = instrucoes[alvo]
     .replace("{TAMANHO}", TAMANHOS_IA[tamanho])
     .replace("{PUBLICO}", publico)
-    .replace("{QTD}", String(quantidade))
+    .replace("{QTD}", String(alvo === "cartoes" ? Math.min(40, Math.max(8, Math.round(texto.length / 220))) : quantidade))
     .replace("{ESTILO}", estilo);
   const usuario = `Título do material: ${corpo.titulo ?? "Material"}
 
@@ -204,6 +219,7 @@ ${texto}`;
     const fim = saida.lastIndexOf("}");
     const json = JSON.parse(saida.slice(inicio, fim + 1));
     if (alvo === "questoes") return NextResponse.json({ questoes: Array.isArray(json.questoes) ? json.questoes : [] });
+    if (alvo === "cartoes") return NextResponse.json({ cartoes: normalizarCartoes(json.cartoes) });
     if (alvo === "resumo") {
       const resumo = normalizarResumo(json, corpo.titulo ?? "Material", tamanho);
       if (!resumo) throw new Error("resumo vazio");
@@ -217,4 +233,17 @@ ${texto}`;
   } catch {
     return NextResponse.json({ erro: "Não foi possível interpretar a resposta da IA." }, { status: 502 });
   }
+}
+
+/** Cartões da IA: textos limitados e frente que seja de fato uma pergunta (ou lacuna). */
+function normalizarCartoes(entrada: unknown) {
+  if (!Array.isArray(entrada)) return [];
+  const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  return entrada
+    .map((c) => {
+      const r = (c ?? {}) as Record<string, unknown>;
+      return { contexto: txt(r.contexto, 80) || undefined, frente: txt(r.frente, 400), verso: txt(r.verso, 800) };
+    })
+    .filter((c) => c.frente && c.verso && (/[?]s*$/.test(c.frente) || /_{3,}/.test(c.frente)))
+    .slice(0, 40);
 }

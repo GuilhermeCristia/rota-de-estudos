@@ -131,7 +131,10 @@ export function Flashcards({
           >
             <div key={`f-${atual.id}-${feitos}`} className="face anim-entrar flex min-h-60 flex-col rounded-3xl border-2 border-linha bg-superficie p-6 shadow-md sm:p-8">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="sobrelinha">Pergunta</span>
+                {/* o tema evita perguntas ambíguas ("classificação" em quê?) */}
+                <span className="sobrelinha min-w-0 truncate" title={atual.dados.contexto}>
+                  {atual.dados.contexto ?? "Pergunta"}
+                </span>
                 <span className="flex gap-1" aria-label={`Domínio: caixa ${caixa} de 5`}>
                   {[1, 2, 3, 4, 5].map((n) => (
                     <span key={n} className={`h-2 w-4 rounded-full ${n <= caixa ? "" : "bg-linha"}`} style={n <= caixa ? { background: gradienteJogo("flashcards") } : undefined} />

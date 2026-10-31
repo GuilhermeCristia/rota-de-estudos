@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { estrelas, gradienteJogo, IconeJogo, IDENTIDADE, type ResultadoJogo } from "@/components/jogos/comum";
 import { Flashcards } from "@/components/jogos/Flashcards";
 import { LigueOsPares } from "@/components/jogos/LigueOsPares";
@@ -13,11 +13,15 @@ import {
   cartoesDoMapa,
   cartoesDoQuestionario,
   cartoesDoResumo,
+  materialParaCartoes,
+  VERSAO_CARTOES,
+  type BaseCartao,
+  type FonteMaterial,
   montagemDoMapa,
   novoCartao,
   paresDisponiveis,
 } from "@/lib/jogos";
-import { adicionar, useColecao } from "@/lib/store";
+import { adicionar, remover, useColecao, usePerfil } from "@/lib/store";
 import type { Cartao, Jogo, Registro } from "@/lib/tipos";
 
 const JOGOS: { id: Jogo; nome: string; descricao: string; tecnica: string }[] = [
@@ -57,6 +61,15 @@ export default function JogosPage() {
   // `sessao`: cartões congelados no início da revisão (os pendentes mudam a cada resposta)
   const [jogando, setJogando] = useState<{ jogo: Jogo; rodada: number; sessao?: Registro<Cartao>[] } | null>(null);
   const [criando, setCriando] = useState(false);
+  const [progresso, setProgresso] = useState("");
+  const [iaDisponivel, setIaDisponivel] = useState(false);
+  const { perfil } = usePerfil();
+  useEffect(() => {
+    fetch("/api/status")
+      .then((r) => r.json())
+      .then((d) => setIaDisponivel(Boolean(d.ia)))
+      .catch(() => setIaDisponivel(false));
+  }, []);
   const [aviso, setAviso] = useState("");
 
   const selecao = useMemo(() => {
@@ -85,15 +98,16 @@ export default function JogosPage() {
   const cartoesFonte = cartoes.filter((c) => fonte === "todos" || selecao.ids.has(c.dados.origem));
   const pendentes = cartoesFonte.filter((c) => cartaoPendente(c.dados));
 
-  // cartões que ainda não existem para o material escolhido
-  const novos = useMemo(() => {
-    const existentes = new Set(cartoes.map((c) => `${c.dados.origem}|${c.dados.frente}`));
+  // materiais da seleção ainda sem cartões no formato novo; e cartões do formato antigo (termo solto na frente)
+  const semCartoes = useMemo(() => {
+    const comNovos = new Set(cartoes.filter((c) => (c.dados.versao ?? 0) >= VERSAO_CARTOES).map((c) => c.dados.origem));
     return [
-      ...selecao.ms.flatMap((m) => cartoesDoMapa(m.dados).map((c) => ({ c, origem: m.id, materiaId: m.dados.materiaId }))),
-      ...selecao.qs.flatMap((q) => cartoesDoQuestionario(q.dados).map((c) => ({ c, origem: q.id, materiaId: q.dados.materiaId }))),
-      ...selecao.rs.flatMap((r) => cartoesDoResumo(r.dados).map((c) => ({ c, origem: r.id, materiaId: r.dados.materiaId }))),
-    ].filter((x) => !existentes.has(`${x.origem}|${x.c.frente}`));
+      ...selecao.ms.map((m) => ({ id: m.id, titulo: m.dados.titulo, materiaId: m.dados.materiaId, fonte: { mapa: m.dados } as FonteMaterial })),
+      ...selecao.qs.map((q) => ({ id: q.id, titulo: q.dados.titulo, materiaId: q.dados.materiaId, fonte: { questionario: q.dados } as FonteMaterial })),
+      ...selecao.rs.map((r) => ({ id: r.id, titulo: r.dados.titulo, materiaId: r.dados.materiaId, fonte: { resumo: r.dados } as FonteMaterial })),
+    ].filter((m) => !comNovos.has(m.id));
   }, [selecao, cartoes]);
+  const antigos = cartoesFonte.filter((c) => (c.dados.versao ?? 0) < VERSAO_CARTOES);
 
   const recorde = (jogo: Jogo) => Math.max(0, ...partidas.filter((p) => p.dados.jogo === jogo).map((p) => p.dados.pontos));
 
@@ -110,11 +124,46 @@ export default function JogosPage() {
     },
   };
 
-  async function criarCartoes() {
+  /** Cartões de um material: com IA (regras de formulação no prompt) ou, se falhar, pelo gerador local. */
+  async function cartoesDe(m: (typeof semCartoes)[number]): Promise<{ cartoes: BaseCartao[]; ia: boolean }> {
+    const f = m.fonte;
+    const local = f.mapa ? cartoesDoMapa(f.mapa) : f.resumo ? cartoesDoResumo(f.resumo) : cartoesDoQuestionario(f.questionario!);
+    const texto = materialParaCartoes(f);
+    if (!iaDisponivel || texto.length < 200) return { cartoes: local, ia: false };
+    try {
+      const r = await fetch("/api/gerar", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ texto, titulo: m.titulo, modo: perfil?.modo, alvo: "cartoes" }),
+      });
+      const d = r.ok ? await r.json() : null;
+      if (d?.cartoes?.length >= 3) {
+        const daIa = (d.cartoes as BaseCartao[]).map((c) => ({ ...c, contexto: c.contexto ? `${m.titulo} › ${c.contexto}` : m.titulo }));
+        return { cartoes: daIa, ia: true };
+      }
+    } catch {
+      /* cai no gerador local */
+    }
+    return { cartoes: local, ia: false };
+  }
+
+  async function criarCartoes(refazer = false) {
+    if (refazer && !confirm(`Refazer ${antigos.length} cartões com perguntas melhores? O progresso de revisão deles será reiniciado.`)) return;
     setCriando(true);
-    for (const n of novos) await adicionar("cartao", novoCartao(n.c, n.origem, n.materiaId));
+    setAviso("");
+    if (refazer) for (const c of antigos) await remover("cartao", c.id);
+    let total = 0;
+    let comIa = 0;
+    for (const [i, m] of semCartoes.entries()) {
+      setProgresso(`Criando cartões de "${m.titulo}" (${i + 1} de ${semCartoes.length})…`);
+      const { cartoes: lista, ia } = await cartoesDe(m);
+      for (const c of lista) await adicionar("cartao", novoCartao(c, m.id, m.materiaId));
+      total += lista.length;
+      if (ia) comIa++;
+    }
+    setProgresso("");
     setCriando(false);
-    setAviso(`${novos.length} cartões criados. Eles já estão disponíveis para revisar.`);
+    setAviso(`${total} cartões criados${comIa ? " com IA" : ""}. Eles já estão disponíveis para revisar.`);
   }
 
   async function salvar(jogo: Jogo, r: ResultadoJogo) {
@@ -254,10 +303,25 @@ export default function JogosPage() {
                       <span aria-hidden="true">{d.ok ? "●" : "○"}</span>
                       {d.texto}
                     </p>
-                    {j.id === "flashcards" && novos.length > 0 && (
-                      <button type="button" className="btn-secundario min-h-9 text-sm" onClick={criarCartoes} disabled={criando}>
-                        {criando ? "Criando…" : `Criar ${novos.length} cartões deste material`}
+                    {j.id === "flashcards" && antigos.length > 0 && !criando && (
+                      <div className="rounded-xl border border-ambar/40 bg-ambar-claro p-3 text-sm">
+                        <p>
+                          {antigos.length} cartões estão no formato antigo, com termos soltos na frente em vez de perguntas.
+                        </p>
+                        <button type="button" className="btn-secundario mt-2 min-h-9 w-full text-sm" onClick={() => criarCartoes(true)}>
+                          Refazer com perguntas melhores
+                        </button>
+                      </div>
+                    )}
+                    {j.id === "flashcards" && !antigos.length && semCartoes.length > 0 && (
+                      <button type="button" className="btn-secundario min-h-9 text-sm" onClick={() => criarCartoes()} disabled={criando}>
+                        {criando ? "Criando…" : `Criar cartões de ${semCartoes.length} ${semCartoes.length === 1 ? "material" : "materiais"}${iaDisponivel ? " com IA" : ""}`}
                       </button>
+                    )}
+                    {j.id === "flashcards" && progresso && (
+                      <p role="status" className="text-sm font-semibold text-destaque">
+                        {progresso}
+                      </p>
                     )}
                     <button
                       type="button"
