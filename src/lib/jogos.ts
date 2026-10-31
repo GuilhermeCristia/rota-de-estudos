@@ -1,7 +1,7 @@
 import { embaralhar, encurtar, escapar } from "./gerador";
 import { chaveDia } from "./indice";
 import { falsificar } from "./questoes";
-import type { Cartao, MapaMental, NoMapa, Questionario } from "./tipos";
+import type { Cartao, MapaMental, NoMapa, Questionario, Resumo } from "./tipos";
 
 /*
  * Conteúdo dos mini games, extraído dos mapas e questionários do próprio aluno
@@ -42,7 +42,7 @@ function visitar(no: NoMapa, fn: (no: NoMapa, prof: number, pai?: NoMapa) => voi
 
 /* ---------- Ligue os pares ---------- */
 
-export function paresDisponiveis(mapas: MapaMental[], questionarios: Questionario[]): Par[] {
+export function paresDisponiveis(mapas: MapaMental[], questionarios: Questionario[], resumos: Resumo[] = []): Par[] {
   const pares: Par[] = [];
   const add = (termo: string, definicao: string) => {
     const t = termo.trim();
@@ -70,12 +70,14 @@ export function paresDisponiveis(mapas: MapaMental[], questionarios: Questionari
       if (descricao) add(x.alternativas[x.correta], descricao);
     }
   }
+  // glossário dos resumos: já são pares prontos
+  for (const r of resumos) r.conceitos.forEach((c) => add(c.termo, c.definicao));
   return pares;
 }
 
 /* ---------- Certo ou Errado relâmpago ---------- */
 
-export function afirmacoesDisponiveis(mapas: MapaMental[], questionarios: Questionario[], semente: number): Afirmacao[] {
+export function afirmacoesDisponiveis(mapas: MapaMental[], questionarios: Questionario[], semente: number, resumos: Resumo[] = []): Afirmacao[] {
   const itens: Afirmacao[] = [];
   for (const q of questionarios) {
     for (const x of q.questoes) {
@@ -84,35 +86,53 @@ export function afirmacoesDisponiveis(mapas: MapaMental[], questionarios: Questi
       itens.push({ texto, verdadeira: x.alternativas[x.correta] === "Certo", explicacao: x.explicacao ?? "" });
     }
   }
-  // dos mapas: "Conceito: explicação". Metade fica como está; na outra metade a explicação é
-  // trocada pela de outro conceito do mesmo mapa (o erro mais plausível) ou alterada por antônimo/negação.
-  let k = 0;
+  const k = { n: 0 };
   for (const m of mapas) {
-    const nos: NoMapa[] = [];
+    const nos: Par[] = [];
     visitar(m.raiz, (no, prof) => {
-      if (prof >= 2 && no.detalhe && no.texto.length <= 50 && no.detalhe.length >= 25 && no.detalhe.length <= 200) nos.push(no);
+      if (prof >= 2 && no.detalhe && no.texto.length <= 50 && no.detalhe.length >= 25 && no.detalhe.length <= 200)
+        nos.push({ termo: no.texto, definicao: no.detalhe });
     });
-    const afirmar = (texto: string, detalhe: string) => `${texto}: ${detalhe.charAt(0).toLowerCase()}${detalhe.slice(1)}`;
-    nos.forEach((no, i) => {
-      const verdade = afirmar(no.texto, no.detalhe!);
-      if ((semente + k++) % 2 === 0) {
-        itens.push({ texto: verdade, verdadeira: true, explicacao: `Certo. ${verdade}` });
-        return;
-      }
-      const outro = nos[(i + 1 + (semente % Math.max(1, nos.length - 1))) % nos.length];
-      if (outro !== no && outro.detalhe !== no.detalhe) {
-        itens.push({
-          texto: afirmar(no.texto, outro.detalhe!),
-          verdadeira: false,
-          explicacao: `Errado: essa explicação é de "${outro.texto}". ${verdade}`,
-        });
-        return;
-      }
-      const falsa = falsificar(verdade, semente + k);
-      if (falsa) itens.push({ texto: falsa.texto, verdadeira: false, explicacao: `Errado: ${falsa.mudanca}. ${verdade}` });
-    });
+    itens.push(...afirmacoesDeConceitos(nos, semente, k));
+  }
+  for (const r of resumos) {
+    itens.push(...afirmacoesDeConceitos(r.conceitos.map((c) => ({ termo: c.termo, definicao: c.definicao })), semente, k));
+    // pontos do resumo: metade como estão, metade alterados (antônimo, negação, número)
+    for (const p of r.secoes.flatMap((s) => s.pontos)) {
+      if (p.length < 40 || p.length > 220 || itens.some((i) => i.texto === p)) continue;
+      const queroFalsa = (semente + k.n++) % 2 === 0;
+      const falsa = queroFalsa ? falsificar(p, semente + k.n) : null;
+      // ponto que não dá para alterar fica de fora na vez da falsa, para não desequilibrar
+      if (falsa) itens.push({ texto: falsa.texto, verdadeira: false, explicacao: `Errado: ${falsa.mudanca}. Original: "${p}"` });
+      else if (!queroFalsa) itens.push({ texto: p, verdadeira: true, explicacao: `Certo. "${p}"` });
+    }
   }
   return embaralhar(itens, semente);
+}
+
+/**
+ * "Conceito: explicação". Metade fica como está; na outra metade a explicação é trocada
+ * pela de outro conceito da mesma lista (o erro mais plausível) ou alterada por antônimo/negação.
+ * `k` é um contador compartilhado entre listas, para alternar certo/errado no conjunto todo.
+ */
+function afirmacoesDeConceitos(lista: Par[], semente: number, k: { n: number }): Afirmacao[] {
+  const itens: Afirmacao[] = [];
+  const afirmar = (termo: string, def: string) => `${termo}: ${def.charAt(0).toLowerCase()}${semPonto(def.slice(1))}.`;
+  lista.forEach((c, i) => {
+    const verdade = afirmar(c.termo, c.definicao);
+    if ((semente + k.n++) % 2 === 0) {
+      itens.push({ texto: verdade, verdadeira: true, explicacao: `Certo. ${verdade}` });
+      return;
+    }
+    const outro = lista[(i + 1 + (semente % Math.max(1, lista.length - 1))) % lista.length];
+    if (outro !== c && outro.definicao !== c.definicao) {
+      itens.push({ texto: afirmar(c.termo, outro.definicao), verdadeira: false, explicacao: `Errado: essa explicação é de "${outro.termo}". ${verdade}` });
+      return;
+    }
+    const falsa = falsificar(verdade, semente + k.n);
+    if (falsa) itens.push({ texto: falsa.texto, verdadeira: false, explicacao: `Errado: ${falsa.mudanca}. ${verdade}` });
+  });
+  return itens;
 }
 
 /* ---------- Monte o mapa ---------- */
@@ -146,6 +166,16 @@ export function cartoesDoMapa(mapa: MapaMental): Pick<Cartao, "frente" | "verso"
     }
   });
   return cartoes;
+}
+
+/** Do resumo: cada conceito vira um cartão, e cada seção com destaque pergunta a ideia central. */
+export function cartoesDoResumo(r: Resumo): Pick<Cartao, "frente" | "verso">[] {
+  return [
+    ...r.conceitos.map((c) => ({ frente: c.termo, verso: c.definicao })),
+    ...r.secoes
+      .filter((s) => s.destaque)
+      .map((s) => ({ frente: `${s.titulo}: qual é a ideia central?`, verso: `${s.destaque}\n\n${s.pontos.slice(0, 3).map((p) => `• ${p}`).join("\n")}` })),
+  ];
 }
 
 export function cartoesDoQuestionario(q: Questionario): Pick<Cartao, "frente" | "verso">[] {

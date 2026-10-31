@@ -12,6 +12,7 @@ import {
   cartaoPendente,
   cartoesDoMapa,
   cartoesDoQuestionario,
+  cartoesDoResumo,
   montagemDoMapa,
   novoCartao,
   paresDisponiveis,
@@ -51,7 +52,8 @@ export default function JogosPage() {
   const { itens: questionarios } = useColecao("questionario");
   const { itens: partidas } = useColecao("partida");
   const { itens: cartoes } = useColecao("cartao");
-  const [fonte, setFonte] = useState("todos"); // "todos" | "mapa:<id>" | "q:<id>"
+  const { itens: resumos } = useColecao("resumo");
+  const [fonte, setFonte] = useState("todos"); // "todos" | "mapa:<id>" | "q:<id>" | "r:<id>"
   // `sessao`: cartões congelados no início da revisão (os pendentes mudam a cada resposta)
   const [jogando, setJogando] = useState<{ jogo: Jogo; rodada: number; sessao?: Registro<Cartao>[] } | null>(null);
   const [criando, setCriando] = useState(false);
@@ -61,15 +63,19 @@ export default function JogosPage() {
     const [tipo, id] = fonte.split(":");
     const ms = tipo === "todos" ? mapas : tipo === "mapa" ? mapas.filter((m) => m.id === id) : [];
     const qs = tipo === "todos" ? questionarios : tipo === "q" ? questionarios.filter((q) => q.id === id) : [];
-    const titulo = tipo === "todos" ? "Todos os materiais" : (ms[0]?.dados.titulo ?? qs[0]?.dados.titulo ?? "Material");
-    const materiaId = ms[0]?.dados.materiaId ?? qs[0]?.dados.materiaId;
-    return { ms, qs, titulo, materiaId: tipo === "todos" ? undefined : materiaId, ids: new Set([...ms, ...qs].map((x) => x.id)) };
-  }, [fonte, mapas, questionarios]);
+    const rs = tipo === "todos" ? resumos : tipo === "r" ? resumos.filter((r) => r.id === id) : [];
+    const titulo = tipo === "todos" ? "Todos os materiais" : (ms[0]?.dados.titulo ?? qs[0]?.dados.titulo ?? rs[0]?.dados.titulo ?? "Material");
+    const materiaId = ms[0]?.dados.materiaId ?? qs[0]?.dados.materiaId ?? rs[0]?.dados.materiaId;
+    return { ms, qs, rs, titulo, materiaId: tipo === "todos" ? undefined : materiaId, ids: new Set([...ms, ...qs, ...rs].map((x) => x.id)) };
+  }, [fonte, mapas, questionarios, resumos]);
 
   const semente = useMemo(() => Date.now() % 100000, [jogando]); // nova ordem a cada rodada
-  const pares = useMemo(() => paresDisponiveis(selecao.ms.map((m) => m.dados), selecao.qs.map((q) => q.dados)), [selecao]);
+  const pares = useMemo(
+    () => paresDisponiveis(selecao.ms.map((m) => m.dados), selecao.qs.map((q) => q.dados), selecao.rs.map((r) => r.dados)),
+    [selecao]
+  );
   const afirmacoes = useMemo(
-    () => afirmacoesDisponiveis(selecao.ms.map((m) => m.dados), selecao.qs.map((q) => q.dados), semente),
+    () => afirmacoesDisponiveis(selecao.ms.map((m) => m.dados), selecao.qs.map((q) => q.dados), semente, selecao.rs.map((r) => r.dados)),
     [selecao, semente]
   );
   const montagem = useMemo(() => {
@@ -85,16 +91,17 @@ export default function JogosPage() {
     return [
       ...selecao.ms.flatMap((m) => cartoesDoMapa(m.dados).map((c) => ({ c, origem: m.id, materiaId: m.dados.materiaId }))),
       ...selecao.qs.flatMap((q) => cartoesDoQuestionario(q.dados).map((c) => ({ c, origem: q.id, materiaId: q.dados.materiaId }))),
+      ...selecao.rs.flatMap((r) => cartoesDoResumo(r.dados).map((c) => ({ c, origem: r.id, materiaId: r.dados.materiaId }))),
     ].filter((x) => !existentes.has(`${x.origem}|${x.c.frente}`));
   }, [selecao, cartoes]);
 
   const recorde = (jogo: Jogo) => Math.max(0, ...partidas.filter((p) => p.dados.jogo === jogo).map((p) => p.dados.pontos));
 
   const disponivel: Record<Jogo, { ok: boolean; texto: string }> = {
-    pares: { ok: pares.length >= 4, texto: pares.length >= 4 ? `${pares.length} pares disponíveis` : "Precisa de 4+ conceitos com definição" },
+    pares: { ok: pares.length >= 4, texto: pares.length >= 4 ? `${pares.length} pares disponíveis` : "Precisa de 4+ conceitos (de mapas ou resumos)" },
     relampago: {
       ok: afirmacoes.length >= 5,
-      texto: afirmacoes.length >= 5 ? `${afirmacoes.length} afirmações` : "Precisa de questões Certo/Errado ou mapas com explicações",
+      texto: afirmacoes.length >= 5 ? `${afirmacoes.length} afirmações` : "Precisa de questões Certo/Errado, resumos ou mapas com explicações",
     },
     montar: { ok: !!montagem, texto: montagem ? `${montagem.itens.length} subtópicos em ${montagem.ramos.length} ramos` : "Precisa de um mapa com 2+ ramos" },
     flashcards: {
@@ -135,20 +142,20 @@ export default function JogosPage() {
     );
   }
 
-  const semMaterial = !carregandoMapas && !mapas.length && !questionarios.length;
+  const semMaterial = !carregandoMapas && !mapas.length && !questionarios.length && !resumos.length;
   const ultimas = [...partidas].sort((a, b) => b.dados.data.localeCompare(a.dados.data)).slice(0, 5);
 
   return (
     <div className="space-y-8">
       <header>
         <h1 className="titulo-pagina">Mini games</h1>
-        <p className="subtitulo mt-1">Jogos feitos com os seus mapas e questionários. Os acertos contam para o seu índice de evolução.</p>
+        <p className="subtitulo mt-1">Jogos feitos com os seus mapas, resumos e questionários. Os acertos contam para o seu índice de evolução.</p>
       </header>
 
       {semMaterial ? (
         <div className="cartao space-y-3 text-center">
           <p className="font-titulo text-xl font-bold">Nenhum material ainda</p>
-          <p className="subtitulo">Gere um mapa mental ou um questionário a partir de um PDF, ou crie um mapa do zero. Os jogos usam esse conteúdo.</p>
+          <p className="subtitulo">Gere um mapa mental, um resumo ou um questionário a partir de um PDF, ou crie um mapa do zero. Os jogos usam esse conteúdo.</p>
           <Link href="/materiais" className="btn-primario">
             Ir para Mapas mentais
           </Link>
@@ -181,6 +188,15 @@ export default function JogosPage() {
                     {mapas.map((m) => (
                       <option key={m.id} value={`mapa:${m.id}`}>
                         {m.dados.titulo}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {resumos.length > 0 && (
+                  <optgroup label="Resumos">
+                    {resumos.map((r) => (
+                      <option key={r.id} value={`r:${r.id}`}>
+                        {r.dados.titulo}
                       </option>
                     ))}
                   </optgroup>
