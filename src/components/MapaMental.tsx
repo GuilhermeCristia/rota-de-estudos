@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { contarNos, TIPOS_NO } from "@/lib/mapa";
 import type { ConexaoMapa, NoMapa, TipoNo } from "@/lib/tipos";
 
@@ -11,6 +11,17 @@ const PAD_V = 12;
 const ALTURA_SELO = 14;
 const ESPACO_V = 14;
 const PALETA = ["#5b3df5", "#0e7fa6", "#0b7a53", "#b45309", "#c8102e", "#be185d", "#7c3aed", "#55516f"];
+
+// cores do tema claro (globals.css), usadas na imagem baixada em qualquer tema
+const PALETA_EXPORTACAO: Record<string, string> = {
+  "--destaque": "#5b3df5",
+  "--sobre-destaque": "#ffffff",
+  "--tinta": "#16132b",
+  "--tinta-suave": "#55516f",
+  "--superficie": "#ffffff",
+  "--papel": "#f6f5fb",
+  "--linha": "#e3e0f0",
+};
 
 interface NoPosicionado {
   no: NoMapa;
@@ -84,6 +95,25 @@ function layout(raiz: NoMapa, recolhidos: Set<string>) {
   return { nos, largura, altura };
 }
 
+/**
+ * SVG para download: sempre na paleta clara (o arquivo é aberto em visualizadores
+ * com fundo branco e impresso), com fundo próprio e no tamanho real, sem zoom.
+ */
+export function svgParaExportar(svg: SVGSVGElement) {
+  const [x, y, largura, altura] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute("width", String(largura));
+  clone.setAttribute("height", String(altura));
+  clone.removeAttribute("class");
+  clone.querySelectorAll("[data-so-tela]").forEach((el) => el.remove()); // botões +/− e marcadores só fazem sentido na tela
+  const fundo = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  Object.entries({ x, y, width: largura, height: altura, fill: "#ffffff" }).forEach(([k, v]) => fundo.setAttribute(k, String(v)));
+  clone.insertBefore(fundo, clone.firstChild);
+  let texto = new XMLSerializer().serializeToString(clone);
+  for (const [variavel, cor] of Object.entries(PALETA_EXPORTACAO)) texto = texto.replaceAll(`var(${variavel})`, cor);
+  return { texto, largura, altura };
+}
+
 /** Caminhos dos ramos principais (para "Só ramos principais"). */
 function caminhosNivel1(raiz: NoMapa) {
   return new Set((raiz.filhos ?? []).map((_, i) => `0.${i}`));
@@ -134,21 +164,55 @@ export function MapaMental({
     });
   }
 
-  function baixarSvg() {
-    if (!svgRef.current) return;
-    const clone = svgRef.current.cloneNode(true) as SVGSVGElement;
-    const estilo = getComputedStyle(document.documentElement);
-    let svg = new XMLSerializer().serializeToString(clone);
-    ["--destaque", "--sobre-destaque", "--tinta", "--tinta-suave", "--superficie", "--papel", "--linha"].forEach((v) => {
-      svg = svg.replaceAll(`var(${v})`, estilo.getPropertyValue(v).trim() || "#000");
-    });
-    const blob = new Blob([svg], { type: "image/svg+xml" });
+  function baixar(blob: Blob, extensao: string) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${titulo.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() || "mapa-mental"}.svg`;
+    a.download = `${titulo.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() || "mapa-mental"}.${extensao}`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // a imagem baixada mostra o mapa inteiro: se há ramos recolhidos, expande e exporta no próximo render
+  const [exportarPendente, setExportarPendente] = useState<"svg" | "png" | null>(null);
+  function pedirExportacao(formato: "svg" | "png") {
+    if (recolhidos.size) {
+      setRecolhidos(new Set());
+      setExportarPendente(formato);
+    } else if (formato === "svg") baixarSvg();
+    else baixarPng();
+  }
+  useEffect(() => {
+    if (!exportarPendente || recolhidos.size) return;
+    if (exportarPendente === "svg") baixarSvg();
+    else baixarPng();
+    setExportarPendente(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exportarPendente, recolhidos]);
+
+  function baixarSvg() {
+    if (!svgRef.current) return;
+    baixar(new Blob([svgParaExportar(svgRef.current).texto], { type: "image/svg+xml" }), "svg");
+  }
+
+  /** PNG em 2x (nítido em telas de alta densidade e na impressão), limitado para não estourar o canvas. */
+  function baixarPng() {
+    if (!svgRef.current) return;
+    const { texto, largura, altura } = svgParaExportar(svgRef.current);
+    const escala = Math.min(2, 16000 / Math.max(largura, altura));
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([texto], { type: "image/svg+xml" }));
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(largura * escala);
+      canvas.height = Math.round(altura * escala);
+      const ctx = canvas.getContext("2d")!;
+      ctx.scale(escala, escala);
+      ctx.drawImage(img, 0, 0, largura, altura);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((png) => png && baixar(png, "png"), "image/png");
+    };
+    img.src = url;
   }
 
   // conexões só entre nós visíveis (não recolhidos)
@@ -212,9 +276,14 @@ export function MapaMental({
               Ajustar à tela
             </button>
             {!compacto && (
-              <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={baixarSvg}>
-                Baixar imagem (SVG)
-              </button>
+              <>
+                <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={() => pedirExportacao("png")} title="Imagem nítida para enviar, colar no Word ou imprimir">
+                  Baixar PNG
+                </button>
+                <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={() => pedirExportacao("svg")} title="Imagem vetorial: não perde qualidade com zoom">
+                  Baixar SVG
+                </button>
+              </>
             )}
           </>
         )}
@@ -373,10 +442,11 @@ export function MapaMental({
                         </tspan>
                       ))}
                     </text>
-                    {n.no.detalhe && !raizNo && <circle cx={LARGURA_NO - 12} cy={10} r={3} fill={n.cor} aria-hidden="true" />}
+                    {n.no.detalhe && !raizNo && <circle cx={LARGURA_NO - 12} cy={10} r={3} fill={n.cor} aria-hidden="true" data-so-tela="" />}
                     {n.temFilhos && !raizNo && (
                       <g
                         transform={`translate(${LARGURA_NO} ${n.altura / 2})`}
+                        data-so-tela=""
                         onClick={(e) => {
                           e.stopPropagation();
                           alternar(n.caminho);
