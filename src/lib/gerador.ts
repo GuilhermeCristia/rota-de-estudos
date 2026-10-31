@@ -1,8 +1,6 @@
-import type { NoMapa } from "./tipos";
-
 /*
- * Geração "local" (sem IA) de mapa mental a partir do texto de um PDF, e utilitários de texto
- * usados também pelo gerador de questões (questoes.ts). Usa títulos/numeração e frequência de termos.
+ * Utilitários de texto para a geração local (sem IA) de mapas mentais (mapa.ts) e questões
+ * (questoes.ts): normalização, palavras-chave por frequência, frases e títulos.
  */
 
 export const STOPWORDS = new Set(
@@ -79,21 +77,6 @@ export function pontuarFrase(frase: string, chaves: Set<string>) {
   return pontos / Math.sqrt(palavras.length || 1);
 }
 
-function melhoresFrases(texto: string, chaves: Set<string>, n: number) {
-  return frases(texto)
-    .map((f, i) => ({ f, i, p: pontuarFrase(f, chaves) }))
-    .sort((a, b) => b.p - a.p)
-    .slice(0, n)
-    .sort((a, b) => a.i - b.i)
-    .map((x) => encurtar(x.f));
-}
-
-interface Secao {
-  titulo: string;
-  nivel: number;
-  corpo: string[];
-}
-
 export function detectarTitulo(linha: string): number | null {
   const l = linha.trim();
   if (l.length < 3 || l.length > 90) return null;
@@ -105,64 +88,6 @@ export function detectarTitulo(linha: string): number | null {
   const letras = l.replace(/[^A-Za-zÀ-ú]/g, "");
   if (letras.length >= 4 && letras === letras.toUpperCase() && l.split(" ").length <= 10) return 1;
   return null;
-}
-
-export function gerarMapaLocal(textoBruto: string, titulo: string): NoMapa {
-  const texto = normalizarTexto(textoBruto);
-  const chavesLista = palavrasChave(texto, 60);
-  const chaves = new Set(chavesLista.map(semAcento));
-  const linhas = texto.split("\n");
-
-  const secoes: Secao[] = [];
-  let atual: Secao | null = null;
-  for (const linha of linhas) {
-    const nivel = detectarTitulo(linha);
-    if (nivel !== null) {
-      atual = { titulo: encurtar(linha, 70), nivel, corpo: [] };
-      secoes.push(atual);
-    } else if (atual) {
-      atual.corpo.push(linha);
-    }
-  }
-
-  const uteis = secoes.filter((s, i, arr) => arr.findIndex((o) => o.titulo === s.titulo) === i);
-
-  if (uteis.length >= 3) {
-    const nivelTopo = Math.min(...uteis.map((s) => s.nivel));
-    const raiz: NoMapa = { texto: titulo, filhos: [] };
-    let ramo: NoMapa | null = null;
-    for (const s of uteis) {
-      const corpo = s.corpo.join("\n");
-      const ideias = melhoresFrases(corpo, chaves, 2).map((t) => ({ texto: t }));
-      if (s.nivel === nivelTopo || !ramo) {
-        if ((raiz.filhos?.length ?? 0) >= 10) break;
-        ramo = { texto: s.titulo, filhos: ideias };
-        raiz.filhos!.push(ramo);
-      } else if ((ramo.filhos?.length ?? 0) < 6) {
-        ramo.filhos!.push({ texto: s.titulo, filhos: ideias.slice(0, 1) });
-      }
-    }
-    const comConteudo = raiz.filhos!.filter((f) => (f.filhos?.length ?? 0) > 0);
-    if (comConteudo.length >= 3) raiz.filhos = comConteudo;
-    return raiz;
-  }
-
-  // Sem títulos claros: organiza pelos termos mais frequentes.
-  const todasFrases = frases(texto);
-  const usadas = new Set<string>();
-  const ramos: NoMapa[] = [];
-  for (const termo of chavesLista) {
-    if (ramos.length >= 7) break;
-    const re = new RegExp(`(^|[^\\p{L}])${escapar(termo)}([^\\p{L}]|$)`, "iu");
-    const relacionadas = todasFrases.filter((f) => re.test(f) && !usadas.has(f)).slice(0, 3);
-    if (relacionadas.length === 0) continue;
-    relacionadas.forEach((f) => usadas.add(f));
-    ramos.push({
-      texto: termo.charAt(0).toUpperCase() + termo.slice(1),
-      filhos: relacionadas.map((f) => ({ texto: encurtar(f) })),
-    });
-  }
-  return { texto: titulo, filhos: ramos };
 }
 
 export function escapar(s: string) {

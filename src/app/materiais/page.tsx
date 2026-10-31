@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { EditorMapa } from "@/components/EditorMapa";
 import { MapaMental } from "@/components/MapaMental";
-import { gerarMapaLocal } from "@/lib/gerador";
+import { contarNos, gerarMapaLocal, type MapaGerado } from "@/lib/mapa";
 import { gerarQuestoesLocal } from "@/lib/questoes";
 import { extrairTextoPdf } from "@/lib/pdf";
 import { baixarAnexo } from "@/lib/anexos";
 import { adicionar, listar, remover, useColecao, usePerfil } from "@/lib/store";
-import type { NoMapa, Questao } from "@/lib/tipos";
+import type { MapaMental as Mapa, Questao, Registro } from "@/lib/tipos";
 
 type Etapa = { tipo: "ocioso" } | { tipo: "lendo"; pagina: number; total: number } | { tipo: "gerando" } | { tipo: "erro"; msg: string };
 
@@ -26,6 +27,7 @@ export default function MateriaisPage() {
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "ocioso" });
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [resultado, setResultado] = useState<string>("");
+  const [editando, setEditando] = useState<Registro<Mapa> | "novo" | null>(null);
 
   useEffect(() => {
     fetch("/api/status")
@@ -77,47 +79,51 @@ export default function MateriaisPage() {
       const nome = titulo.trim() || arquivo?.name.replace(/\.pdf$/i, "") || "Material de estudo";
       setEtapa({ tipo: "gerando" });
 
-      let raiz: NoMapa | null = null;
+      // mapa e questões em chamadas separadas e paralelas (cada uma com instruções próprias);
+      // se uma parte falhar, só ela cai na geração local
+      const pedirIa = async (alvo: "mapa" | "questoes") => {
+        const r = await fetch("/api/gerar", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ texto, titulo: nome, quantidade: qtd, modo: perfil?.modo, alvo }),
+        });
+        if (!r.ok) throw r.status;
+        return r.json();
+      };
+      const usar = iaDisponivel && usarIa;
+      const [rMapa, rQuestoes] = await Promise.allSettled(usar ? [pedirIa("mapa"), pedirIa("questoes")] : []);
+
+      let mapa: MapaGerado;
+      let origemMapa: "ia" | "local" = "local";
+      if (rMapa?.status === "fulfilled" && rMapa.value.mapa?.texto) {
+        mapa = { raiz: rMapa.value.mapa, resumo: rMapa.value.resumo, conexoes: rMapa.value.conexoes };
+        origemMapa = "ia";
+      } else mapa = gerarMapaLocal(texto, nome);
+
       let questoes: Questao[] = [];
-      let origem: "ia" | "local" = "local";
-      let avisoIa = "";
-
-      if (iaDisponivel && usarIa) {
-        avisoIa = " A IA não respondeu agora, então usamos a geração automática.";
-        try {
-          const r = await fetch("/api/gerar", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ texto, titulo: nome, quantidade: qtd, modo: perfil?.modo }),
-          });
-          const d = await r.json();
-          if (r.ok && d.mapa?.texto) {
-            raiz = d.mapa;
-            questoes = (d.questoes ?? []).filter(
-              (q: Questao) => q.enunciado && Array.isArray(q.alternativas) && q.alternativas.length >= 2 && q.correta >= 0 && q.correta < q.alternativas.length
-            );
-            origem = "ia";
-            avisoIa = "";
-          } else if (r.status === 429) {
-            avisoIa = " A cota gratuita da IA acabou por hoje, então usamos a geração automática.";
-          }
-        } catch {
-          /* cai na geração local */
-        }
+      let origemQuestoes: "ia" | "local" = "local";
+      if (rQuestoes?.status === "fulfilled") {
+        questoes = (rQuestoes.value.questoes ?? []).filter(
+          (q: Questao) => q.enunciado && Array.isArray(q.alternativas) && q.alternativas.length >= 2 && q.correta >= 0 && q.correta < q.alternativas.length
+        );
+        if (questoes.length) origemQuestoes = "ia";
       }
-
-      if (!raiz) {
-        raiz = gerarMapaLocal(texto, nome);
-        questoes = gerarQuestoesLocal(texto, qtd, perfil?.modo);
-      } else if (questoes.length < qtd) {
-        // a IA devolveu menos que o pedido: completa com o gerador local
-        questoes = [...questoes, ...gerarQuestoesLocal(texto, qtd - questoes.length, perfil?.modo)];
-      }
+      // a IA devolveu menos que o pedido (ou falhou): completa com o gerador local
+      if (questoes.length < qtd) questoes = [...questoes, ...gerarQuestoesLocal(texto, qtd - questoes.length, perfil?.modo)];
       questoes = questoes.slice(0, qtd);
 
-      const idMapa = await adicionar("mapa", { titulo: nome, materiaId: materiaId || undefined, origem, raiz });
+      const origem = origemMapa === "ia" || origemQuestoes === "ia" ? "ia" : "local";
+      const cota = [rMapa, rQuestoes].some((r) => r?.status === "rejected" && r.reason === 429);
+      const avisoIa =
+        usar && (origemMapa === "local" || origemQuestoes === "local")
+          ? cota
+            ? " A cota gratuita da IA acabou por hoje, então parte do material usou a geração automática."
+            : " A IA não respondeu a tudo agora, então parte do material usou a geração automática."
+          : "";
+
+      const idMapa = await adicionar("mapa", { titulo: nome, materiaId: materiaId || undefined, origem: origemMapa, ...mapa });
       if (questoes.length) {
-        await adicionar("questionario", { titulo: nome, materiaId: materiaId || undefined, origem, questoes });
+        await adicionar("questionario", { titulo: nome, materiaId: materiaId || undefined, origem: origemQuestoes, questoes });
       }
       setSelecionado(idMapa);
       setEtapa({ tipo: "ocioso" });
@@ -262,11 +268,28 @@ export default function MateriaisPage() {
         </div>
       </form>
 
-      {mapas.length > 0 && (
+      {editando ? (
+        <EditorMapa
+          key={editando === "novo" ? "novo" : editando.id}
+          existente={editando === "novo" ? undefined : editando}
+          aoFechar={(id) => {
+            setEditando(null);
+            if (id) setSelecionado(id);
+          }}
+        />
+      ) : (
         <section aria-labelledby="titulo-meus-mapas" className="space-y-4">
-          <h2 id="titulo-meus-mapas" className="font-titulo text-2xl font-semibold">
-            Meus mapas
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="titulo-meus-mapas" className="font-titulo text-2xl font-semibold">
+              Meus mapas
+            </h2>
+            <button type="button" className="btn-secundario" onClick={() => setEditando("novo")}>
+              + Criar mapa do zero
+            </button>
+          </div>
+          {mapas.length === 0 && (
+            <p className="subtitulo">Nenhum mapa ainda. Gere um a partir de um PDF ou crie o seu do zero.</p>
+          )}
           <ul className="flex flex-wrap gap-2">
             {[...mapas].reverse().map((m) => (
               <li key={m.id}>
@@ -277,7 +300,7 @@ export default function MateriaisPage() {
                   className={selecionado === m.id ? "btn-primario min-h-9 text-sm" : "btn-secundario min-h-9 text-sm"}
                 >
                   {m.dados.titulo}
-                  {m.dados.origem === "ia" && <span className="text-xs opacity-80">· IA</span>}
+                  {m.dados.origem !== "local" && <span className="text-xs opacity-80">· {m.dados.origem === "ia" ? "IA" : "seu"}</span>}
                 </button>
               </li>
             ))}
@@ -285,21 +308,38 @@ export default function MateriaisPage() {
           {mapaAtual && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-lg font-bold">{mapaAtual.dados.titulo}</h3>
-                <button
-                  type="button"
-                  className="btn-perigo min-h-9 text-sm"
-                  onClick={() => {
-                    if (confirm("Apagar este mapa mental?")) {
-                      remover("mapa", mapaAtual.id);
-                      setSelecionado(null);
-                    }
-                  }}
-                >
-                  Apagar mapa
-                </button>
+                <div>
+                  <h3 className="text-lg font-bold">{mapaAtual.dados.titulo}</h3>
+                  <p className="text-sm text-tinta-suave">
+                    {contarNos(mapaAtual.dados.raiz) - 1} tópicos
+                    {mapaAtual.dados.editadoEm && ` · editado em ${new Date(mapaAtual.dados.editadoEm).toLocaleDateString("pt-BR")}`}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" className="btn-secundario min-h-9 text-sm" onClick={() => setEditando(mapaAtual)}>
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-perigo min-h-9 text-sm"
+                    onClick={() => {
+                      if (confirm("Apagar este mapa mental?")) {
+                        remover("mapa", mapaAtual.id);
+                        setSelecionado(null);
+                      }
+                    }}
+                  >
+                    Apagar
+                  </button>
+                </div>
               </div>
-              <MapaMental key={mapaAtual.id} raiz={mapaAtual.dados.raiz} titulo={mapaAtual.dados.titulo} />
+              <MapaMental
+                key={mapaAtual.id + (mapaAtual.dados.editadoEm ?? "")}
+                raiz={mapaAtual.dados.raiz}
+                titulo={mapaAtual.dados.titulo}
+                resumo={mapaAtual.dados.resumo}
+                conexoes={mapaAtual.dados.conexoes}
+              />
             </div>
           )}
         </section>

@@ -32,16 +32,31 @@ export interface Sessao {
   anotacao?: string;
 }
 
+/** Natureza do conteúdo do nó; vira um selo no mapa e ajuda a revisar (ex.: só as "atenção"). */
+export type TipoNo = "definicao" | "exemplo" | "processo" | "comparacao" | "atencao" | "formula" | "dado";
+
 export interface NoMapa {
-  texto: string;
+  texto: string; // ideia curta (palavra-chave ou frase curta)
+  tipo?: TipoNo;
+  detalhe?: string; // explicação mostrada ao selecionar o nó
   filhos?: NoMapa[];
+}
+
+/** Ligação entre nós de ramos diferentes, como nos mapas conceituais ("depende de", "contrasta com"). */
+export interface ConexaoMapa {
+  de: string; // texto do nó de origem
+  para: string; // texto do nó de destino
+  rotulo: string;
 }
 
 export interface MapaMental {
   titulo: string;
   materiaId?: string;
-  origem: "local" | "ia";
+  origem: "local" | "ia" | "manual";
   raiz: NoMapa;
+  resumo?: string;
+  conexoes?: ConexaoMapa[];
+  editadoEm?: string;
 }
 
 export interface Questao {

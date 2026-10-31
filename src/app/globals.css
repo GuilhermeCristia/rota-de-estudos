@@ -147,6 +147,7 @@ body {
 @layer components {
   .cartao {
     @apply rounded-3xl border border-linha p-5 sm:p-6;
+    color: var(--tinta); /* explícito: com backdrop-filter, a cor herdada às vezes fica com o tema anterior */
     background: color-mix(in oklab, var(--superficie) 86%, transparent);
     backdrop-filter: blur(14px) saturate(1.2);
     box-shadow: var(--sombra);
@@ -200,6 +201,12 @@ body {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* foco de teclado nos nós do mapa mental (o outline padrão não aparece em <g> de SVG) */
+.mapa-svg g[role="button"]:focus-visible > rect:first-of-type {
+  stroke: var(--foco);
+  stroke-width: 3.5;
 }
 
 /* ---------- Fundo animado ---------- */

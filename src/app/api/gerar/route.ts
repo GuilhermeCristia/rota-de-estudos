@@ -1,18 +1,35 @@
 import { NextResponse } from "next/server";
+import { normalizarConexoes, normalizarNo } from "@/lib/mapa";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const LIMITE_TEXTO = 60000;
+// ~40 mil tokens: cobre apostilas inteiras (Gemini e Claude aceitam bem mais)
+const LIMITE_TEXTO = 150000;
 
-const INSTRUCOES = `Você é um professor que prepara material de estudo em português do Brasil, para universitários e concurseiros.
-A partir do texto de um material de estudo, responda APENAS com um JSON válido, sem markdown, no formato:
+type Alvo = "mapa" | "questoes";
+
+const INSTRUCOES_MAPA = `Você é especialista em aprendizagem e em mapas conceituais (Novak) e prepara material de estudo em português do Brasil para {PUBLICO}.
+Construa um mapa mental do material. Responda APENAS com um JSON válido, sem markdown, no formato:
 {
-  "mapa": { "texto": "tema central", "filhos": [ { "texto": "tópico", "filhos": [ { "texto": "ideia-chave curta" } ] } ] },
-  "questoes": [ { "tipo": "...", "nivel": "facil|medio|dificil", "enunciado": "...", "alternativas": ["...", "...", "...", "..."], "correta": 0, "explicacao": "..." } ]
+  "resumo": "2 a 3 frases: do que trata o material e qual a ideia mais importante",
+  "mapa": { "texto": "tema central", "filhos": [ { "texto": "...", "tipo": "...", "detalhe": "...", "filhos": [ ... ] } ] },
+  "conexoes": [ { "de": "texto exato de um nó", "para": "texto exato de outro nó", "rotulo": "verbo curto" } ]
 }
-Regras do mapa: 4 a 8 tópicos principais, cada um com 2 a 5 filhos; textos curtos (até 80 caracteres); até 3 níveis.
-Regras das questões (exatamente {QTD}, no estilo {ESTILO}):
+Estrutura:
+- 4 a 8 ramos principais, que não se sobreponham e que juntos cubram TODO o material, inclusive o fim do texto. Ordene do fundamental ao avançado: conceitos base, funcionamento, classificações e tipos, aplicações, cuidados e exceções.
+- Profundidade de 3 a 4 níveis abaixo do tema central onde o conteúdo permitir; cada ramo principal com 3 a 6 filhos.
+- Cada nó é UMA ideia atômica em até 8 palavras (palavras-chave, não frases longas). Não repita no filho o texto do pai.
+- "tipo" (só quando se aplica): "definicao", "exemplo", "processo" (etapas, com os filhos na ordem), "comparacao", "atencao" (exceções, pegadinhas, erros comuns, o que costuma cair em prova), "formula", "dado" (números, prazos, datas).
+- "detalhe" (1 a 2 frases) nos nós importantes: a explicação ou o trecho do material que justifica o nó.
+- Marque com "atencao" pelo menos 2 pontos que costumam gerar confusão.
+- "conexoes": 2 a 6 relações entre nós de ramos DIFERENTES ("depende de", "é exemplo de", "contrasta com", "causa"…), com o texto exato dos nós.
+Use somente informações presentes no texto; não invente conteúdo.`;
+
+const INSTRUCOES_QUESTOES = `Você é um professor que prepara material de estudo em português do Brasil para {PUBLICO}.
+A partir do texto de um material de estudo, responda APENAS com um JSON válido, sem markdown, no formato:
+{ "questoes": [ { "tipo": "...", "nivel": "facil|medio|dificil", "enunciado": "...", "alternativas": ["...", "...", "...", "..."], "correta": 0, "explicacao": "..." } ] }
+Regras (exatamente {QTD} questões, no estilo {ESTILO}):
 - Misture os tipos: "definicao" (qual a definição de X), "conceito" (a descrição corresponde a qual conceito), "certo-errado" (alternativas exatamente ["Certo", "Errado"]), "afirmativas" (I, II e III no enunciado; alternativas como "Apenas I e III"), "exceto" (todas corretas menos uma), "numerica" (prazos, valores, percentuais) e "aplicacao" (situação-problema curta que exige aplicar o conceito). Use pelo menos 4 tipos diferentes.
 - Distribua as questões por todas as partes do texto, não só pelo começo; não repita o mesmo trecho em duas questões.
 - Níveis: cerca de 30% fácil, 50% médio, 20% difícil.
@@ -22,12 +39,15 @@ Regras das questões (exatamente {QTD}, no estilo {ESTILO}):
 - Explicação de 1 a 3 frases: por que a correta está certa, citando o conteúdo, e o erro do distrator mais tentador.
 Use somente informações presentes no texto.`;
 
-/** Modelos do Gemini em ordem de preferência; se um esgotar a cota gratuita (429) ou falhar, tenta o próximo. */
-const MODELOS_GEMINI = (process.env.GEMINI_MODEL || "gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite").split(",").map((m) => m.trim());
+/**
+ * Modelos do Gemini em ordem de preferência; se um falhar (cota 429, sobrecarga 503) ou demorar, tenta o próximo.
+ * O 3.5 Flash é o melhor equilíbrio (~10 s por mapa); o 3.8 Flash é mais profundo, mas passa de 60 s.
+ */
+const MODELOS_GEMINI = (process.env.GEMINI_MODEL || "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.8-flash").split(",").map((m) => m.trim());
 
 // pouco "raciocínio": a tarefa é organizar o texto, e a função tem tempo limitado na Vercel
 function configRaciocinio(modelo: string) {
-  if (/^gemini-2.5/.test(modelo)) return { thinkingBudget: modelo.includes("pro") ? 128 : 0 };
+  if (/^gemini-2\.5/.test(modelo)) return { thinkingBudget: modelo.includes("pro") ? 128 : 0 };
   if (/^gemini-3/.test(modelo)) return { thinkingLevel: "low" };
   return undefined;
 }
@@ -38,23 +58,37 @@ class ErroIa extends Error {
   }
 }
 
+// a Vercel encerra a função aos 60 s; cada tentativa só usa o tempo que sobra até este prazo
+const PRAZO_MS = 52_000;
+
 async function gerarComGemini(chave: string, sistema: string, usuario: string): Promise<string> {
   let ultimoErro: ErroIa | null = null;
+  const inicio = Date.now();
   for (const modelo of MODELOS_GEMINI) {
-    const resposta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": chave },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: sistema }] },
-        contents: [{ role: "user", parts: [{ text: usuario }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          maxOutputTokens: 16000,
-          temperature: 0.7,
-          ...(configRaciocinio(modelo) ? { thinkingConfig: configRaciocinio(modelo) } : {}),
-        },
-      }),
-    });
+    const resta = PRAZO_MS - (Date.now() - inicio);
+    if (resta < 5_000) break;
+    let resposta: Response;
+    try {
+      resposta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": chave },
+        signal: AbortSignal.timeout(resta),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sistema }] },
+          contents: [{ role: "user", parts: [{ text: usuario }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            maxOutputTokens: 16000,
+            temperature: 0.7,
+            ...(configRaciocinio(modelo) ? { thinkingConfig: configRaciocinio(modelo) } : {}),
+          },
+        }),
+      });
+    } catch {
+      console.error(`Gemini (${modelo}) passou do tempo.`);
+      ultimoErro = new ErroIa(504, "A IA demorou demais.");
+      continue;
+    }
     if (!resposta.ok) {
       const detalhe = await resposta.text();
       console.error(`Erro do Gemini (${modelo}):`, resposta.status, detalhe.slice(0, 500));
@@ -103,7 +137,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ erro: "IA não configurada (defina GEMINI_API_KEY ou ANTHROPIC_API_KEY)." }, { status: 501 });
   }
 
-  let corpo: { texto?: string; titulo?: string; quantidade?: number; modo?: string };
+  let corpo: { texto?: string; titulo?: string; quantidade?: number; modo?: string; alvo?: Alvo };
   try {
     corpo = await req.json();
   } catch {
@@ -118,7 +152,13 @@ export async function POST(req: Request) {
     corpo.modo === "concurseiro"
       ? "de bancas de concurso (FGV, CESPE/Cebraspe, FCC), cobrando detalhes e pegadinhas comuns"
       : "de provas universitárias, priorizando compreensão de conceitos";
-  const sistema = INSTRUCOES.replace("{QTD}", String(quantidade)).replace("{ESTILO}", estilo);
+  const alvo: Alvo = corpo.alvo === "mapa" ? "mapa" : "questoes";
+  const publico =
+    corpo.modo === "concurseiro" ? "concurseiros (dê ênfase ao que as bancas costumam cobrar)" : "universitários (dê ênfase à compreensão dos conceitos)";
+  const sistema = (alvo === "mapa" ? INSTRUCOES_MAPA : INSTRUCOES_QUESTOES)
+    .replace("{PUBLICO}", publico)
+    .replace("{QTD}", String(quantidade))
+    .replace("{ESTILO}", estilo);
   const usuario = `Título do material: ${corpo.titulo ?? "Material"}
 
 Texto:
@@ -136,7 +176,12 @@ ${texto}`;
     const inicio = saida.indexOf("{");
     const fim = saida.lastIndexOf("}");
     const json = JSON.parse(saida.slice(inicio, fim + 1));
-    return NextResponse.json(json);
+    if (alvo === "questoes") return NextResponse.json({ questoes: Array.isArray(json.questoes) ? json.questoes : [] });
+    // o mapa é validado aqui: textos limitados, tipos válidos, conexões só entre nós que existem
+    const mapa = normalizarNo(json.mapa);
+    if (!mapa?.filhos?.length) throw new Error("mapa vazio");
+    const resumo = typeof json.resumo === "string" ? json.resumo.trim().slice(0, 800) : undefined;
+    return NextResponse.json({ mapa, resumo, conexoes: normalizarConexoes(json.conexoes, mapa) });
   } catch {
     return NextResponse.json({ erro: "Não foi possível interpretar a resposta da IA." }, { status: 502 });
   }

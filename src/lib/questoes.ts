@@ -26,7 +26,7 @@ import type { Modo, Questao, TipoQuestao } from "./tipos";
  *    repetir trechos, e posição da alternativa correta equilibrada entre A–D.
  */
 
-interface Frase {
+export interface Frase {
   texto: string;
   secao?: string;
   i: number;
@@ -84,11 +84,11 @@ function hash(s: string) {
 
 const igual = (a: string, b: string) => semAcento(a).replace(/\W+/g, " ").trim() === semAcento(b).replace(/\W+/g, " ").trim();
 
-function maiuscula(s: string) {
+export function maiuscula(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function semPontoFinal(s: string) {
+export function semPontoFinal(s: string) {
   return s.replace(/[\s.;:]+$/, "");
 }
 
@@ -102,7 +102,7 @@ function trecho(f: Frase) {
 
 /* ---------- 1. mineração ---------- */
 
-function extrairFrases(texto: string, chaves: Set<string>): Frase[] {
+export function extrairFrases(texto: string, chaves: Set<string>): Frase[] {
   const saida: Frase[] = [];
   let secao: string | undefined;
   let bloco: string[] = [];
@@ -120,7 +120,7 @@ function extrairFrases(texto: string, chaves: Set<string>): Frase[] {
   return saida;
 }
 
-interface Definicao {
+export interface Definicao {
   termo: string;
   verbo: string;
   definicao: string;
@@ -150,7 +150,7 @@ const RE_DEF_DOIS_PONTOS = /^([A-ZÀ-Ú][^:]{2,50}):\s+(.{20,})$/u;
 // "é importante", "é fundamental"… são juízos, não definições
 const AVALIATIVO = /^(muito |bastante |extremamente |mais |menos )?(importante|fundamental|necessári|essencial|possível|comum|difícil|fácil|precis|interessante|recomendável|obrigatóri|vedad|proibid|permitid)/iu;
 
-function extrairDefinicoes(lista: Frase[]): Definicao[] {
+export function extrairDefinicoes(lista: Frase[]): Definicao[] {
   const vistos = new Set<string>();
   const saida: Definicao[] = [];
   for (const f of lista) {
@@ -173,7 +173,7 @@ function extrairDefinicoes(lista: Frase[]): Definicao[] {
   return saida;
 }
 
-interface Lista {
+export interface Lista {
   cabecalho: string;
   itens: string[];
   frase?: Frase;
@@ -197,7 +197,7 @@ function itemValido(s: string) {
   return s.length >= 3 && s.length <= 60 && s.split(/\s+/).length <= 7 && /\p{L}{3}/u.test(s);
 }
 
-function extrairListas(texto: string, lista: Frase[]): Lista[] {
+export function extrairListas(texto: string, lista: Frase[]): Lista[] {
   const saida: Lista[] = [];
   // listas na própria frase: "Os tipos de X são: A, B, C e D."
   for (const f of lista) {
