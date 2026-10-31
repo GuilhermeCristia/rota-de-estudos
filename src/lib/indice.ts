@@ -1,4 +1,4 @@
-import type { Materia, Perfil, Registro, Sessao, Tentativa } from "./tipos";
+import type { Materia, Partida, Perfil, Registro, Sessao, Tentativa } from "./tipos";
 
 export function inicioDoDia(d: Date) {
   const x = new Date(d);
@@ -31,12 +31,13 @@ export interface ResultadoIndice {
  * Índice de evolução = média ponderada de:
  *  - Constância (dias estudados nos últimos 14 dias, relativo aos dias disponíveis) — 35%
  *  - Cumprimento da meta semanal de horas — 30%
- *  - Desempenho nos questionários (últimas 10 tentativas) — 35%
+ *  - Desempenho: acertos nas últimas 15 atividades (questionários e mini games) — 35%
  */
 export function calcularIndice(
   perfil: Perfil | null,
   sessoes: Registro<Sessao>[],
   tentativas: Registro<Tentativa>[],
+  partidas: Registro<Partida>[] = [],
   hoje = new Date()
 ): ResultadoIndice {
   const dias = new Set(sessoes.map((s) => chaveDia(s.dados.data)));
@@ -63,10 +64,12 @@ export function calcularIndice(
   const fracaoSemana = (hoje.getDay() + 1) / 7;
   const meta = Math.min(100, Math.round((minutosSemana / (metaMin * fracaoSemana)) * 100));
 
-  const ultimas = [...tentativas].sort((a, b) => a.dados.data.localeCompare(b.dados.data)).slice(-10);
+  const ultimas = [...tentativas.map((t) => t.dados), ...partidas.map((p) => p.dados).filter((p) => p.total > 0)]
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .slice(-15);
   const desempenho = ultimas.length
     ? Math.round(
-        (ultimas.reduce((t, x) => t + x.dados.acertos, 0) / Math.max(ultimas.reduce((t, x) => t + x.dados.total, 0), 1)) *
+        (ultimas.reduce((t, x) => t + x.acertos, 0) / Math.max(ultimas.reduce((t, x) => t + x.total, 0), 1)) *
           100
       )
     : null;

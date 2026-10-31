@@ -102,6 +102,33 @@ export interface Anotacao {
   anexoId?: string; // anotação sobre um PDF específico
 }
 
+export type Jogo = "pares" | "relampago" | "montar" | "flashcards";
+
+/** Resultado de uma partida de mini game; os acertos entram no índice de evolução. */
+export interface Partida {
+  jogo: Jogo;
+  titulo: string; // material jogado
+  materiaId?: string;
+  pontos: number;
+  acertos: number;
+  total: number;
+  segundos: number;
+  data: string; // ISO
+  maiorCombo?: number; // Certo ou Errado relâmpago
+}
+
+/** Flashcard com repetição espaçada (caixas de Leitner). */
+export interface Cartao {
+  frente: string;
+  verso: string;
+  origem: string; // id do mapa ou questionário de onde saiu
+  materiaId?: string;
+  caixa: number; // 0 = novo/errado … 5 = dominado
+  proxima: string; // AAAA-MM-DD: quando revisar de novo
+  acertos: number;
+  erros: number;
+}
+
 export interface MapaTipos {
   perfil: Perfil;
   materia: Materia;
@@ -111,6 +138,8 @@ export interface MapaTipos {
   tentativa: Tentativa;
   anexo: Anexo;
   anotacao: Anotacao;
+  partida: Partida;
+  cartao: Cartao;
 }
 
 export type TipoRegistro = keyof MapaTipos;

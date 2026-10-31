@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { Avatar } from "@/components/Avatar";
 import { AnelIndice, BarraProgresso } from "@/components/Graficos";
 import { calcularIndice, formatarMinutos, rotuloIndice } from "@/lib/indice";
+import { cartaoPendente } from "@/lib/jogos";
 import { dataDoConcurso, diasAte, gerarCronograma, proximasProvas, textoDias } from "@/lib/plano";
 import { useColecao, usePerfil } from "@/lib/store";
 import { DIAS_SEMANA } from "@/lib/tipos";
@@ -14,9 +15,12 @@ export default function PainelPage() {
   const { itens: materias } = useColecao("materia");
   const { itens: sessoes } = useColecao("sessao");
   const { itens: tentativas } = useColecao("tentativa");
+  const { itens: partidas } = useColecao("partida");
   const { itens: questionarios } = useColecao("questionario");
+  const { itens: cartoes } = useColecao("cartao");
+  const revisarHoje = cartoes.filter((c) => cartaoPendente(c.dados)).length;
 
-  const r = useMemo(() => calcularIndice(perfil, sessoes, tentativas), [perfil, sessoes, tentativas]);
+  const r = useMemo(() => calcularIndice(perfil, sessoes, tentativas, partidas), [perfil, sessoes, tentativas, partidas]);
   const hoje = new Date().getDay();
   const blocosHoje = useMemo(() => (perfil ? gerarCronograma(perfil, materias)[hoje] ?? [] : []), [perfil, materias, hoje]);
   // concurseiro: a prova do concurso; universitário: a próxima prova entre as disciplinas
@@ -84,7 +88,7 @@ export default function PainelPage() {
           <BarraProgresso valor={r.constancia} rotulo="Constância (14 dias)" detalhe={`${r.diasEstudados14} dias estudados`} />
           <BarraProgresso
             valor={r.desempenho ?? 0}
-            rotulo="Acertos nos questionários"
+            rotulo="Acertos (questionários e jogos)"
             detalhe={r.desempenho === null ? "sem tentativas" : `${r.desempenho}%`}
           />
           <p className="text-sm">
@@ -138,12 +142,23 @@ export default function PainelPage() {
           ) : (
             <p className="subtitulo mt-3">Nada pendente. Envie um PDF para gerar novas questões.</p>
           )}
-          <div className="mt-4 flex gap-2">
+          {revisarHoje > 0 && (
+            <p className="mt-3 rounded-xl bg-ambar-claro p-3 text-sm">
+              <strong>{revisarHoje} flashcards</strong> para revisar hoje.{" "}
+              <Link href="/jogos" className="font-semibold underline">
+                Revisar agora
+              </Link>
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/questionarios" className="btn-secundario min-h-9 text-sm">
               Questionários
             </Link>
             <Link href="/materiais" className="btn-secundario min-h-9 text-sm">
               Enviar PDF
+            </Link>
+            <Link href="/jogos" className="btn-secundario min-h-9 text-sm">
+              Mini games
             </Link>
           </div>
         </section>

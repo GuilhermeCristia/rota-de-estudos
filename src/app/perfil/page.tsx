@@ -19,11 +19,12 @@ export default function PerfilPage() {
   const { perfil } = usePerfil();
   const { itens: sessoes } = useColecao("sessao");
   const { itens: tentativas } = useColecao("tentativa");
+  const { itens: partidas } = useColecao("partida");
   const { itens: materias } = useColecao("materia");
   const { itens: mapas } = useColecao("mapa");
   const [exportando, setExportando] = useState(false);
 
-  const r = useMemo(() => calcularIndice(perfil, sessoes, tentativas), [perfil, sessoes, tentativas]);
+  const r = useMemo(() => calcularIndice(perfil, sessoes, tentativas, partidas), [perfil, sessoes, tentativas, partidas]);
 
   const minutosPorDia = useMemo(() => {
     const m = new Map<string, number>();
@@ -57,6 +58,19 @@ export default function PerfilPage() {
     { nome: "Cartógrafo", desc: "Gere 3 mapas mentais", atual: mapas.length, meta: 3 },
     { nome: "Treino de banca", desc: "Responda 50 questões", atual: totalQuestoes, meta: 50 },
     { nome: "Pontaria", desc: "Mantenha 80% de acertos (mín. 20 questões)", atual: totalQuestoes >= 20 ? (media ?? 0) : 0, meta: 80 },
+    { nome: "Hora do jogo", desc: "Jogue 10 partidas de mini games", atual: partidas.filter((p) => p.dados.jogo !== "flashcards").length, meta: 10 },
+    {
+      nome: "Combo de mestre",
+      desc: "Faça 15 acertos seguidos no Certo ou Errado",
+      atual: Math.max(0, ...partidas.map((p) => p.dados.maiorCombo ?? 0)),
+      meta: 15,
+    },
+    {
+      nome: "Memória de elefante",
+      desc: "Revise 100 flashcards",
+      atual: partidas.filter((p) => p.dados.jogo === "flashcards").reduce((t, p) => t + p.dados.total, 0),
+      meta: 100,
+    },
   ];
   const desbloqueadas = conquistas.filter((c) => c.atual >= c.meta).length;
 

@@ -297,7 +297,7 @@ function casar(modelo: string, palavra: string) {
 }
 
 /** Torna a frase falsa trocando uma palavra por antônimo, invertendo uma negação ou mudando um número. */
-function falsificar(frase: string, semente: number): { texto: string; mudanca: string } | null {
+export function falsificar(frase: string, semente: number): { texto: string; mudanca: string } | null {
   const a = frase.match(RE_ANTONIMOS);
   if (a) {
     const novo = casar(a[2], MAPA_ANTONIMOS.get(a[2].toLowerCase())!);

@@ -10,8 +10,9 @@ export default function EvolucaoPage() {
   const { itens: materias } = useColecao("materia");
   const { itens: sessoes } = useColecao("sessao");
   const { itens: tentativas } = useColecao("tentativa");
+  const { itens: partidas } = useColecao("partida");
 
-  const r = useMemo(() => calcularIndice(perfil, sessoes, tentativas), [perfil, sessoes, tentativas]);
+  const r = useMemo(() => calcularIndice(perfil, sessoes, tentativas, partidas), [perfil, sessoes, tentativas, partidas]);
   const semanas = useMemo(() => minutosPorSemana(sessoes, 8), [sessoes]);
   const porMateria = useMemo(() => desempenhoPorMateria(materias, tentativas, sessoes), [materias, tentativas, sessoes]);
   const historico = useMemo(
@@ -34,7 +35,7 @@ export default function EvolucaoPage() {
       <header>
         <h1 className="titulo-pagina">Índice de evolução</h1>
         <p className="subtitulo mt-1">
-          Combina constância (35%), cumprimento da meta semanal (30%) e acertos nos questionários (35%).
+          Combina constância (35%), cumprimento da meta semanal (30%) e acertos nos questionários e mini games (35%).
         </p>
       </header>
 
@@ -48,7 +49,7 @@ export default function EvolucaoPage() {
           </h2>
           <BarraProgresso valor={r.constancia} rotulo="Constância" detalhe={`${r.constancia}% · ${r.diasEstudados14} dias nos últimos 14`} />
           <BarraProgresso valor={r.meta} rotulo="Meta semanal (proporcional ao dia)" detalhe={`${r.meta}% · ${formatarMinutos(r.minutosSemana)}`} />
-          <BarraProgresso valor={r.desempenho ?? 0} rotulo="Desempenho" detalhe={r.desempenho === null ? "responda um questionário" : `${r.desempenho}%`} />
+          <BarraProgresso valor={r.desempenho ?? 0} rotulo="Desempenho" detalhe={r.desempenho === null ? "responda um questionário ou jogue" : `${r.desempenho}%`} />
           <dl className="grid grid-cols-3 gap-3 pt-2 text-center">
             <div className="rounded-xl bg-papel p-3">
               <dt className="text-xs text-tinta-suave">Total estudado</dt>
