@@ -204,6 +204,82 @@ body {
   white-space: nowrap;
 }
 
+/* ---------- Mini games: retorno visual ("juice") ---------- */
+
+@keyframes tremer {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.anim-tremer { animation: tremer 0.38s ease-in-out; }
+
+@keyframes estourar {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.anim-estourar { animation: estourar 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+
+@keyframes pulsar-leve {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.anim-pulsar { animation: pulsar-leve 0.9s ease-in-out infinite; }
+
+@keyframes subir-sumir {
+  from { transform: translate(-50%, 0); opacity: 1; }
+  to { transform: translate(-50%, -38px); opacity: 0; }
+}
+.pontos-flutuantes {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: 800;
+  animation: subir-sumir 0.85s ease-out forwards;
+}
+
+@keyframes entrar-lado {
+  from { transform: translateX(28px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.anim-entrar { animation: entrar-lado 0.28s ease-out both; }
+
+@keyframes confete {
+  0% { transform: translate3d(0, -20px, 0) rotate(0); opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0), 420px, 0) rotate(var(--giro, 540deg)); opacity: 0; }
+}
+.confete {
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confete 1.8s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+
+/* flashcard que vira em 3D: as duas faces ocupam a mesma célula do grid */
+.cena-3d { perspective: 1400px; }
+.carta-3d {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.carta-3d.virada { transform: rotateY(180deg); }
+.carta-3d > .face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.carta-3d > .face.verso { transform: rotateY(180deg); }
+
+[data-contraste="alto"] .confete,
+[data-contraste="alto"] .pontos-flutuantes { display: none; }
+
 /* foco de teclado nos nós do mapa mental (o outline padrão não aparece em <g> de SVG) */
 .mapa-svg g[role="button"]:focus-visible > rect:first-of-type {
   stroke: var(--foco);

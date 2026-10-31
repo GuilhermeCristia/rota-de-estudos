@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { ResultadoJogo } from "@/components/jogos/comum";
+import { estrelas, gradienteJogo, IconeJogo, IDENTIDADE, type ResultadoJogo } from "@/components/jogos/comum";
 import { Flashcards } from "@/components/jogos/Flashcards";
 import { LigueOsPares } from "@/components/jogos/LigueOsPares";
 import { MonteOMapa } from "@/components/jogos/MonteOMapa";
@@ -19,34 +19,30 @@ import {
 import { adicionar, useColecao } from "@/lib/store";
 import type { Cartao, Jogo, Registro } from "@/lib/tipos";
 
-const JOGOS: { id: Jogo; nome: string; descricao: string; tecnica: string; icone: string }[] = [
+const JOGOS: { id: Jogo; nome: string; descricao: string; tecnica: string }[] = [
   {
     id: "pares",
     nome: "Ligue os pares",
     descricao: "Ligue cada conceito à sua definição, contra o relógio.",
     tecnica: "Recordação ativa",
-    icone: "M8 7h8M8 12h5M8 17h8M3 7h.01M3 12h.01M3 17h.01M19 12l2 2-2 2",
   },
   {
     id: "relampago",
     nome: "Certo ou Errado relâmpago",
     descricao: "60 segundos de afirmações; acertos seguidos multiplicam os pontos.",
     tecnica: "Prática de recuperação",
-    icone: "M13 2L4 14h7l-1 8 9-12h-7z",
   },
   {
     id: "montar",
     nome: "Monte o mapa",
     descricao: "Encaixe os subtópicos embaralhados nos ramos certos do mapa.",
     tecnica: "Organização do conhecimento",
-    icone: "M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z",
   },
   {
     id: "flashcards",
     nome: "Flashcards",
     descricao: "Revise na hora certa: cada cartão volta em 1, 3, 7, 15 ou 30 dias.",
     tecnica: "Repetição espaçada",
-    icone: "M4 6h12v12H4zM8 3h12v12",
   },
 ];
 
@@ -159,6 +155,20 @@ export default function JogosPage() {
         </div>
       ) : (
         <>
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              ["Partidas", partidas.length],
+              ["Pontos no total", partidas.reduce((t, p) => t + p.dados.pontos, 0)],
+              ["Cartões dominados", cartoes.filter((c) => c.dados.caixa >= 4).length],
+              ["Para revisar hoje", cartoes.filter((c) => cartaoPendente(c.dados)).length],
+            ].map(([rotulo, valor]) => (
+              <div key={rotulo} className="cartao p-4 sm:p-4">
+                <dt className="text-xs font-semibold text-tinta-suave">{rotulo}</dt>
+                <dd className="font-titulo text-2xl font-extrabold tabular-nums">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+
           <div className="cartao flex flex-wrap items-end gap-3">
             <div className="min-w-0 flex-1">
               <label htmlFor="fonte" className="rotulo">
@@ -192,43 +202,61 @@ export default function JogosPage() {
             {JOGOS.map((j) => {
               const d = disponivel[j.id];
               const rec = recorde(j.id);
+              const melhores = partidas.filter((p) => p.dados.jogo === j.id);
+              const melhorEstrelas = Math.max(0, ...melhores.map((p) => estrelas(p.dados.acertos, p.dados.total)));
               return (
-                <li key={j.id} className={`cartao flex flex-col gap-3 ${d.ok ? "" : "opacity-80"}`}>
-                  <div className="flex items-start gap-3">
-                    <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-destaque-claro text-destaque">
-                      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d={j.icone} />
-                      </svg>
-                    </span>
-                    <div className="min-w-0">
-                      <h2 className="font-titulo text-lg font-bold leading-tight">{j.nome}</h2>
-                      <p className="sobrelinha mt-0.5 text-[0.65rem]">{j.tecnica}</p>
-                    </div>
-                    {rec > 0 && (
-                      <span className="etiqueta ml-auto shrink-0 bg-ambar-claro text-ambar" title="Seu recorde">
-                        ★ {rec}
+                <li key={j.id} className="cartao flex flex-col overflow-hidden p-0 sm:p-0">
+                  <div className="relative overflow-hidden px-5 pb-4 pt-5 text-white" style={{ background: gradienteJogo(j.id) }}>
+                    <span aria-hidden="true" className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/10" />
+                    <span aria-hidden="true" className="absolute -bottom-10 right-16 h-20 w-20 rounded-full bg-white/10" />
+                    <div className="relative flex items-start gap-3">
+                      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20">
+                        <IconeJogo jogo={j.id} tamanho={26} />
                       </span>
-                    )}
+                      <div className="min-w-0">
+                        <h2 className="font-titulo text-xl font-extrabold leading-tight">{j.nome}</h2>
+                        <p className="mt-0.5 text-xs font-semibold opacity-90">
+                          {j.tecnica} · {IDENTIDADE[j.id].duracao}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="relative mt-3 flex items-center gap-3 text-sm">
+                      <span className="flex gap-0.5" aria-label={`Melhor desempenho: ${melhorEstrelas} de 3 estrelas`}>
+                        {[1, 2, 3].map((n) => (
+                          <svg key={n} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className={n <= melhorEstrelas ? "" : "opacity-35"}>
+                            <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill={n <= melhorEstrelas ? "#ffd43b" : "#fff"} />
+                          </svg>
+                        ))}
+                      </span>
+                      <span className="font-semibold">{rec > 0 ? `Recorde: ${rec}` : "Ainda sem partidas"}</span>
+                      {melhores.length > 0 && <span className="ml-auto opacity-90">{melhores.length} {melhores.length === 1 ? "partida" : "partidas"}</span>}
+                    </div>
                   </div>
-                  <p className="text-sm text-tinta-suave">{j.descricao}</p>
-                  <p className={`text-sm font-semibold ${d.ok ? "text-verde" : "text-tinta-suave"}`}>{d.texto}</p>
-                  {j.id === "flashcards" && novos.length > 0 && (
-                    <button type="button" className="btn-secundario min-h-9 text-sm" onClick={criarCartoes} disabled={criando}>
-                      {criando ? "Criando…" : `Criar ${novos.length} cartões deste material`}
+                  <div className="flex flex-1 flex-col gap-3 p-5">
+                    <p className="text-sm text-tinta-suave">{j.descricao}</p>
+                    <p className={`flex items-center gap-1.5 text-sm font-semibold ${d.ok ? "text-verde" : "text-tinta-suave"}`}>
+                      <span aria-hidden="true">{d.ok ? "●" : "○"}</span>
+                      {d.texto}
+                    </p>
+                    {j.id === "flashcards" && novos.length > 0 && (
+                      <button type="button" className="btn-secundario min-h-9 text-sm" onClick={criarCartoes} disabled={criando}>
+                        {criando ? "Criando…" : `Criar ${novos.length} cartões deste material`}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn-primario mt-auto min-h-12"
+                      disabled={!d.ok}
+                      style={d.ok ? { background: gradienteJogo(j.id), color: "#fff" } : undefined}
+                      onClick={() => {
+                        setAviso("");
+                        setJogando({ jogo: j.id, rodada: 0, sessao: j.id === "flashcards" ? pendentes : undefined });
+                      }}
+                    >
+                      {j.id === "flashcards" ? "Revisar agora" : "Jogar"} <span aria-hidden="true">▶</span>
+                      <span className="sr-only"> {j.nome}</span>
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className="btn-primario mt-auto"
-                    disabled={!d.ok}
-                    onClick={() => {
-                      setAviso("");
-                      setJogando({ jogo: j.id, rodada: 0, sessao: j.id === "flashcards" ? pendentes : undefined });
-                    }}
-                  >
-                    {j.id === "flashcards" ? "Revisar" : "Jogar"}
-                    <span className="sr-only"> {j.nome}</span>
-                  </button>
+                  </div>
                 </li>
               );
             })}
@@ -245,6 +273,9 @@ export default function JogosPage() {
               <ul className="mt-3 divide-y divide-linha">
                 {ultimas.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-white" style={{ background: gradienteJogo(p.dados.jogo) }}>
+                      <IconeJogo jogo={p.dados.jogo} tamanho={14} />
+                    </span>
                     <span className="font-semibold">{JOGOS.find((j) => j.id === p.dados.jogo)?.nome}</span>
                     <span className="text-tinta-suave">{p.dados.titulo}</span>
                     <span className="ml-auto font-titulo font-bold text-destaque">{p.dados.pontos} pts</span>
