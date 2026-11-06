@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible, Bricolage_Grotesque, Pixelify_Sans } from "next/font/google";
 import { Cabecalho } from "@/components/Cabecalho";
 import { AvisoModoLocal } from "@/components/AvisoModoLocal";
 import { FundoAnimado } from "@/components/FundoAnimado";
@@ -20,6 +20,12 @@ const titulo = Bricolage_Grotesque({
   display: "swap",
 });
 
+const pixel = Pixelify_Sans({
+  subsets: ["latin"],
+  variable: "--fonte-pixel",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Rota de Estudos — plano de estudos para universitários e concurseiros",
   description:
@@ -31,7 +37,7 @@ const SCRIPT_TEMA = `try{var p=JSON.parse(localStorage.getItem("plano-estudos:pr
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${corpo.variable} ${titulo.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" className={`${corpo.variable} ${titulo.variable} ${pixel.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>

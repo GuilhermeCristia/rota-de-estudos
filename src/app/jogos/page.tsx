@@ -6,6 +6,11 @@ import { estrelas, gradienteJogo, IconeJogo, IDENTIDADE, type ResultadoJogo } fr
 import { Flashcards } from "@/components/jogos/Flashcards";
 import { LigueOsPares } from "@/components/jogos/LigueOsPares";
 import { MonteOMapa } from "@/components/jogos/MonteOMapa";
+import { SpritePixel } from "@/components/jogos/pixel/comum";
+import { Corrida } from "@/components/jogos/pixel/Corrida";
+import { Defesa } from "@/components/jogos/pixel/Defesa";
+import { Horta } from "@/components/jogos/pixel/Horta";
+import { Masmorra } from "@/components/jogos/pixel/Masmorra";
 import { Relampago } from "@/components/jogos/Relampago";
 import {
   afirmacoesDisponiveis,
@@ -20,11 +25,41 @@ import {
   montagemDoMapa,
   novoCartao,
   paresDisponiveis,
+  perguntasDisponiveis,
 } from "@/lib/jogos";
+import { BIBLIOTECARIA, ESQUELETO, HEROI_LADO, PLANTAS, type Sprite } from "@/lib/sprites";
 import { adicionar, remover, useColecao, usePerfil } from "@/lib/store";
 import type { Cartao, Jogo, Registro } from "@/lib/tipos";
 
-const JOGOS: { id: Jogo; nome: string; descricao: string; tecnica: string }[] = [
+const JOGOS: { id: Jogo; nome: string; descricao: string; tecnica: string; sprite?: Sprite }[] = [
+  {
+    id: "masmorra",
+    nome: "Masmorra do Saber",
+    descricao: "Explore 3 andares por turnos: cada monstro é uma pergunta, e a Prova Viva espera no fim.",
+    tecnica: "Prática de recuperação",
+    sprite: ESQUELETO[0],
+  },
+  {
+    id: "corrida",
+    nome: "Corrida das Certas",
+    descricao: "Leia a afirmação e corra para o portal Certo ou Errado antes de ele chegar.",
+    tecnica: "Julgamento rápido",
+    sprite: HEROI_LADO[0],
+  },
+  {
+    id: "defesa",
+    nome: "Defesa da Biblioteca",
+    descricao: "Reconheça o conceito pela definição e lance magias nas pragas que comem seus livros.",
+    tecnica: "Recordação ativa",
+    sprite: BIBLIOTECARIA[0],
+  },
+  {
+    id: "horta",
+    nome: "Horta da Memória",
+    descricao: "Cada flashcard é uma planta: revise no dia certo para regar e ver a horta florir.",
+    tecnica: "Repetição espaçada",
+    sprite: PLANTAS[5],
+  },
   {
     id: "pares",
     nome: "Ligue os pares",
@@ -51,6 +86,9 @@ const JOGOS: { id: Jogo; nome: string; descricao: string; tecnica: string }[] = 
   },
 ];
 
+/* Abrem em tela cheia: o cabeçalho flutuante cobriria a tela do jogo no celular. */
+const JOGOS_PIXEL: Jogo[] = ["masmorra", "corrida", "defesa", "horta"];
+
 export default function JogosPage() {
   const { itens: mapas, carregando: carregandoMapas } = useColecao("mapa");
   const { itens: questionarios } = useColecao("questionario");
@@ -59,11 +97,22 @@ export default function JogosPage() {
   const { itens: resumos } = useColecao("resumo");
   const [fonte, setFonte] = useState("todos"); // "todos" | "mapa:<id>" | "q:<id>" | "r:<id>"
   // `sessao`: cartões congelados no início da revisão (os pendentes mudam a cada resposta)
-  const [jogando, setJogando] = useState<{ jogo: Jogo; rodada: number; sessao?: Registro<Cartao>[] } | null>(null);
+  // `recordeAntes`: salvar a partida muda o recorde, e o resultado precisa comparar com o anterior
+  const [jogando, setJogando] = useState<{ jogo: Jogo; rodada: number; recordeAntes: number; sessao?: Registro<Cartao>[] } | null>(null);
   const [criando, setCriando] = useState(false);
   const [progresso, setProgresso] = useState("");
   const [iaDisponivel, setIaDisponivel] = useState(false);
   const { perfil } = usePerfil();
+  const telaCheia = !!jogando && JOGOS_PIXEL.includes(jogando.jogo);
+  useEffect(() => {
+    if (!telaCheia) return;
+    // a página de trás não rola junto com o jogo
+    const html = document.documentElement;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = "";
+    };
+  }, [telaCheia]);
   useEffect(() => {
     fetch("/api/status")
       .then((r) => r.json())
@@ -89,6 +138,10 @@ export default function JogosPage() {
   );
   const afirmacoes = useMemo(
     () => afirmacoesDisponiveis(selecao.ms.map((m) => m.dados), selecao.qs.map((q) => q.dados), semente, selecao.rs.map((r) => r.dados)),
+    [selecao, semente]
+  );
+  const perguntas = useMemo(
+    () => perguntasDisponiveis(selecao.ms.map((m) => m.dados), selecao.qs.map((q) => q.dados), semente, selecao.rs.map((r) => r.dados)),
     [selecao, semente]
   );
   const montagem = useMemo(() => {
@@ -121,6 +174,16 @@ export default function JogosPage() {
     flashcards: {
       ok: pendentes.length > 0,
       texto: pendentes.length ? `${pendentes.length} para revisar hoje` : cartoesFonte.length ? "Tudo revisado por hoje" : "Crie os cartões abaixo",
+    },
+    masmorra: { ok: perguntas.length >= 6, texto: perguntas.length >= 6 ? `${perguntas.length} perguntas` : "Precisa de 6+ perguntas (de questionários, mapas ou resumos)" },
+    corrida: {
+      ok: afirmacoes.length >= 5,
+      texto: afirmacoes.length >= 5 ? `${afirmacoes.length} afirmações` : "Precisa de questões Certo/Errado, resumos ou mapas com explicações",
+    },
+    defesa: { ok: pares.length >= 4, texto: pares.length >= 4 ? `${pares.length} conceitos` : "Precisa de 4+ conceitos (de mapas ou resumos)" },
+    horta: {
+      ok: cartoesFonte.length > 0,
+      texto: !cartoesFonte.length ? "Crie os cartões em Flashcards" : pendentes.length ? `${pendentes.length} plantas com sede` : `${cartoesFonte.length} plantas regadas`,
     },
   };
 
@@ -172,21 +235,27 @@ export default function JogosPage() {
 
   if (jogando) {
     const comum = {
-      recorde: recorde(jogando.jogo),
+      recorde: jogando.recordeAntes,
       aoTerminar: (r: ResultadoJogo) => salvar(jogando.jogo, r),
       aoRepetir: () =>
-        jogando.jogo === "flashcards" && !pendentes.length
+        (jogando.jogo === "flashcards" || jogando.jogo === "horta") && !pendentes.length
           ? setJogando(null) // nada mais para revisar hoje
-          : setJogando({ jogo: jogando.jogo, rodada: jogando.rodada + 1, sessao: pendentes }),
+          : setJogando({ jogo: jogando.jogo, rodada: jogando.rodada + 1, recordeAntes: recorde(jogando.jogo), sessao: jogando.jogo === "horta" ? cartoesFonte : pendentes }),
       aoSair: () => setJogando(null),
     };
     const chave = `${jogando.jogo}-${jogando.rodada}`;
     return (
-      <div className="mx-auto max-w-4xl">
+      <div className={telaCheia ? "fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-papel p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4" : "mx-auto max-w-4xl"}>
+        <div className={telaCheia ? "mx-auto max-w-5xl" : undefined}>
         {jogando.jogo === "pares" && <LigueOsPares key={chave} pares={pares} semente={semente} {...comum} />}
         {jogando.jogo === "relampago" && <Relampago key={chave} afirmacoes={afirmacoes} semente={semente} {...comum} />}
         {jogando.jogo === "montar" && montagem && <MonteOMapa key={chave} montagem={montagem} {...comum} />}
         {jogando.jogo === "flashcards" && jogando.sessao && <Flashcards key={chave} cartoes={jogando.sessao} {...comum} />}
+        {jogando.jogo === "masmorra" && <Masmorra key={chave} perguntas={perguntas} semente={semente} {...comum} />}
+        {jogando.jogo === "corrida" && <Corrida key={chave} afirmacoes={afirmacoes} semente={semente} {...comum} />}
+        {jogando.jogo === "defesa" && <Defesa key={chave} pares={pares} semente={semente} {...comum} />}
+        {jogando.jogo === "horta" && jogando.sessao && <Horta key={chave} cartoes={jogando.sessao} {...comum} />}
+        </div>
       </div>
     );
   }
@@ -276,7 +345,7 @@ export default function JogosPage() {
                     <span aria-hidden="true" className="absolute -bottom-10 right-16 h-20 w-20 rounded-full bg-white/10" />
                     <div className="relative flex items-start gap-3">
                       <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20">
-                        <IconeJogo jogo={j.id} tamanho={26} />
+                        {j.sprite ? <SpritePixel sprite={j.sprite} tamanho={32} /> : <IconeJogo jogo={j.id} tamanho={26} />}
                       </span>
                       <div className="min-w-0">
                         <h2 className="font-titulo text-xl font-extrabold leading-tight">{j.nome}</h2>
@@ -330,10 +399,10 @@ export default function JogosPage() {
                       style={d.ok ? { background: gradienteJogo(j.id), color: "#fff" } : undefined}
                       onClick={() => {
                         setAviso("");
-                        setJogando({ jogo: j.id, rodada: 0, sessao: j.id === "flashcards" ? pendentes : undefined });
+                        setJogando({ jogo: j.id, rodada: 0, recordeAntes: recorde(j.id), sessao: j.id === "flashcards" ? pendentes : j.id === "horta" ? cartoesFonte : undefined });
                       }}
                     >
-                      {j.id === "flashcards" ? "Revisar agora" : "Jogar"} <span aria-hidden="true">▶</span>
+                      {j.id === "flashcards" ? "Revisar agora" : j.id === "horta" ? "Ir para a horta" : "Jogar"} <span aria-hidden="true">▶</span>
                       <span className="sr-only"> {j.nome}</span>
                     </button>
                   </div>

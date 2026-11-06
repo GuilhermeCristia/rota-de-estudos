@@ -135,6 +135,49 @@ function afirmacoesDeConceitos(lista: Par[], semente: number, k: { n: number }):
   return itens;
 }
 
+/* ---------- Perguntas dos jogos em pixel art (Masmorra do Saber) ---------- */
+
+export interface PerguntaJogo {
+  enunciado: string;
+  alternativas: string[];
+  correta: number;
+  explicacao: string;
+}
+
+/**
+ * Perguntas curtas o bastante para a tela de batalha: questões dos questionários,
+ * conceitos dos pares ("qual conceito é este?") e, para completar, certo/errado.
+ */
+export function perguntasDisponiveis(mapas: MapaMental[], questionarios: Questionario[], semente: number, resumos: Resumo[] = []): PerguntaJogo[] {
+  const itens: PerguntaJogo[] = [];
+  for (const q of questionarios) {
+    for (const x of q.questoes) {
+      // afirmativas I-II-III não cabem no celular sem rolar durante a batalha
+      if (x.tipo === "afirmativas" || x.enunciado.length > 360 || x.alternativas.some((a) => a.length > 170)) continue;
+      const fixa = x.alternativas.length === 2 || x.alternativas.some((a) => /anteriores|acima/i.test(a));
+      const ordem = fixa ? x.alternativas.map((_, i) => i) : embaralhar(x.alternativas.map((_, i) => i), semente + itens.length);
+      itens.push({ enunciado: x.enunciado, alternativas: ordem.map((i) => x.alternativas[i]), correta: ordem.indexOf(x.correta), explicacao: x.explicacao ?? "" });
+    }
+  }
+  const pares = paresDisponiveis(mapas, questionarios, resumos);
+  if (pares.length >= 4) {
+    pares.forEach((p, i) => {
+      if (itens.some((x) => x.enunciado.includes(p.definicao))) return;
+      const outros = embaralhar(pares.filter((o) => o !== p), semente + i).slice(0, 3).map((o) => o.termo);
+      const alternativas = embaralhar([p.termo, ...outros], semente + i + 1);
+      itens.push({ enunciado: `Qual conceito é este?
+“${p.definicao}”`, alternativas, correta: alternativas.indexOf(p.termo), explicacao: "" });
+    });
+  }
+  if (itens.length < 20) {
+    for (const a of afirmacoesDisponiveis(mapas, questionarios, semente, resumos).slice(0, 20 - itens.length)) {
+      if (a.texto.length > 360 || itens.some((x) => x.enunciado.includes(a.texto))) continue;
+      itens.push({ enunciado: a.texto, alternativas: ["Certo", "Errado"], correta: a.verdadeira ? 0 : 1, explicacao: a.explicacao });
+    }
+  }
+  return embaralhar(itens, semente);
+}
+
 /* ---------- Monte o mapa ---------- */
 
 export function montagemDoMapa(mapa: MapaMental, semente: number, maxRamos = 4, porRamo = 4): Montagem | null {

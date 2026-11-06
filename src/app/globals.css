@@ -384,3 +384,136 @@ body {
   transform-origin: center;
   animation: pulsar 2.4s ease-out infinite;
 }
+
+/* ---------- Mini games em pixel art ---------- */
+
+.painel-pixel {
+  --px-fundo: #1a1c2c;
+  --px-borda: #566c86;
+  --px-texto: #f4f4f4;
+  --px-suave: #c3d2dc;
+  --px-botao: #333c57;
+  --px-botao-hover: #45507a;
+  --px-ouro: #ffcd75;
+  --px-verde: #a7f070;
+  --px-vermelho: #ffa3a3;
+  --px-certo: #1d6b4a;
+  --px-errado: #a5344a;
+  background: var(--px-fundo);
+  color: var(--px-texto);
+  margin: 4px;
+  box-shadow: 0 -4px 0 var(--px-borda), 0 4px 0 var(--px-borda), -4px 0 0 var(--px-borda), 4px 0 0 var(--px-borda);
+}
+[data-contraste="alto"] .painel-pixel {
+  --px-fundo: var(--superficie);
+  --px-borda: var(--tinta);
+  --px-texto: var(--tinta);
+  --px-suave: var(--tinta);
+  --px-botao: var(--superficie);
+  --px-botao-hover: var(--destaque-claro);
+  --px-ouro: var(--tinta);
+  --px-verde: var(--tinta);
+  --px-vermelho: var(--tinta);
+  --px-certo: var(--superficie);
+  --px-errado: var(--superficie);
+}
+.fonte-pixel {
+  font-family: var(--fonte-pixel), var(--font-titulo);
+  letter-spacing: 0.02em;
+}
+.sprite-pixel,
+.tela-pixel {
+  image-rendering: pixelated;
+  display: block;
+}
+.tela-pixel {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-pixel {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--px-texto);
+  background: var(--px-botao);
+  border: 2px solid var(--px-borda);
+  border-radius: 0;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.3);
+  touch-action: manipulation;
+}
+.btn-pixel:hover:not(:disabled) {
+  background: var(--px-botao-hover);
+}
+.btn-pixel:active:not(:disabled) {
+  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.3);
+}
+.btn-pixel:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.btn-pixel.certo:disabled,
+.btn-pixel.errado:disabled {
+  opacity: 1;
+}
+.btn-pixel.certo {
+  background: var(--px-certo);
+  border-color: var(--px-verde);
+}
+.btn-pixel.errado {
+  background: var(--px-errado);
+  border-color: var(--px-vermelho);
+}
+.btn-pixel.ouro {
+  background: var(--px-ouro);
+  color: #1a1c2c;
+  border-color: var(--px-ouro);
+}
+[data-contraste="alto"] .btn-pixel.ouro {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  border-color: var(--destaque);
+}
+[data-contraste="alto"] .btn-pixel.certo,
+[data-contraste="alto"] .btn-pixel.errado {
+  border-width: 4px;
+}
+/* tela + painel lado a lado no computador e no celular deitado; empilhados no celular em pé */
+.palco-pixel {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
+  .palco-pixel {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+/* painel que vem antes da tela no celular em pé e ao lado dela nos outros casos */
+.lado-pixel {
+  order: -1;
+}
+@media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
+  .lado-pixel {
+    order: 1;
+  }
+}
+/* o direcional só aparece onde há toque; no computador, o teclado */
+.so-toque {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .so-toque {
+    display: grid;
+  }
+  .so-mouse {
+    display: none;
+  }
+}

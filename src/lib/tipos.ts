@@ -117,7 +117,7 @@ export interface Resumo {
   revisao: string[]; // perguntas de autoteste
 }
 
-export type Jogo = "pares" | "relampago" | "montar" | "flashcards";
+export type Jogo = "pares" | "relampago" | "montar" | "flashcards" | "masmorra" | "corrida" | "defesa" | "horta";
 
 /** Resultado de uma partida de mini game; os acertos entram no índice de evolução. */
 export interface Partida {
@@ -129,7 +129,7 @@ export interface Partida {
   total: number;
   segundos: number;
   data: string; // ISO
-  maiorCombo?: number; // Certo ou Errado relâmpago
+  maiorCombo?: number; // jogos com sequência de acertos
 }
 
 /** Flashcard com repetição espaçada (caixas de Leitner). */

@@ -20,6 +20,10 @@ export const IDENTIDADE: Record<Jogo, { de: string; ate: string; icone: string; 
     duracao: "~2 min",
   },
   flashcards: { de: "#0b7a53", ate: "#15803d", icone: "M4 7h11v12H4zM8 4h12v12", duracao: "5–10 min" },
+  masmorra: { de: "#3d2a78", ate: "#29366f", icone: "M5 21V9l7-5 7 5v12M9 21v-7h6v7", duracao: "~5 min" },
+  corrida: { de: "#1d6b4a", ate: "#a5344a", icone: "M4 17h16M4 7h16M15 4l5 3-5 3M9 14l-5 3 5 3", duracao: "~3 min" },
+  defesa: { de: "#7a3a1f", ate: "#5d275d", icone: "M5 4h5v16H5zM14 4h5v16h-5zM10 8h4", duracao: "~3 min" },
+  horta: { de: "#176a4a", ate: "#257179", icone: "M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z", duracao: "5–10 min" },
 };
 
 export const gradienteJogo = (j: Jogo) => `linear-gradient(135deg, ${IDENTIDADE[j].de}, ${IDENTIDADE[j].ate})`;

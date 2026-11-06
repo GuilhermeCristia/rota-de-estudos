@@ -58,17 +58,17 @@ export default function PerfilPage() {
     { nome: "Cartógrafo", desc: "Gere 3 mapas mentais", atual: mapas.length, meta: 3 },
     { nome: "Treino de banca", desc: "Responda 50 questões", atual: totalQuestoes, meta: 50 },
     { nome: "Pontaria", desc: "Mantenha 80% de acertos (mín. 20 questões)", atual: totalQuestoes >= 20 ? (media ?? 0) : 0, meta: 80 },
-    { nome: "Hora do jogo", desc: "Jogue 10 partidas de mini games", atual: partidas.filter((p) => p.dados.jogo !== "flashcards").length, meta: 10 },
+    { nome: "Hora do jogo", desc: "Jogue 10 partidas de mini games", atual: partidas.filter((p) => p.dados.jogo !== "flashcards" && p.dados.jogo !== "horta").length, meta: 10 },
     {
       nome: "Combo de mestre",
-      desc: "Faça 15 acertos seguidos no Certo ou Errado",
+      desc: "Faça 15 acertos seguidos em um mini game",
       atual: Math.max(0, ...partidas.map((p) => p.dados.maiorCombo ?? 0)),
       meta: 15,
     },
     {
       nome: "Memória de elefante",
       desc: "Revise 100 flashcards",
-      atual: partidas.filter((p) => p.dados.jogo === "flashcards").reduce((t, p) => t + p.dados.total, 0),
+      atual: partidas.filter((p) => p.dados.jogo === "flashcards" || p.dados.jogo === "horta").reduce((t, p) => t + p.dados.total, 0),
       meta: 100,
     },
   ];
