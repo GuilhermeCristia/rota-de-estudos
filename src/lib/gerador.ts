@@ -90,6 +90,18 @@ export function detectarTitulo(linha: string): number | null {
   return null;
 }
 
+/**
+ * Título sem número nem maiúsculas: linha curta, sem pontuação final e sozinha entre linhas
+ * em branco. Em PDF as linhas quebradas não têm linha em branco entre si, então não caem aqui.
+ */
+export function tituloIsolado(linhas: string[], i: number) {
+  const l = linhas[i].trim();
+  if (i > 0 && linhas[i - 1].trim()) return false;
+  if (i + 1 >= linhas.length || linhas[i + 1].trim()) return false;
+  if (l.length < 3 || l.length > 70 || l.split(" ").length > 8) return false;
+  return /^\p{Lu}/u.test(l) && !/[.,;:!?]$/.test(l) && !/\s(é|são|foi|foram)\s/iu.test(l);
+}
+
 export function escapar(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

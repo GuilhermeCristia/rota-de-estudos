@@ -5,6 +5,7 @@ import {
   escapar,
   frases,
   normalizarTexto,
+  tituloIsolado,
   palavrasChave,
   pontuarFrase,
   semAcento,
@@ -110,8 +111,9 @@ export function extrairFrases(texto: string, chaves: Set<string>): Frase[] {
     for (const f of frases(bloco.join("\n"))) saida.push({ texto: f, secao, i: saida.length, pontos: pontuarFrase(f, chaves) });
     bloco = [];
   };
-  for (const linha of texto.split("\n")) {
-    if (detectarTitulo(linha) !== null) {
+  const linhas = texto.split("\n");
+  for (const [i, linha] of linhas.entries()) {
+    if (detectarTitulo(linha) !== null || tituloIsolado(linhas, i)) {
       despejar();
       secao = encurtar(linha.trim(), 70);
     } else bloco.push(linha);
