@@ -154,7 +154,7 @@ export default function PainelPage() {
             <Link href="/questionarios" className="btn-secundario min-h-9 text-sm">
               Questionários
             </Link>
-            <Link href="/materiais" className="btn-secundario min-h-9 text-sm">
+            <Link href="/gerar" className="btn-secundario min-h-9 text-sm">
               Enviar PDF
             </Link>
             <Link href="/jogos" className="btn-secundario min-h-9 text-sm">

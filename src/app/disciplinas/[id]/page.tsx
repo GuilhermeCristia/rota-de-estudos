@@ -178,7 +178,7 @@ function SecaoAnexos({ materiaId, anexos }: { materiaId: string; anexos: Anexos 
                 <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={() => abrir(a)}>
                   Abrir<span className="sr-only"> {a.dados.nome}</span>
                 </button>
-                <Link href={`/materiais?anexo=${a.id}`} className="btn-secundario min-h-9 px-3 text-sm">
+                <Link href={`/gerar?anexo=${a.id}`} className="btn-secundario min-h-9 px-3 text-sm">
                   Gerar mapa e questões<span className="sr-only"> de {a.dados.nome}</span>
                 </Link>
                 <button

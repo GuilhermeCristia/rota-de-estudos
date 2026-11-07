@@ -31,7 +31,7 @@ Sem nenhuma variável de ambiente o site funciona em **modo local** (dados no `l
 
 ## IA opcional
 
-Defina `ANTHROPIC_API_KEY` (e, se quiser, `ANTHROPIC_MODEL`). Com a chave, a página de mapas mentais mostra a opção **Usar IA**, que gera mapas mais elaborados e questões no estilo de banca (concurseiro) ou de prova universitária. Se a IA falhar, o site cai automaticamente na geração local.
+Defina `ANTHROPIC_API_KEY` (e, se quiser, `ANTHROPIC_MODEL`). Com a chave, a página Gerar mostra a opção **Usar IA**, que gera mapas mais elaborados e questões no estilo de banca (concurseiro) ou de prova universitária. Se a IA falhar, o site cai automaticamente na geração local.
 
 ## Deploy na Vercel
 
@@ -42,7 +42,7 @@ Defina `ANTHROPIC_API_KEY` (e, se quiser, `ANTHROPIC_MODEL`). Com a chave, a pá
 ## Estrutura
 
 ```
-src/app/            páginas (painel, plano, estudar, materiais, questionarios, evolucao, entrar) e API (/api/gerar, /api/status)
+src/app/            páginas (painel, plano, estudar, gerar, materiais, questionarios, evolucao, entrar) e API (/api/gerar, /api/status)
 src/components/     cabeçalho, provedores (auth/acessibilidade), mapa mental, gráficos
 src/lib/            dados (store), geração local, leitura de PDF, cronograma, índice de evolução
 supabase/schema.sql tabela e políticas de segurança

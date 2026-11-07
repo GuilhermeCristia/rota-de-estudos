@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/painel", rotulo: "Painel" },
   { href: "/plano", rotulo: "Plano" },
   { href: "/estudar", rotulo: "Estudar" },
+  { href: "/gerar", rotulo: "Gerar" },
   { href: "/materiais", rotulo: "Mapas mentais" },
   { href: "/resumos", rotulo: "Resumos" },
   { href: "/questionarios", rotulo: "Questionários" },

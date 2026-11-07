@@ -57,7 +57,7 @@ export default function Inicio() {
               Montar meu plano
               <span aria-hidden="true">→</span>
             </Link>
-            <Link href="/materiais" className="btn-secundario min-h-13 px-7 text-lg">
+            <Link href="/gerar" className="btn-secundario min-h-13 px-7 text-lg">
               Enviar um PDF
             </Link>
           </div>

@@ -274,8 +274,8 @@ export default function JogosPage() {
         <div className="cartao space-y-3 text-center">
           <p className="font-titulo text-xl font-bold">Nenhum material ainda</p>
           <p className="subtitulo">Gere um mapa mental, um resumo ou um questionário a partir de um PDF, ou crie um mapa do zero. Os jogos usam esse conteúdo.</p>
-          <Link href="/materiais" className="btn-primario">
-            Ir para Mapas mentais
+          <Link href="/gerar" className="btn-primario">
+            Gerar material
           </Link>
         </div>
       ) : (

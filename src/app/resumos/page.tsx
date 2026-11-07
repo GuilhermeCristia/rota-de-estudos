@@ -32,7 +32,7 @@ export default function ResumosPage() {
           <h1 className="titulo-pagina">Resumos</h1>
           <p className="subtitulo mt-1">Resumos de estudo das suas apostilas, slides e PDFs, prontos para revisar ou salvar em PDF.</p>
         </div>
-        <Link href="/materiais" className="btn-primario">
+        <Link href="/gerar?alvo=resumo" className="btn-primario">
           + Novo resumo
         </Link>
       </header>
@@ -41,9 +41,9 @@ export default function ResumosPage() {
         <div className="cartao space-y-3 text-center">
           <p className="font-titulo text-xl font-bold">Nenhum resumo ainda</p>
           <p className="subtitulo mx-auto max-w-lg">
-            Em <strong>Mapas mentais</strong>, envie um PDF e marque <strong>Resumo</strong> em &quot;O que gerar&quot;. Dá para escolher entre curto, médio ou detalhado.
+            Em <strong>Gerar</strong>, envie um PDF e marque <strong>Resumo</strong> em &quot;O que gerar&quot;. Dá para escolher entre curto, médio ou detalhado.
           </p>
-          <Link href="/materiais" className="btn-primario">
+          <Link href="/gerar?alvo=resumo" className="btn-primario">
             Gerar um resumo
           </Link>
         </div>

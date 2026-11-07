@@ -36,7 +36,7 @@ export default function QuestionariosPage() {
           <p className="subtitulo mt-1">Gerados a partir dos seus PDFs ou criados por você.</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/materiais" className="btn-primario">
+          <Link href="/gerar?alvo=questoes" className="btn-primario">
             Gerar de um PDF
           </Link>
           <button type="button" className="btn-secundario" onClick={() => setCriando((c) => !c)} aria-expanded={criando}>
