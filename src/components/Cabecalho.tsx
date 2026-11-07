@@ -17,7 +17,6 @@ const LINKS = [
   { href: "/resumos", rotulo: "Resumos" },
   { href: "/questionarios", rotulo: "Questionários" },
   { href: "/jogos", rotulo: "Jogos" },
-  { href: "/evolucao", rotulo: "Evolução" },
 ];
 
 export function Logo() {

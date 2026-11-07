@@ -64,8 +64,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/plano" className="hover:text-tinta">
                   Plano
                 </Link>
-                <Link href="/evolucao" className="hover:text-tinta">
-                  Evolução
+                <Link href="/painel" className="hover:text-tinta">
+                  Painel
                 </Link>
                 <Link href="/perfil" className="hover:text-tinta">
                   Perfil

@@ -120,7 +120,7 @@ export default function PerfilPage() {
             </p>
             {perfil?.bio && <p className="max-w-2xl pt-1">{perfil.bio}</p>}
           </div>
-          <Link href="/evolucao" className="btn-secundario shrink-0">
+          <Link href="/painel#evolucao" className="btn-secundario shrink-0">
             Ver evolução
           </Link>
         </div>

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { Avatar } from "@/components/Avatar";
-import { AnelIndice, BarraProgresso } from "@/components/Graficos";
-import { calcularIndice, formatarMinutos, rotuloIndice } from "@/lib/indice";
+import { AnelIndice, BarraProgresso, GraficoBarras, GraficoLinha } from "@/components/Graficos";
+import { calcularIndice, desempenhoPorMateria, formatarMinutos, minutosPorSemana, rotuloIndice } from "@/lib/indice";
 import { cartaoPendente } from "@/lib/jogos";
 import { dataDoConcurso, diasAte, gerarCronograma, proximasProvas, textoDias } from "@/lib/plano";
 import { useColecao, usePerfil } from "@/lib/store";
@@ -29,6 +29,26 @@ export default function PainelPage() {
   const textoProva = proxima ? `${proxima.materia.dados.nome} (${proxima.nome || "Prova"})` : "a prova";
   const pendentes = questionarios.filter((q) => !tentativas.some((t) => t.dados.questionarioId === q.id));
 
+  const semanas = useMemo(() => minutosPorSemana(sessoes, 8), [sessoes]);
+  const porMateria = useMemo(() => desempenhoPorMateria(materias, tentativas, sessoes), [materias, tentativas, sessoes]);
+  const historico = useMemo(
+    () =>
+      [...tentativas]
+        .sort((a, b) => a.dados.data.localeCompare(b.dados.data))
+        .slice(-20)
+        .map((t) => ({
+          rotulo: new Date(t.dados.data).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+          valor: Math.round((t.dados.acertos / t.dados.total) * 100),
+        })),
+    [tentativas]
+  );
+  const totalMin = sessoes.reduce((t, s) => t + s.dados.minutos, 0);
+  const pior = porMateria.filter((m) => m.aproveitamento !== null).sort((a, b) => a.aproveitamento! - b.aproveitamento!)[0];
+  const menosEstudada = [...porMateria].sort((a, b) => a.minutos - b.minutos)[0];
+  const dicaPior = pior && pior.aproveitamento! < 70;
+  const dicaTempo = menosEstudada && materias.length > 1;
+  const dicaConstancia = r.constancia < 50;
+
   if (!carregando && !perfil) {
     return (
       <div className="cartao mx-auto max-w-xl space-y-3 text-center">
@@ -45,7 +65,8 @@ export default function PainelPage() {
     <div className="space-y-8">
       <header className="surgir flex flex-wrap items-center gap-4">
         <Avatar nome={perfil?.nome} cor={perfil?.avatarCor} tamanho={56} />
-        <div className="min-w-0 flex-1">
+        {/* base mínima: em tela estreita a contagem de dias desce de linha em vez de espremer o nome */}
+        <div className="min-w-0 flex-1 basis-56">
           <p className="sobrelinha">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
           <h1 className="titulo-pagina">{perfil?.nome ? `Olá, ${perfil.nome.split(" ")[0]}!` : "Seu painel"}</h1>
           <p className="subtitulo">
@@ -71,30 +92,50 @@ export default function PainelPage() {
             Índice de evolução
           </h2>
           <AnelIndice valor={r.indice} rotulo={rotuloIndice(r.indice)} />
-          <Link href="/evolucao" className="text-sm font-semibold text-destaque underline">
-            Ver detalhes
-          </Link>
+          <a href="#evolucao" className="text-sm font-semibold text-destaque underline">
+            Ver gráficos
+          </a>
         </section>
 
         <section className="cartao space-y-4" aria-labelledby="titulo-semana">
-          <h2 id="titulo-semana" className="font-titulo text-lg font-semibold">
-            Esta semana
-          </h2>
+          <div>
+            <h2 id="titulo-semana" className="font-titulo text-lg font-semibold">
+              O que forma o seu índice
+            </h2>
+            <p className="text-sm text-tinta-suave">Constância (35%), meta semanal (30%) e acertos nos questionários e mini games (35%).</p>
+          </div>
           <BarraProgresso
-            valor={Math.round((r.minutosSemana / ((perfil?.metaHorasSemana || 10) * 60)) * 100)}
-            rotulo="Meta de horas"
-            detalhe={`${formatarMinutos(r.minutosSemana)} de ${perfil?.metaHorasSemana ?? 10}h`}
+            valor={r.constancia}
+            rotulo="Constância"
+            detalhe={`${r.constancia}% · ${r.diasEstudados14} ${r.diasEstudados14 === 1 ? "dia" : "dias"} nos últimos 14`}
           />
-          <BarraProgresso valor={r.constancia} rotulo="Constância (14 dias)" detalhe={`${r.diasEstudados14} dias estudados`} />
+          {/* o índice usa a meta proporcional ao dia da semana: na terça, ninguém precisa já ter feito tudo */}
+          <BarraProgresso
+            valor={r.meta}
+            rotulo="Meta semanal (proporcional ao dia)"
+            detalhe={`${r.meta}% · ${formatarMinutos(r.minutosSemana)} de ${perfil?.metaHorasSemana ?? 10}h`}
+          />
           <BarraProgresso
             valor={r.desempenho ?? 0}
-            rotulo="Acertos (questionários e jogos)"
-            detalhe={r.desempenho === null ? "sem tentativas" : `${r.desempenho}%`}
+            rotulo="Acertos"
+            detalhe={r.desempenho === null ? "responda um questionário ou jogue" : `${r.desempenho}%`}
           />
-          <p className="text-sm">
-            <span className="font-titulo text-2xl font-semibold text-ambar">{r.sequencia}</span>{" "}
-            {r.sequencia === 1 ? "dia seguido" : "dias seguidos"} de estudo
-          </p>
+          <dl className="grid grid-cols-3 gap-3 pt-2 text-center">
+            <div className="rounded-xl bg-papel p-3">
+              <dt className="text-xs text-tinta-suave">Total estudado</dt>
+              <dd className="font-titulo text-xl font-semibold">{formatarMinutos(totalMin)}</dd>
+            </div>
+            <div className="rounded-xl bg-papel p-3">
+              <dt className="text-xs text-tinta-suave">Sequência</dt>
+              <dd className="font-titulo text-xl font-semibold">
+                {r.sequencia} {r.sequencia === 1 ? "dia" : "dias"}
+              </dd>
+            </div>
+            <div className="rounded-xl bg-papel p-3">
+              <dt className="text-xs text-tinta-suave">Questionários feitos</dt>
+              <dd className="font-titulo text-xl font-semibold">{tentativas.length}</dd>
+            </div>
+          </dl>
         </section>
       </div>
 
@@ -144,7 +185,7 @@ export default function PainelPage() {
           )}
           {revisarHoje > 0 && (
             <p className="mt-3 rounded-xl bg-ambar-claro p-3 text-sm">
-              <strong>{revisarHoje} flashcards</strong> para revisar hoje.{" "}
+              <strong>{revisarHoje} {revisarHoje === 1 ? "flashcard" : "flashcards"}</strong> para revisar hoje.{" "}
               <Link href="/jogos" className="font-semibold underline">
                 Revisar agora
               </Link>
@@ -162,6 +203,83 @@ export default function PainelPage() {
             </Link>
           </div>
         </section>
+      </div>
+
+      <div id="evolucao" className="scroll-mt-24 space-y-6">
+        <h2 className="font-titulo text-2xl font-bold">Sua evolução</h2>
+
+        {(dicaPior || dicaTempo || dicaConstancia) && (
+          <section className="cartao border-l-4 border-l-ambar" aria-labelledby="titulo-dicas">
+            <h3 id="titulo-dicas" className="font-titulo text-lg font-semibold">
+              Onde focar
+            </h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {dicaPior && (
+                <li>
+                  <strong>{pior.materia.dados.nome}</strong> tem o menor aproveitamento ({pior.aproveitamento}%). Revise o mapa mental e refaça as questões.
+                </li>
+              )}
+              {dicaTempo && (
+                <li>
+                  <strong>{menosEstudada.materia.dados.nome}</strong> é a matéria com menos tempo de estudo ({formatarMinutos(menosEstudada.minutos)}).
+                </li>
+              )}
+              {dicaConstancia && <li>Tente estudar um pouco todos os dias disponíveis: constância pesa mais que maratonas.</li>}
+            </ul>
+          </section>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-2">
+        <section className="cartao" aria-labelledby="titulo-horas">
+          <h3 id="titulo-horas" className="font-titulo text-lg font-semibold">
+            Horas por semana
+          </h3>
+          <GraficoBarras dados={semanas} titulo="Minutos estudados por semana, últimas 8 semanas" formatar={(v) => formatarMinutos(v)} />
+        </section>
+        <section className="cartao" aria-labelledby="titulo-acertos">
+          <h3 id="titulo-acertos" className="font-titulo text-lg font-semibold">
+            Acertos por tentativa
+          </h3>
+          {historico.length ? (
+            <GraficoLinha dados={historico} titulo="Percentual de acertos nas últimas tentativas" />
+          ) : (
+            <p className="subtitulo mt-2">Responda questionários para ver sua curva de desempenho.</p>
+          )}
+        </section>
+      </div>
+
+      {porMateria.length > 0 && (
+        <section className="cartao overflow-x-auto" aria-labelledby="titulo-materias">
+          <h3 id="titulo-materias" className="font-titulo text-lg font-semibold">
+            Por matéria
+          </h3>
+          <table className="mt-3 w-full min-w-[480px] text-left">
+            <thead>
+              <tr className="border-b border-linha text-sm text-tinta-suave">
+                <th scope="col" className="py-2">
+                  Matéria
+                </th>
+                <th scope="col">Tempo</th>
+                <th scope="col">Questionários</th>
+                <th scope="col">Aproveitamento</th>
+              </tr>
+            </thead>
+            <tbody>
+              {porMateria.map((m) => (
+                <tr key={m.materia.id} className="border-b border-linha last:border-0">
+                  <th scope="row" className="py-2 font-semibold">
+                    <span className="mr-2 inline-block h-3 w-3 rounded-full" style={{ background: m.materia.dados.cor }} aria-hidden="true" />
+                    {m.materia.dados.nome}
+                  </th>
+                  <td>{formatarMinutos(m.minutos)}</td>
+                  <td>{m.tentativas}</td>
+                  <td>{m.aproveitamento === null ? "—" : `${m.aproveitamento}%`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       </div>
     </div>
   );

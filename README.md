@@ -42,7 +42,7 @@ Defina `ANTHROPIC_API_KEY` (e, se quiser, `ANTHROPIC_MODEL`). Com a chave, a pá
 ## Estrutura
 
 ```
-src/app/            páginas (painel, plano, estudar, gerar, materiais, questionarios, evolucao, entrar) e API (/api/gerar, /api/status)
+src/app/            páginas (painel, plano, estudar, gerar, materiais, questionarios, entrar) e API (/api/gerar, /api/status)
 src/components/     cabeçalho, provedores (auth/acessibilidade), mapa mental, gráficos
 src/lib/            dados (store), geração local, leitura de PDF, cronograma, índice de evolução
 supabase/schema.sql tabela e políticas de segurança

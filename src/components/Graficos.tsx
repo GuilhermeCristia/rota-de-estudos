@@ -128,16 +128,19 @@ export function GraficoLinha({ dados, titulo }: { dados: { rotulo: string; valor
 
 function TabelaAcessivel({ titulo, dados }: { titulo: string; dados: string[][] }) {
   return (
-    <table className="sr-only">
-      <caption>{titulo}</caption>
-      <tbody>
-        {dados.map(([a, b], i) => (
-          <tr key={i}>
-            <th scope="row">{a}</th>
-            <td>{b}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    // sr-only no contêiner: numa <table> ele não encolhe, e a tabela alarga a página no celular
+    <div className="sr-only">
+      <table>
+        <caption>{titulo}</caption>
+        <tbody>
+          {dados.map(([a, b], i) => (
+            <tr key={i}>
+              <th scope="row">{a}</th>
+              <td>{b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
