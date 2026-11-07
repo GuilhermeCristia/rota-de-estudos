@@ -121,14 +121,14 @@ export default function Inicio() {
             </svg>
           </div>
 
-          <div className="cartao surgir absolute -bottom-6 left-3 flex items-center gap-3 rounded-2xl px-4 py-3 sm:-left-8" style={{ animationDelay: "900ms", boxShadow: "var(--sombra-forte)" }}>
+          <div className="cartao surgir absolute -bottom-6 left-3 flex items-center gap-3 rounded-2xl px-4 py-3 md:-left-8" style={{ animationDelay: "900ms", boxShadow: "var(--sombra-forte)" }}>
             <span className="font-titulo text-3xl font-extrabold text-verde">82</span>
             <span className="text-sm leading-tight">
               <span className="block font-bold">Índice de evolução</span>
               <span className="text-tinta-suave">Bom ritmo</span>
             </span>
           </div>
-          <div className="cartao surgir absolute -top-5 right-3 rounded-2xl px-4 py-2.5 sm:-right-5" style={{ animationDelay: "1100ms", boxShadow: "var(--sombra-forte)" }}>
+          <div className="cartao surgir absolute -top-5 right-3 rounded-2xl px-4 py-2.5 sm:-right-3 xl:-right-5" style={{ animationDelay: "1100ms", boxShadow: "var(--sombra-forte)" }}>
             <span className="text-sm">
               <span className="font-titulo text-xl font-extrabold text-ambar">12</span> <span className="font-semibold">dias seguidos</span>
             </span>
