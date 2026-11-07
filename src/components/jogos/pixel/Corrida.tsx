@@ -316,7 +316,7 @@ export function Corrida({
           {combo >= 3 && <p className="font-titulo font-bold text-center text-lg text-[var(--px-ouro)]">Sequência de {combo}! Pontos ×{Math.min(3, 1 + Math.floor(combo / 3))}</p>}
         </div>
         <div className="space-y-3">
-          <p key={indice} aria-live="polite" className="flex min-h-24 items-center border-2 border-[var(--px-borda)] p-3 text-base font-semibold leading-snug sm:text-lg">
+          <p key={indice} aria-live="polite" className="flex min-h-24 items-center border-2 border-[var(--px-borda)] p-3 text-base font-semibold leading-snug sm:text-lg xl:p-5 xl:text-2xl">
             {pausado ? "Jogo em pausa." : item?.texto}
           </p>
           {aviso ? (
@@ -329,10 +329,10 @@ export function Corrida({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" className="btn-pixel certo font-titulo font-bold min-h-16 text-xl" aria-pressed={escolha === true} onClick={() => decidir(true)}>
+              <button type="button" className="btn-pixel certo font-titulo font-bold min-h-16 text-xl xl:min-h-20 xl:text-2xl" aria-pressed={escolha === true} onClick={() => decidir(true)}>
                 ▲ Certo
               </button>
-              <button type="button" className="btn-pixel errado font-titulo font-bold min-h-16 text-xl" aria-pressed={escolha === false} onClick={() => decidir(false)}>
+              <button type="button" className="btn-pixel errado font-titulo font-bold min-h-16 text-xl xl:min-h-20 xl:text-2xl" aria-pressed={escolha === false} onClick={() => decidir(false)}>
                 ▼ Errado
               </button>
             </div>

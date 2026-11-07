@@ -13,13 +13,15 @@ export function TelaPixel({
   aoTocar,
   rotulo,
   fracaoAltura = 0.5,
+  fracaoLateral = 0.8,
 }: {
   largura: number;
   altura: number;
   quadro: (ctx: CanvasRenderingContext2D, dt: number, t: number) => void;
   aoTocar?: (x: number, y: number) => void;
   rotulo: string;
-  fracaoAltura?: number; // quanto da altura da janela a tela pode ocupar
+  fracaoAltura?: number; // quanto da altura da janela a tela pode ocupar, empilhada com o painel
+  fracaoLateral?: number; // idem, com o painel ao lado (mesma regra de .palco-pixel): sobra altura
 }) {
   const caixa = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -33,8 +35,8 @@ export function TelaPixel({
     const medir = () => {
       if (!caixa.current) return;
       const dpr = window.devicePixelRatio || 1;
-      // celular deitado tem pouca altura: a tela usa quase toda
-      const fracao = window.innerHeight < 560 ? 0.8 : fracaoAltura;
+      const lateral = window.matchMedia("(min-width: 900px), (orientation: landscape) and (max-height: 560px)").matches;
+      const fracao = lateral ? fracaoLateral : fracaoAltura;
       const maximo = Math.min(caixa.current.clientWidth, (window.innerHeight * fracao * largura) / altura);
       setCss((Math.max(1, Math.floor((maximo * dpr) / largura)) / dpr) * largura);
     };
@@ -46,7 +48,7 @@ export function TelaPixel({
       obs.disconnect();
       window.removeEventListener("resize", medir);
     };
-  }, [largura, altura, fracaoAltura]);
+  }, [largura, altura, fracaoAltura, fracaoLateral]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
@@ -226,6 +228,7 @@ export function InicioPixel({
     }
   }, [comCalma]);
   return (
+    <div className="mx-auto max-w-5xl">
     <section className="painel-pixel space-y-5 p-4 sm:p-6">
       <button type="button" className="btn-pixel min-h-10 px-3 text-sm" onClick={aoSair}>
         ← Sair
@@ -260,6 +263,7 @@ export function InicioPixel({
         </button>
       </div>
     </section>
+    </div>
   );
 }
 

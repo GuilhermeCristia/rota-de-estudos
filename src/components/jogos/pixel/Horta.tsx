@@ -181,7 +181,7 @@ export function Horta({
 
   const canteiros = (
     <div className="space-y-2">
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-1.5" aria-label="Canteiros da horta">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-1.5 xl:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]" aria-label="Canteiros da horta">
         {visiveis.map((p) => {
           const pede = cartaoPendente(p.dados);
           const dias = diasAte(p.dados.proxima);
@@ -209,7 +209,7 @@ export function Horta({
                 }}
               >
                 {pede && <SpritePixel sprite={GOTA} tamanho={14} className="anim-pulsar absolute right-1 top-1" />}
-                <SpritePixel key={p.id === regadaAgora ? `r${p.dados.caixa}` : p.dados.caixa} sprite={sprite} tamanho={48} className={p.id === regadaAgora ? "anim-estourar" : ""} />
+                <SpritePixel key={p.id === regadaAgora ? `r${p.dados.caixa}` : p.dados.caixa} sprite={sprite} tamanho={48} className={`planta-pixel ${p.id === regadaAgora ? "anim-estourar" : ""}`} />
               </button>
             </li>
           );
@@ -246,7 +246,7 @@ export function Horta({
           ["Pontos", placar.pontos],
         ]}
       />
-      <TelaPixel largura={L} altura={A} quadro={quadro} fracaoAltura={0.14} rotulo="Sua horta num dia de sol." />
+      <TelaPixel largura={L} altura={A} quadro={quadro} fracaoAltura={0.14} fracaoLateral={0.2} rotulo="Sua horta num dia de sol." />
       <p role="status" className="min-h-6 text-center text-sm font-semibold text-[var(--px-verde)]">
         {recado}
       </p>
@@ -254,12 +254,12 @@ export function Horta({
         {atual ? (
           <div key={`${atual.id}-${placar.total}`} className="lado-pixel space-y-3 border-2 border-[var(--px-borda)] p-3">
             {atual.dados.contexto && <p className="text-xs font-bold uppercase tracking-wider text-[var(--px-suave)]">{atual.dados.contexto}</p>}
-            <p className="whitespace-pre-line text-base font-semibold leading-snug sm:text-lg">{atual.dados.frente}</p>
+            <p className="whitespace-pre-line text-base font-semibold leading-snug sm:text-lg xl:text-2xl">{atual.dados.frente}</p>
             {revelada ? (
               <>
                 <div aria-live="polite" className="border-t-2 border-dashed border-[var(--px-borda)] pt-3">
                   <p className="font-titulo font-bold text-[var(--px-verde)]">Resposta</p>
-                  <p className="whitespace-pre-line text-sm leading-relaxed sm:text-base">{atual.dados.verso}</p>
+                  <p className="whitespace-pre-line text-sm leading-relaxed sm:text-base xl:text-xl">{atual.dados.verso}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" className="btn-pixel errado min-h-14" onClick={() => responder("errei")}>

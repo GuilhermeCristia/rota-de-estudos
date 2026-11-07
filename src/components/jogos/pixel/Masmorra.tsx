@@ -506,14 +506,14 @@ export function Masmorra({
             </p>
           </div>
           <div className="space-y-3">
-            <p key={pergunta.enunciado} className="whitespace-pre-line text-base font-semibold leading-snug sm:text-lg">
+            <p key={pergunta.enunciado} className="whitespace-pre-line text-base font-semibold leading-snug sm:text-lg xl:text-xl">
               {pergunta.enunciado}
             </p>
             <div className="grid gap-2">
               {pergunta.alternativas.map((a, i) => {
                 const marca = !respondeu ? "" : i === pergunta.correta ? "certo" : i === escolha ? "errado" : "";
                 return (
-                  <button key={i} type="button" disabled={respondeu} className={`btn-pixel justify-start text-left text-sm font-semibold sm:text-base ${marca}`} onClick={() => responder(i)}>
+                  <button key={i} type="button" disabled={respondeu} className={`btn-pixel justify-start text-left text-sm font-semibold sm:text-base xl:text-lg ${marca}`} onClick={() => responder(i)}>
                     <span className="font-titulo font-bold shrink-0 text-[var(--px-ouro)]">{respondeu && i === pergunta.correta ? "✓" : respondeu && i === escolha ? "✗" : i + 1}</span>
                     <span>{a}</span>
                   </button>
@@ -558,7 +558,7 @@ export function Masmorra({
           aoTocar={(x, y) => irAte(Math.floor(x / CASA), Math.floor(y / CASA))}
         />
         <div className="space-y-3">
-          <p role="status" className="min-h-12 border-2 border-[var(--px-borda)] p-2 text-sm font-semibold sm:text-base">
+          <p role="status" className="min-h-12 border-2 border-[var(--px-borda)] p-2 text-sm font-semibold sm:text-base xl:p-4 xl:text-xl">
             {mensagem}
           </p>
           <div className="flex items-center justify-between gap-3">

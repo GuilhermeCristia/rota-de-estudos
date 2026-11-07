@@ -336,17 +336,17 @@ export function Defesa({
       <div className="palco-pixel">
         <div className="space-y-2">
           <TelaPixel largura={L} altura={A} quadro={quadro} fracaoAltura={0.32} rotulo={`Biblioteca sob ataque: restam ${livros} livros e ${metaAlvos - derrotadas} pragas.`} />
+        </div>
+        <div className="space-y-3">
           <p aria-live="polite" className={`min-h-6 text-center text-sm font-bold ${recado?.certo ? "text-[var(--px-verde)]" : "text-[var(--px-vermelho)]"}`}>
             {recado?.texto ?? (combo >= 3 ? `Sequência de ${combo}!` : "")}
           </p>
-        </div>
-        <div className="space-y-3">
-          <p key={atual?.termo} aria-live="polite" className="flex min-h-24 items-center border-2 border-[var(--px-borda)] p-3 text-base font-semibold leading-snug sm:text-lg">
+          <p key={atual?.termo} aria-live="polite" className="flex min-h-24 items-center border-2 border-[var(--px-borda)] p-3 text-base font-semibold leading-snug sm:text-lg xl:p-5 xl:text-2xl">
             {pausado ? "Jogo em pausa." : atual ? atual.definicao : "Última magia a caminho!"}
           </p>
           <div className="grid grid-cols-2 gap-2">
             {opcoes.map((termo, i) => (
-              <button key={termo} data-opcao-defesa type="button" disabled={pausado} className="btn-pixel min-h-14 text-sm sm:text-base" onClick={() => responder(termo)}>
+              <button key={termo} data-opcao-defesa type="button" disabled={pausado} className="btn-pixel min-h-14 text-sm sm:text-base xl:min-h-20 xl:text-lg" onClick={() => responder(termo)}>
                 <span className="so-mouse font-titulo font-bold shrink-0 text-[var(--px-ouro)]">{i + 1}</span>
                 <span className="min-w-0 break-words">{termo}</span>
               </button>

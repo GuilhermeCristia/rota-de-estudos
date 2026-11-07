@@ -245,8 +245,8 @@ export default function JogosPage() {
     };
     const chave = `${jogando.jogo}-${jogando.rodada}`;
     return (
-      <div className={telaCheia ? "fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-papel p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4" : "mx-auto max-w-4xl"}>
-        <div className={telaCheia ? "mx-auto max-w-5xl" : undefined}>
+      <div className={telaCheia ? "tela-jogo-pixel fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-papel p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4" : "mx-auto max-w-4xl"}>
+        <div className={telaCheia ? "mx-auto flex min-h-full max-w-[1800px] flex-col justify-center" : undefined}>
         {jogando.jogo === "pares" && <LigueOsPares key={chave} pares={pares} semente={semente} {...comum} />}
         {jogando.jogo === "relampago" && <Relampago key={chave} afirmacoes={afirmacoes} semente={semente} {...comum} />}
         {jogando.jogo === "montar" && montagem && <MonteOMapa key={chave} montagem={montagem} {...comum} />}
