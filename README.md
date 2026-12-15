@@ -1,6 +1,6 @@
 # Rota de Estudos
 
-[![CI](https://github.com/GuilhermeCristia/plano-de-estudos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GuilhermeCristia/plano-de-estudos/actions/workflows/ci.yml)
+[![CI](https://github.com/GuilhermeCristia/rota-de-estudos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GuilhermeCristia/rota-de-estudos/actions/workflows/ci.yml)
 
 Criei o Rota de Estudos para organizar meus estudos num lugar só: montar o plano da semana, transformar PDFs e apostilas em mapas mentais, questionários e resumos, revisar com flashcards e acompanhar se estou evoluindo. Fiz pensando em dois públicos que conheço bem, **universitários** (várias disciplinas, cada uma com as suas provas) e **concurseiros** (um edital e uma prova).
 
@@ -44,7 +44,7 @@ Se quiser IA ou login com dados na nuvem, rode a sua cópia com as suas chaves. 
 
 ```bash
 git clone <url-do-seu-fork-ou-deste-repositório>
-cd plano-de-estudos
+cd rota-de-estudos
 npm install
 cp .env.example .env.local
 ```
@@ -134,7 +134,7 @@ O Rota de Estudos é código aberto, distribuído sob a [licença MIT](LICENSE).
 Exemplo pronto para copiar (Markdown):
 
 ```markdown
-Baseado no [Rota de Estudos](https://github.com/GuilhermeCristia/plano-de-estudos), de [Guilherme Cristian](https://github.com/GuilhermeCristia). Licença MIT.
+Baseado no [Rota de Estudos](https://github.com/GuilhermeCristia/rota-de-estudos), de [Guilherme Cristian](https://github.com/GuilhermeCristia). Licença MIT.
 ```
 
 <details>
