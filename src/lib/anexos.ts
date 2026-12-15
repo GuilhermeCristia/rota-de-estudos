@@ -25,7 +25,10 @@ function abrirIdb(): Promise<IDBDatabase> {
   });
 }
 
-async function idb<T>(modo: IDBTransactionMode, operacao: (loja: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function idb<T>(
+  modo: IDBTransactionMode,
+  operacao: (loja: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
   const db = await abrirIdb();
   return new Promise((resolve, reject) => {
     const req = operacao(db.transaction(LOJA_IDB, modo).objectStore(LOJA_IDB));
@@ -50,15 +53,19 @@ export function formatarTamanho(bytes: number) {
 
 /** Valida e envia um PDF; devolve uma mensagem de erro em português ou null. */
 export async function enviarAnexo(arquivo: File, materiaId: string): Promise<string | null> {
-  if (arquivo.type !== "application/pdf" && !/\.pdf$/i.test(arquivo.name)) return `"${arquivo.name}" não é um PDF.`;
-  if (arquivo.size > TAMANHO_MAXIMO) return `"${arquivo.name}" passa de ${formatarTamanho(TAMANHO_MAXIMO)}.`;
+  if (arquivo.type !== "application/pdf" && !/\.pdf$/i.test(arquivo.name))
+    return `"${arquivo.name}" não é um PDF.`;
+  if (arquivo.size > TAMANHO_MAXIMO)
+    return `"${arquivo.name}" passa de ${formatarTamanho(TAMANHO_MAXIMO)}.`;
 
   const uid = await usuarioId();
   const sb = getSupabase();
   let caminho: string;
   if (sb && uid) {
     caminho = `${uid}/${materiaId}/${novoId()}.pdf`;
-    const { error } = await sb.storage.from(BUCKET).upload(caminho, arquivo, { contentType: "application/pdf" });
+    const { error } = await sb.storage
+      .from(BUCKET)
+      .upload(caminho, arquivo, { contentType: "application/pdf" });
     if (error) {
       return /bucket not found/i.test(error.message)
         ? "O armazenamento de arquivos ainda não foi configurado no Supabase (rode a parte de Storage do supabase/schema.sql)."
@@ -72,7 +79,13 @@ export async function enviarAnexo(arquivo: File, materiaId: string): Promise<str
       return "Este navegador não permitiu guardar o arquivo (armazenamento cheio ou bloqueado).";
     }
   }
-  await adicionar("anexo", { materiaId, nome: arquivo.name, tamanho: arquivo.size, local: !(sb && uid), caminho });
+  await adicionar("anexo", {
+    materiaId,
+    nome: arquivo.name,
+    tamanho: arquivo.size,
+    local: !(sb && uid),
+    caminho,
+  });
   return null;
 }
 
@@ -113,6 +126,7 @@ export async function removerAnexo(registro: Registro<Anexo>) {
 export async function removerMateria(materiaId: string) {
   const [anexos, anotacoes] = await Promise.all([listar("anexo"), listar("anotacao")]);
   for (const a of anexos.filter((x) => x.dados.materiaId === materiaId)) await removerAnexo(a);
-  for (const n of anotacoes.filter((x) => x.dados.materiaId === materiaId)) await remover("anotacao", n.id);
+  for (const n of anotacoes.filter((x) => x.dados.materiaId === materiaId))
+    await remover("anotacao", n.id);
   await remover("materia", materiaId);
 }

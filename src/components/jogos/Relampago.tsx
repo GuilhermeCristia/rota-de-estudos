@@ -3,7 +3,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { embaralhar } from "@/lib/gerador";
 import type { Afirmacao } from "@/lib/jogos";
-import { BarraJogo, Contagem, gradienteJogo, IconeJogo, TelaResultado, useContagem, usePontosFlutuantes, type ResultadoJogo } from "./comum";
+import {
+  BarraJogo,
+  Contagem,
+  gradienteJogo,
+  IconeJogo,
+  TelaResultado,
+  useContagem,
+  usePontosFlutuantes,
+  type ResultadoJogo,
+} from "./comum";
 
 const DURACAO = 60;
 
@@ -15,7 +24,11 @@ function Relogio({ restante }: { restante: number }) {
   const c = 2 * Math.PI * r;
   const urgente = restante <= 10;
   return (
-    <div className={`relative h-14 w-14 shrink-0 ${urgente ? "anim-pulsar" : ""}`} role="timer" aria-label={`${restante} segundos restantes`}>
+    <div
+      className={`relative h-14 w-14 shrink-0 ${urgente ? "anim-pulsar" : ""}`}
+      role="timer"
+      aria-label={`${restante} segundos restantes`}
+    >
       <svg viewBox="0 0 50 50" className="h-full w-full -rotate-90" aria-hidden="true">
         <circle cx="25" cy="25" r={r} fill="none" stroke="var(--linha)" strokeWidth="5" />
         <circle
@@ -30,7 +43,9 @@ function Relogio({ restante }: { restante: number }) {
           className="transition-[stroke-dasharray] duration-1000 ease-linear"
         />
       </svg>
-      <span className={`absolute inset-0 flex items-center justify-center font-titulo text-lg font-extrabold tabular-nums ${urgente ? "text-vermelho" : ""}`}>
+      <span
+        className={`absolute inset-0 flex items-center justify-center font-titulo text-lg font-extrabold tabular-nums ${urgente ? "text-vermelho" : ""}`}
+      >
         {restante}
       </span>
     </div>
@@ -41,7 +56,10 @@ function MedidorCombo({ combo }: { combo: number }) {
   const mult = multiplicador(combo);
   const noNivel = mult === 4 ? 3 : combo % 3; // acertos rumo ao próximo multiplicador
   return (
-    <div className="flex items-center gap-2" aria-label={`Multiplicador ×${mult}, ${combo} acertos seguidos`}>
+    <div
+      className="flex items-center gap-2"
+      aria-label={`Multiplicador ×${mult}, ${combo} acertos seguidos`}
+    >
       <span
         key={mult}
         className={`anim-estourar inline-flex h-10 min-w-12 items-center justify-center gap-0.5 rounded-xl px-2 font-titulo text-lg font-extrabold ${
@@ -58,7 +76,11 @@ function MedidorCombo({ combo }: { combo: number }) {
       </span>
       <span className="flex gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (
-          <span key={i} className={`h-2.5 w-5 rounded-full transition ${i < noNivel ? "" : "bg-linha"}`} style={i < noNivel ? { background: gradienteJogo("relampago") } : undefined} />
+          <span
+            key={i}
+            className={`h-2.5 w-5 rounded-full transition ${i < noNivel ? "" : "bg-linha"}`}
+            style={i < noNivel ? { background: gradienteJogo("relampago") } : undefined}
+          />
         ))}
       </span>
     </div>
@@ -107,7 +129,7 @@ export function Relampago({
       setResultado(r);
       if (lista.length) aoTerminar(r);
     },
-    [aoTerminar]
+    [aoTerminar],
   );
 
   useEffect(() => {
@@ -140,7 +162,7 @@ export function Relampago({
       if (indice + 1 >= fila.length) terminar(lista, novosPontos, novoMaior, DURACAO - restante);
       else setIndice(indice + 1);
     },
-    [jogando, fila, indice, combo, pontos, maiorCombo, respostas, restante, terminar, lancar]
+    [jogando, fila, indice, combo, pontos, maiorCombo, respostas, restante, terminar, lancar],
   );
 
   useEffect(() => {
@@ -156,7 +178,14 @@ export function Relampago({
   if (resultado) {
     const erros = respostas.filter((r) => !r.acertou);
     return (
-      <TelaResultado jogo="relampago" titulo="Certo ou Errado relâmpago" resultado={resultado} recordeAnterior={recorde} aoRepetir={aoRepetir} aoSair={aoSair}>
+      <TelaResultado
+        jogo="relampago"
+        titulo="Certo ou Errado relâmpago"
+        resultado={resultado}
+        recordeAnterior={recorde}
+        aoRepetir={aoRepetir}
+        aoSair={aoSair}
+      >
         {erros.length > 0 && (
           <>
             <h3 className="font-bold">Revise o que errou</h3>
@@ -164,7 +193,9 @@ export function Relampago({
               {erros.map(({ item }, i) => (
                 <li key={i} className="rounded-xl border-l-4 border-vermelho bg-papel p-3 text-sm">
                   <p>{item.texto}</p>
-                  <p className="mt-1 font-semibold text-verde">Resposta: {item.verdadeira ? "Certo" : "Errado"}</p>
+                  <p className="mt-1 font-semibold text-verde">
+                    Resposta: {item.verdadeira ? "Certo" : "Errado"}
+                  </p>
                   {item.explicacao && <p className="mt-1 text-tinta-suave">{item.explicacao}</p>}
                 </li>
               ))}
@@ -178,8 +209,15 @@ export function Relampago({
   if (fase !== "jogo") {
     return (
       <section className="cartao overflow-hidden p-0 sm:p-0">
-        <div className="relative px-6 py-8 text-center text-white" style={{ background: gradienteJogo("relampago") }}>
-          <button type="button" className="absolute left-4 top-4 rounded-xl bg-white/15 px-3 py-1.5 text-sm font-semibold hover:bg-white/25" onClick={aoSair}>
+        <div
+          className="relative px-6 py-8 text-center text-white"
+          style={{ background: gradienteJogo("relampago") }}
+        >
+          <button
+            type="button"
+            className="absolute top-4 left-4 rounded-xl bg-white/15 px-3 py-1.5 text-sm font-semibold hover:bg-white/25"
+            onClick={aoSair}
+          >
             ← Sair
           </button>
           <span className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15">
@@ -207,7 +245,13 @@ export function Relampago({
             <p className="text-sm text-tinta-suave">
               Teclado: <kbd>←</kbd> ou <kbd>C</kbd> = Certo · <kbd>→</kbd> ou <kbd>E</kbd> = Errado
             </p>
-            <button type="button" className="btn-primario px-10 text-lg" style={{ background: gradienteJogo("relampago"), color: "#fff" }} onClick={() => setFase("contagem")} autoFocus>
+            <button
+              type="button"
+              className="btn-primario px-10 text-lg"
+              style={{ background: gradienteJogo("relampago"), color: "#fff" }}
+              onClick={() => setFase("contagem")}
+              autoFocus
+            >
               Começar
             </button>
           </div>
@@ -221,9 +265,21 @@ export function Relampago({
     <section
       className="cartao space-y-5 transition-shadow"
       aria-label="Certo ou Errado relâmpago"
-      style={combo >= 3 ? { boxShadow: `0 0 0 3px color-mix(in oklab, var(--ambar) 45%, transparent), var(--sombra)` } : undefined}
+      style={
+        combo >= 3
+          ? {
+              boxShadow: `0 0 0 3px color-mix(in oklab, var(--ambar) 45%, transparent), var(--sombra)`,
+            }
+          : undefined
+      }
     >
-      <BarraJogo jogo="relampago" titulo="Certo ou Errado" placar={[["Pontos", pontosVisiveis]]} extra={camada} aoSair={aoSair} />
+      <BarraJogo
+        jogo="relampago"
+        titulo="Certo ou Errado"
+        placar={[["Pontos", pontosVisiveis]]}
+        extra={camada}
+        aoSair={aoSair}
+      />
       <div className="flex items-center justify-between gap-3">
         <Relogio restante={restante} />
         <MedidorCombo combo={combo} />
@@ -231,18 +287,36 @@ export function Relampago({
       {/* a moldura fica (treme e muda de cor com a resposta); só o texto entra deslizando */}
       <div
         className={`flex min-h-44 items-center justify-center overflow-hidden rounded-3xl border-2 p-6 text-center transition-colors ${
-          lampejo === "certo" ? "border-verde bg-verde-claro" : lampejo === "errado" ? "anim-tremer border-vermelho bg-vermelho-claro" : "border-linha bg-papel"
+          lampejo === "certo"
+            ? "border-verde bg-verde-claro"
+            : lampejo === "errado"
+              ? "anim-tremer border-vermelho bg-vermelho-claro"
+              : "border-linha bg-papel"
         }`}
       >
-        <p key={indice} aria-live="polite" className="anim-entrar text-lg font-semibold leading-relaxed sm:text-xl">
+        <p
+          key={indice}
+          aria-live="polite"
+          className="anim-entrar text-lg leading-relaxed font-semibold sm:text-xl"
+        >
           {item.texto}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn-primario min-h-16 text-lg" onClick={() => responder(true)} style={{ background: "var(--verde)" }}>
+        <button
+          type="button"
+          className="btn-primario min-h-16 text-lg"
+          onClick={() => responder(true)}
+          style={{ background: "var(--verde)" }}
+        >
           <kbd className="rounded bg-black/15 px-1.5 text-xs">←</kbd> Certo
         </button>
-        <button type="button" className="btn-primario min-h-16 text-lg" onClick={() => responder(false)} style={{ background: "var(--vermelho)" }}>
+        <button
+          type="button"
+          className="btn-primario min-h-16 text-lg"
+          onClick={() => responder(false)}
+          style={{ background: "var(--vermelho)" }}
+        >
           Errado <kbd className="rounded bg-black/15 px-1.5 text-xs">→</kbd>
         </button>
       </div>

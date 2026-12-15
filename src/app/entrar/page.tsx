@@ -20,7 +20,8 @@ export default function Entrar() {
       <div className="cartao mx-auto max-w-lg space-y-3">
         <h1 className="titulo-pagina">Login indisponível</h1>
         <p className="subtitulo">
-          O Supabase ainda não foi configurado neste site. Você pode usar tudo em modo local, com os dados salvos neste navegador.
+          O Supabase ainda não foi configurado neste site. Você pode usar tudo em modo local, com os
+          dados salvos neste navegador.
         </p>
         <Link href="/plano" className="btn-primario">
           Continuar sem login
@@ -49,14 +50,22 @@ export default function Entrar() {
     const { error } =
       modo === "entrar"
         ? await sb.auth.signInWithPassword({ email, password: senha })
-        : await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: `${window.location.origin}/painel` } });
+        : await sb.auth.signUp({
+            email,
+            password: senha,
+            options: { emailRedirectTo: `${window.location.origin}/painel` },
+          });
     setEnviando(false);
     if (error) {
       setMensagem({ tipo: "erro", texto: traduzirErro(error.message) });
       return;
     }
     if (modo === "cadastrar") {
-      setMensagem({ tipo: "ok", texto: "Conta criada! Se o Supabase pedir confirmação, verifique seu e-mail antes de entrar." });
+      setMensagem({
+        tipo: "ok",
+        texto:
+          "Conta criada! Se o Supabase pedir confirmação, verifique seu e-mail antes de entrar.",
+      });
     } else {
       router.push("/painel");
     }
@@ -65,14 +74,24 @@ export default function Entrar() {
   return (
     <div className="mx-auto max-w-md">
       <h1 className="titulo-pagina">{modo === "entrar" ? "Entrar" : "Criar conta"}</h1>
-      <p className="subtitulo mt-1">Seus planos, mapas e resultados sincronizados em qualquer dispositivo.</p>
+      <p className="subtitulo mt-1">
+        Seus planos, mapas e resultados sincronizados em qualquer dispositivo.
+      </p>
 
       <form onSubmit={enviar} className="cartao mt-6 space-y-4" noValidate>
         <div>
           <label htmlFor="email" className="rotulo">
             E-mail
           </label>
-          <input id="email" type="email" autoComplete="email" required className="campo" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="campo"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
         <div>
           <label htmlFor="senha" className="rotulo">
@@ -96,13 +115,19 @@ export default function Entrar() {
 
         <div aria-live="polite">
           {mensagem && (
-            <p className={`rounded-lg p-3 text-sm ${mensagem.tipo === "erro" ? "bg-vermelho-claro text-vermelho" : "bg-verde-claro text-verde"}`}>
+            <p
+              className={`rounded-lg p-3 text-sm ${mensagem.tipo === "erro" ? "bg-vermelho-claro text-vermelho" : "bg-verde-claro text-verde"}`}
+            >
               {mensagem.texto}
             </p>
           )}
         </div>
 
-        <button type="submit" className="btn-primario w-full" disabled={enviando || !email || senha.length < 6}>
+        <button
+          type="submit"
+          className="btn-primario w-full"
+          disabled={enviando || !email || senha.length < 6}
+        >
           {enviando ? "Aguarde…" : modo === "entrar" ? "Entrar" : "Criar conta"}
         </button>
         <button
@@ -124,6 +149,7 @@ function traduzirErro(msg: string) {
   if (/invalid login/i.test(msg)) return "E-mail ou senha incorretos.";
   if (/already registered/i.test(msg)) return "Este e-mail já está cadastrado.";
   if (/email not confirmed/i.test(msg)) return "Confirme seu e-mail antes de entrar.";
-  if (/rate limit/i.test(msg)) return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.";
+  if (/rate limit/i.test(msg))
+    return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.";
   return msg;
 }

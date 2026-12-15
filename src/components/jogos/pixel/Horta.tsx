@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cartaoPendente, responderCartao, type Resposta } from "@/lib/jogos";
-import { atualizarParticulas, contrasteAlto, desenhar, flutuar, reduzMovimento, type Particula } from "@/lib/pixel";
+import {
+  atualizarParticulas,
+  contrasteAlto,
+  desenhar,
+  flutuar,
+  reduzMovimento,
+  type Particula,
+} from "@/lib/pixel";
 import { GOTA, HEROI_LADO, murcha, PLANTAS, REGADOR } from "@/lib/sprites";
 import { atualizar } from "@/lib/store";
 import type { Cartao, Registro } from "@/lib/tipos";
@@ -51,8 +58,13 @@ export function Horta({
   const pendentes = useMemo(() => plantas.filter((p) => cartaoPendente(p.dados)), [plantas]);
   // quem precisa de água primeiro; dentro disso, as mais crescidas, que têm mais a perder
   const ordem = useMemo(
-    () => [...plantas].sort((a, b) => Number(cartaoPendente(b.dados)) - Number(cartaoPendente(a.dados)) || b.dados.caixa - a.dados.caixa),
-    [plantas]
+    () =>
+      [...plantas].sort(
+        (a, b) =>
+          Number(cartaoPendente(b.dados)) - Number(cartaoPendente(a.dados)) ||
+          b.dados.caixa - a.dados.caixa,
+      ),
+    [plantas],
   );
   const paginas = Math.max(1, Math.ceil(ordem.length / POR_PAGINA));
   const visiveis = ordem.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
@@ -61,12 +73,15 @@ export function Horta({
 
   const concluir = useCallback(
     (p: typeof placar) => {
-      const r: ResultadoJogo = { ...p, segundos: Math.round((performance.now() - inicio.current) / 1000) };
+      const r: ResultadoJogo = {
+        ...p,
+        segundos: Math.round((performance.now() - inicio.current) / 1000),
+      };
       setResultado(r);
       som.tocar("vitoria");
       if (r.total) aoTerminar(r);
     },
-    [aoTerminar, som]
+    [aoTerminar, som],
   );
 
   const responder = useCallback(
@@ -80,13 +95,21 @@ export function Horta({
       setRevelada(false);
       const acertou = r === "acertei";
       const ganho = acertou ? 20 + atual.dados.caixa * 5 : 0;
-      const p = { pontos: placar.pontos + ganho, acertos: placar.acertos + (acertou ? 1 : 0), total: placar.total + 1 };
+      const p = {
+        pontos: placar.pontos + ganho,
+        acertos: placar.acertos + (acertou ? 1 : 0),
+        total: placar.total + 1,
+      };
       setPlacar(p);
       if (acertou) {
         cena.current.chuva = 1;
         flutuar(cena.current.particulas, 92, 14, `+${ganho}`, "#a7f070");
         som.tocar("item");
-        setRecado(novo.caixa > atual.dados.caixa ? `A planta cresceu: agora é ${ESTAGIOS[novo.caixa]}.` : "Planta regada.");
+        setRecado(
+          novo.caixa > atual.dados.caixa
+            ? `A planta cresceu: agora é ${ESTAGIOS[novo.caixa]}.`
+            : "Planta regada.",
+        );
       } else {
         som.tocar("erro");
         setRecado("A planta voltou a ser semente. Ela pede água de novo amanhã.");
@@ -98,7 +121,7 @@ export function Horta({
         concluir(p);
       }
     },
-    [atual, revelada, plantas, placar, som, concluir]
+    [atual, revelada, plantas, placar, som, concluir],
   );
 
   useEffect(() => {
@@ -131,7 +154,7 @@ export function Horta({
       ctx.fillRect(L - 29, 2, 8, 20);
       ctx.fillStyle = "#f4f4f4";
       for (let i = 0; i < 3; i++) {
-        const x = (i * 90 + (parado ? 0 : t * 4)) % (L + 40) - 30;
+        const x = ((i * 90 + (parado ? 0 : t * 4)) % (L + 40)) - 30;
         ctx.fillRect(Math.round(x), 6 + i * 3, 26, 4);
         ctx.fillRect(Math.round(x) + 5, 3 + i * 3, 14, 3);
       }
@@ -151,8 +174,17 @@ export function Horta({
 
   if (resultado) {
     return (
-      <TelaResultado jogo="horta" titulo="Horta da Memória" resultado={resultado} recordeAnterior={recorde} aoRepetir={aoRepetir} aoSair={aoSair}>
-        <p className="text-center text-sm text-tinta-suave">Plantas regadas voltam a pedir água nos dias certos para fixar na memória.</p>
+      <TelaResultado
+        jogo="horta"
+        titulo="Horta da Memória"
+        resultado={resultado}
+        recordeAnterior={recorde}
+        aoRepetir={aoRepetir}
+        aoSair={aoSair}
+      >
+        <p className="text-center text-sm text-tinta-suave">
+          Plantas regadas voltam a pedir água nos dias certos para fixar na memória.
+        </p>
       </TelaResultado>
     );
   }
@@ -164,11 +196,17 @@ export function Horta({
         sprite={PLANTAS[5]}
         subtitulo={`${plantas.length} plantas · ${pendentes.length} ${pendentes.length === 1 ? "pede" : "pedem"} água hoje`}
         regras={[
-          ["Regue", "Plantas secas estão com a revisão em dia de fazer. Toque e responda a pergunta."],
+          [
+            "Regue",
+            "Plantas secas estão com a revisão em dia de fazer. Toque e responda a pergunta.",
+          ],
           ["Cresça", "Acertar faz a planta crescer e pedir água cada vez mais tarde."],
           ["Cuide", "Errar a devolve para semente. Ela nunca morre, só espera você voltar."],
         ]}
-        controles={{ toque: "Toque na planta, veja a resposta e diga se acertou.", teclado: "Espaço mostra a resposta · 1 = errei · 2 = acertei" }}
+        controles={{
+          toque: "Toque na planta, veja a resposta e diga se acertou.",
+          teclado: "Espaço mostra a resposta · 1 = errei · 2 = acertei",
+        }}
         aoComecar={() => {
           inicio.current = performance.now();
           setFase("horta");
@@ -181,7 +219,10 @@ export function Horta({
 
   const canteiros = (
     <div className="space-y-2">
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-1.5 xl:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]" aria-label="Canteiros da horta">
+      <ul
+        className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-1.5 xl:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]"
+        aria-label="Canteiros da horta"
+      >
         {visiveis.map((p) => {
           const pede = cartaoPendente(p.dados);
           const dias = diasAte(p.dados.proxima);
@@ -198,7 +239,9 @@ export function Horta({
                     setRevelada(false);
                     setRecado("");
                   } else {
-                    setRecado(`Esta planta está bem (${ESTAGIOS[p.dados.caixa]}). Pede água em ${dias} ${dias === 1 ? "dia" : "dias"}.`);
+                    setRecado(
+                      `Esta planta está bem (${ESTAGIOS[p.dados.caixa]}). Pede água em ${dias} ${dias === 1 ? "dia" : "dias"}.`,
+                    );
                   }
                 }}
                 className="relative flex w-full flex-col items-center justify-end border-2 p-1 pb-0"
@@ -208,8 +251,19 @@ export function Horta({
                   minHeight: 68,
                 }}
               >
-                {pede && <SpritePixel sprite={GOTA} tamanho={14} className="anim-pulsar absolute right-1 top-1" />}
-                <SpritePixel key={p.id === regadaAgora ? `r${p.dados.caixa}` : p.dados.caixa} sprite={sprite} tamanho={48} className={`planta-pixel ${p.id === regadaAgora ? "anim-estourar" : ""}`} />
+                {pede && (
+                  <SpritePixel
+                    sprite={GOTA}
+                    tamanho={14}
+                    className="anim-pulsar absolute top-1 right-1"
+                  />
+                )}
+                <SpritePixel
+                  key={p.id === regadaAgora ? `r${p.dados.caixa}` : p.dados.caixa}
+                  sprite={sprite}
+                  tamanho={48}
+                  className={`planta-pixel ${p.id === regadaAgora ? "anim-estourar" : ""}`}
+                />
               </button>
             </li>
           );
@@ -217,13 +271,23 @@ export function Horta({
       </ul>
       {paginas > 1 && (
         <div className="flex items-center justify-between gap-2">
-          <button type="button" className="btn-pixel min-h-10 text-sm" disabled={pagina === 0} onClick={() => setPagina(pagina - 1)}>
+          <button
+            type="button"
+            className="btn-pixel min-h-10 text-sm"
+            disabled={pagina === 0}
+            onClick={() => setPagina(pagina - 1)}
+          >
             ← Canteiro
           </button>
           <span className="font-titulo font-bold text-[var(--px-suave)]">
             {pagina + 1}/{paginas}
           </span>
-          <button type="button" className="btn-pixel min-h-10 text-sm" disabled={pagina + 1 >= paginas} onClick={() => setPagina(pagina + 1)}>
+          <button
+            type="button"
+            className="btn-pixel min-h-10 text-sm"
+            disabled={pagina + 1 >= paginas}
+            onClick={() => setPagina(pagina + 1)}
+          >
             Canteiro →
           </button>
         </div>
@@ -236,7 +300,11 @@ export function Horta({
       <PlacarPixel
         aoSair={() => {
           // o que já foi regado conta, mesmo saindo antes de acabar
-          if (placar.total) aoTerminar({ ...placar, segundos: Math.round((performance.now() - inicio.current) / 1000) });
+          if (placar.total)
+            aoTerminar({
+              ...placar,
+              segundos: Math.round((performance.now() - inicio.current) / 1000),
+            });
           aoSair();
         }}
         som={som}
@@ -246,40 +314,78 @@ export function Horta({
           ["Pontos", placar.pontos],
         ]}
       />
-      <TelaPixel largura={L} altura={A} quadro={quadro} fracaoAltura={0.14} fracaoLateral={0.2} rotulo="Sua horta num dia de sol." />
+      <TelaPixel
+        largura={L}
+        altura={A}
+        quadro={quadro}
+        fracaoAltura={0.14}
+        fracaoLateral={0.2}
+        rotulo="Sua horta num dia de sol."
+      />
       <p role="status" className="min-h-6 text-center text-sm font-semibold text-[var(--px-verde)]">
         {recado}
       </p>
       <div className="palco-pixel">
         {atual ? (
-          <div key={`${atual.id}-${placar.total}`} className="lado-pixel space-y-3 border-2 border-[var(--px-borda)] p-3">
-            {atual.dados.contexto && <p className="text-xs font-bold uppercase tracking-wider text-[var(--px-suave)]">{atual.dados.contexto}</p>}
-            <p className="whitespace-pre-line text-base font-semibold leading-snug sm:text-lg xl:text-2xl">{atual.dados.frente}</p>
+          <div
+            key={`${atual.id}-${placar.total}`}
+            className="lado-pixel space-y-3 border-2 border-[var(--px-borda)] p-3"
+          >
+            {atual.dados.contexto && (
+              <p className="text-xs font-bold tracking-wider text-[var(--px-suave)] uppercase">
+                {atual.dados.contexto}
+              </p>
+            )}
+            <p className="text-base leading-snug font-semibold whitespace-pre-line sm:text-lg xl:text-2xl">
+              {atual.dados.frente}
+            </p>
             {revelada ? (
               <>
-                <div aria-live="polite" className="border-t-2 border-dashed border-[var(--px-borda)] pt-3">
+                <div
+                  aria-live="polite"
+                  className="border-t-2 border-dashed border-[var(--px-borda)] pt-3"
+                >
                   <p className="font-titulo font-bold text-[var(--px-verde)]">Resposta</p>
-                  <p className="whitespace-pre-line text-sm leading-relaxed sm:text-base xl:text-xl">{atual.dados.verso}</p>
+                  <p className="text-sm leading-relaxed whitespace-pre-line sm:text-base xl:text-xl">
+                    {atual.dados.verso}
+                  </p>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" className="btn-pixel errado min-h-14" onClick={() => responder("errei")}>
+                  <button
+                    type="button"
+                    className="btn-pixel errado min-h-14"
+                    onClick={() => responder("errei")}
+                  >
                     Errei <span className="so-mouse font-titulo font-bold">1</span>
                   </button>
-                  <button type="button" className="btn-pixel certo min-h-14" onClick={() => responder("acertei")}>
+                  <button
+                    type="button"
+                    className="btn-pixel certo min-h-14"
+                    onClick={() => responder("acertei")}
+                  >
                     Acertei <span className="so-mouse font-titulo font-bold">2</span>
                   </button>
                 </div>
               </>
             ) : (
-              <button type="button" className="btn-pixel ouro min-h-14 w-full" onClick={() => setRevelada(true)} autoFocus>
+              <button
+                type="button"
+                className="btn-pixel ouro min-h-14 w-full"
+                onClick={() => setRevelada(true)}
+                autoFocus
+              >
                 Mostrar resposta
               </button>
             )}
           </div>
         ) : (
           <div className="lado-pixel space-y-2 border-2 border-[var(--px-borda)] p-3 text-center">
-            <p className="font-titulo font-bold text-xl text-[var(--px-verde)]">Tudo regado por hoje!</p>
-            <p className="text-sm text-[var(--px-suave)]">Toque em uma planta para ver quando ela pede água de novo.</p>
+            <p className="font-titulo text-xl font-bold text-[var(--px-verde)]">
+              Tudo regado por hoje!
+            </p>
+            <p className="text-sm text-[var(--px-suave)]">
+              Toque em uma planta para ver quando ela pede água de novo.
+            </p>
           </div>
         )}
         {canteiros}

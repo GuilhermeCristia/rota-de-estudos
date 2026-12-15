@@ -16,7 +16,13 @@ export const PERFIL_PADRAO: Perfil = {
  * Formulário do perfil. No Plano mostra só o essencial; na página de perfil
  * (`completo`) inclui também avatar e bio.
  */
-export function FormPerfil({ titulo, completo = false }: { titulo: ReactNode; completo?: boolean }) {
+export function FormPerfil({
+  titulo,
+  completo = false,
+}: {
+  titulo: ReactNode;
+  completo?: boolean;
+}) {
   const { perfil, salvar, carregando } = usePerfil();
   const [form, setForm] = useState<Perfil>(PERFIL_PADRAO);
   const [salvo, setSalvo] = useState(false);
@@ -44,7 +50,9 @@ export function FormPerfil({ titulo, completo = false }: { titulo: ReactNode; co
   function alternarDia(d: number) {
     setForm((f) => ({
       ...f,
-      diasDisponiveis: f.diasDisponiveis.includes(d) ? f.diasDisponiveis.filter((x) => x !== d) : [...f.diasDisponiveis, d].sort(),
+      diasDisponiveis: f.diasDisponiveis.includes(d)
+        ? f.diasDisponiveis.filter((x) => x !== d)
+        : [...f.diasDisponiveis, d].sort(),
     }));
   }
 
@@ -66,7 +74,9 @@ export function FormPerfil({ titulo, completo = false }: { titulo: ReactNode; co
                 aria-pressed={(form.avatarCor ?? CORES_AVATAR[0]) === c}
                 onClick={() => setForm({ ...form, avatarCor: c })}
                 className={`rounded-full p-0.5 transition hover:scale-110 ${
-                  (form.avatarCor ?? CORES_AVATAR[0]) === c ? "ring-2 ring-destaque ring-offset-2 ring-offset-superficie" : ""
+                  (form.avatarCor ?? CORES_AVATAR[0]) === c
+                    ? "ring-2 ring-destaque ring-offset-2 ring-offset-superficie"
+                    : ""
                 }`}
               >
                 <Avatar nome={form.nome || "Estudante"} cor={c} tamanho={40} />
@@ -88,7 +98,9 @@ export function FormPerfil({ titulo, completo = false }: { titulo: ReactNode; co
             <label
               key={valor}
               className={`cursor-pointer rounded-2xl border-2 p-3 transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--foco)] ${
-                form.modo === valor ? "border-destaque bg-destaque-claro" : "border-linha hover:border-destaque/50"
+                form.modo === valor
+                  ? "border-destaque bg-destaque-claro"
+                  : "border-linha hover:border-destaque/50"
               }`}
             >
               <input
@@ -111,7 +123,13 @@ export function FormPerfil({ titulo, completo = false }: { titulo: ReactNode; co
           <label htmlFor="nome" className="rotulo">
             Seu nome
           </label>
-          <input id="nome" autoComplete="name" className="campo" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
+          <input
+            id="nome"
+            autoComplete="name"
+            className="campo"
+            value={form.nome}
+            onChange={(e) => setForm({ ...form, nome: e.target.value })}
+          />
         </div>
         <div>
           <label htmlFor="objetivo" className="rotulo">
@@ -199,7 +217,11 @@ export function FormPerfil({ titulo, completo = false }: { titulo: ReactNode; co
               type="button"
               aria-pressed={form.diasDisponiveis.includes(i)}
               onClick={() => alternarDia(i)}
-              className={form.diasDisponiveis.includes(i) ? "btn-primario min-w-14 px-3" : "btn-secundario min-w-14 px-3"}
+              className={
+                form.diasDisponiveis.includes(i)
+                  ? "btn-primario min-w-14 px-3"
+                  : "btn-secundario min-w-14 px-3"
+              }
             >
               {d}
             </button>

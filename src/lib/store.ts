@@ -61,10 +61,17 @@ export async function listar<K extends TipoRegistro>(tipo: K): Promise<Registro<
   return (lerLocal()[tipo] ?? []) as Registro<MapaTipos[K]>[];
 }
 
-export async function adicionar<K extends TipoRegistro>(tipo: K, dados: MapaTipos[K]): Promise<string> {
+export async function adicionar<K extends TipoRegistro>(
+  tipo: K,
+  dados: MapaTipos[K],
+): Promise<string> {
   const sb = getSupabase();
   if (sb && (await usuarioLogado())) {
-    const { data, error } = await sb.from("registros").insert({ tipo, dados }).select("id").single();
+    const { data, error } = await sb
+      .from("registros")
+      .insert({ tipo, dados })
+      .select("id")
+      .single();
     if (error) throw error;
     avisar();
     return data.id as string;

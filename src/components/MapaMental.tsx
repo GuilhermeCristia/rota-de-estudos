@@ -10,7 +10,16 @@ const ALTURA_LINHA = 19;
 const PAD_V = 12;
 const ALTURA_SELO = 14;
 const ESPACO_V = 14;
-const PALETA = ["#5b3df5", "#0e7fa6", "#0b7a53", "#b45309", "#c8102e", "#be185d", "#7c3aed", "#55516f"];
+const PALETA = [
+  "#5b3df5",
+  "#0e7fa6",
+  "#0b7a53",
+  "#b45309",
+  "#c8102e",
+  "#be185d",
+  "#7c3aed",
+  "#55516f",
+];
 
 // cores do tema claro (globals.css), usadas na imagem baixada em qualquer tema
 const PALETA_EXPORTACAO: Record<string, string> = {
@@ -56,7 +65,13 @@ function layout(raiz: NoMapa, recolhidos: Set<string>) {
   const nos: NoPosicionado[] = [];
   let cursorY = 0;
 
-  function visitar(no: NoMapa, caminho: string, prof: number, cor: string, pai?: NoPosicionado): NoPosicionado {
+  function visitar(
+    no: NoMapa,
+    caminho: string,
+    prof: number,
+    cor: string,
+    pai?: NoPosicionado,
+  ): NoPosicionado {
     const linhas = quebrarTexto(no.texto, prof === 0 ? 22 : 30);
     const altura = linhas.length * ALTURA_LINHA + PAD_V * 2 + (no.tipo ? ALTURA_SELO : 0);
     const filhos = no.filhos ?? [];
@@ -76,7 +91,9 @@ function layout(raiz: NoMapa, recolhidos: Set<string>) {
     };
     nos.push(item);
     if (filhos.length && !recolhido) {
-      const posicionados = filhos.map((f, i) => visitar(f, `${caminho}.${i}`, prof + 1, prof === 0 ? PALETA[i % PALETA.length] : cor, item));
+      const posicionados = filhos.map((f, i) =>
+        visitar(f, `${caminho}.${i}`, prof + 1, prof === 0 ? PALETA[i % PALETA.length] : cor, item),
+      );
       const primeiro = posicionados[0];
       const ultimo = posicionados[posicionados.length - 1];
       item.y = (primeiro.y + primeiro.altura / 2 + ultimo.y + ultimo.altura / 2) / 2 - altura / 2;
@@ -107,10 +124,13 @@ export function svgParaExportar(svg: SVGSVGElement) {
   clone.removeAttribute("class");
   clone.querySelectorAll("[data-so-tela]").forEach((el) => el.remove()); // botões +/− e marcadores só fazem sentido na tela
   const fundo = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-  Object.entries({ x, y, width: largura, height: altura, fill: "#ffffff" }).forEach(([k, v]) => fundo.setAttribute(k, String(v)));
+  Object.entries({ x, y, width: largura, height: altura, fill: "#ffffff" }).forEach(([k, v]) =>
+    fundo.setAttribute(k, String(v)),
+  );
   clone.insertBefore(fundo, clone.firstChild);
   let texto = new XMLSerializer().serializeToString(clone);
-  for (const [variavel, cor] of Object.entries(PALETA_EXPORTACAO)) texto = texto.replaceAll(`var(${variavel})`, cor);
+  for (const [variavel, cor] of Object.entries(PALETA_EXPORTACAO))
+    texto = texto.replaceAll(`var(${variavel})`, cor);
   return { texto, largura, altura };
 }
 
@@ -121,7 +141,9 @@ function caminhosNivel1(raiz: NoMapa) {
 
 function caminhosNivel2ComFilhos(raiz: NoMapa) {
   const s = new Set<string>();
-  raiz.filhos?.forEach((r, i) => r.filhos?.forEach((f, j) => f.filhos?.length && s.add(`0.${i}.${j}`)));
+  raiz.filhos?.forEach((r, i) =>
+    r.filhos?.forEach((f, j) => f.filhos?.length && s.add(`0.${i}.${j}`)),
+  );
   return s;
 }
 
@@ -145,7 +167,9 @@ export function MapaMental({
   compacto?: boolean; // pré-visualização do editor: sem resumo, legenda e exportação
 }) {
   // mapas grandes abrem com os sub-ramos profundos recolhidos (revelação progressiva)
-  const [recolhidos, setRecolhidos] = useState<Set<string>>(() => (contarNos(raiz) > 30 && !compacto ? caminhosNivel2ComFilhos(raiz) : new Set()));
+  const [recolhidos, setRecolhidos] = useState<Set<string>>(() =>
+    contarNos(raiz) > 30 && !compacto ? caminhosNivel2ComFilhos(raiz) : new Set(),
+  );
   const [visao, setVisao] = useState<"mapa" | "lista">("mapa");
   const [zoom, setZoom] = useState(1);
   const [ajustar, setAjustar] = useState(compacto); // largura do contêiner em vez do tamanho natural
@@ -236,8 +260,16 @@ export function MapaMental({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Opções do mapa mental">
-        <div className="inline-flex rounded-xl border border-linha p-1" role="group" aria-label="Forma de visualização">
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="toolbar"
+        aria-label="Opções do mapa mental"
+      >
+        <div
+          className="inline-flex rounded-xl border border-linha p-1"
+          role="group"
+          aria-label="Forma de visualização"
+        >
           {(["mapa", "lista"] as const).map((v) => (
             <button
               key={v}
@@ -252,16 +284,34 @@ export function MapaMental({
         </div>
         {visao === "mapa" && (
           <>
-            <button type="button" className="btn-secundario min-h-9 px-3" onClick={() => setZoom((z) => Math.max(0.4, z - 0.15))} aria-label="Diminuir zoom">
+            <button
+              type="button"
+              className="btn-secundario min-h-9 px-3"
+              onClick={() => setZoom((z) => Math.max(0.4, z - 0.15))}
+              aria-label="Diminuir zoom"
+            >
               −
             </button>
-            <button type="button" className="btn-secundario min-h-9 px-3" onClick={() => setZoom((z) => Math.min(2, z + 0.15))} aria-label="Aumentar zoom">
+            <button
+              type="button"
+              className="btn-secundario min-h-9 px-3"
+              onClick={() => setZoom((z) => Math.min(2, z + 0.15))}
+              aria-label="Aumentar zoom"
+            >
               +
             </button>
-            <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={() => setRecolhidos(new Set())}>
+            <button
+              type="button"
+              className="btn-secundario min-h-9 px-3 text-sm"
+              onClick={() => setRecolhidos(new Set())}
+            >
               Expandir tudo
             </button>
-            <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={() => setRecolhidos(caminhosNivel1(raiz))}>
+            <button
+              type="button"
+              className="btn-secundario min-h-9 px-3 text-sm"
+              onClick={() => setRecolhidos(caminhosNivel1(raiz))}
+            >
               Só ramos principais
             </button>
             <button
@@ -277,10 +327,20 @@ export function MapaMental({
             </button>
             {!compacto && (
               <>
-                <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={() => pedirExportacao("png")} title="Imagem nítida para enviar, colar no Word ou imprimir">
+                <button
+                  type="button"
+                  className="btn-secundario min-h-9 px-3 text-sm"
+                  onClick={() => pedirExportacao("png")}
+                  title="Imagem nítida para enviar, colar no Word ou imprimir"
+                >
                   Baixar PNG
                 </button>
-                <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={() => pedirExportacao("svg")} title="Imagem vetorial: não perde qualidade com zoom">
+                <button
+                  type="button"
+                  className="btn-secundario min-h-9 px-3 text-sm"
+                  onClick={() => pedirExportacao("svg")}
+                  title="Imagem vetorial: não perde qualidade com zoom"
+                >
                   Baixar SVG
                 </button>
               </>
@@ -290,17 +350,32 @@ export function MapaMental({
       </div>
 
       {!compacto && tipos.length > 0 && (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-tinta-suave" aria-label="Legenda dos tipos de nó">
+        <ul
+          className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-tinta-suave"
+          aria-label="Legenda dos tipos de nó"
+        >
           {tipos.map((t) => (
             <li key={t} className="flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: TIPOS_NO[t].cor }} aria-hidden="true" />
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-sm"
+                style={{ background: TIPOS_NO[t].cor }}
+                aria-hidden="true"
+              />
               {TIPOS_NO[t].rotulo}
             </li>
           ))}
           {conexoes.length > 0 && (
             <li className="flex items-center gap-1.5">
               <svg width="18" height="6" aria-hidden="true">
-                <line x1="0" y1="3" x2="18" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
+                <line
+                  x1="0"
+                  y1="3"
+                  x2="18"
+                  y2="3"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeDasharray="3 3"
+                />
               </svg>
               Conexão entre ramos
             </li>
@@ -326,7 +401,10 @@ export function MapaMental({
         </div>
       ) : (
         <div className={`grid gap-3 ${atual && !compacto ? "lg:grid-cols-[1fr_18rem]" : ""}`}>
-          <div className="overflow-auto rounded-2xl border border-linha bg-superficie" style={{ maxHeight: compacto ? "60vh" : "75vh" }}>
+          <div
+            className="overflow-auto rounded-2xl border border-linha bg-superficie"
+            style={{ maxHeight: compacto ? "60vh" : "75vh" }}
+          >
             <svg
               ref={svgRef}
               xmlns="http://www.w3.org/2000/svg"
@@ -378,14 +456,32 @@ export function MapaMental({
                       strokeDasharray="5 4"
                       markerEnd="url(#seta)"
                     />
-                    <text x={mx} y={my} textAnchor="middle" fontSize={11} fontStyle="italic" fill="var(--tinta-suave)" stroke="var(--superficie)" strokeWidth={4} paintOrder="stroke">
+                    <text
+                      x={mx}
+                      y={my}
+                      textAnchor="middle"
+                      fontSize={11}
+                      fontStyle="italic"
+                      fill="var(--tinta-suave)"
+                      stroke="var(--superficie)"
+                      strokeWidth={4}
+                      paintOrder="stroke"
+                    >
                       {c.rotulo}
                     </text>
                   </g>
                 );
               })}
               <defs>
-                <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <marker
+                  id="seta"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
                   <path d="M0 0 L10 5 L0 10 z" fill="var(--tinta-suave)" />
                 </marker>
               </defs>
@@ -424,7 +520,14 @@ export function MapaMental({
                     {tipo && (
                       <>
                         <rect x={0} y={0} width={5} height={n.altura} rx={2.5} fill={tipo.cor} />
-                        <text x={14} y={PAD_V + 9} fontSize={9.5} fontWeight={700} letterSpacing={0.6} fill={tipo.cor}>
+                        <text
+                          x={14}
+                          y={PAD_V + 9}
+                          fontSize={9.5}
+                          fontWeight={700}
+                          letterSpacing={0.6}
+                          fill={tipo.cor}
+                        >
                           {tipo.simbolo} {tipo.rotulo.toUpperCase()}
                         </text>
                       </>
@@ -442,7 +545,16 @@ export function MapaMental({
                         </tspan>
                       ))}
                     </text>
-                    {n.no.detalhe && !raizNo && <circle cx={LARGURA_NO - 12} cy={10} r={3} fill={n.cor} aria-hidden="true" data-so-tela="" />}
+                    {n.no.detalhe && !raizNo && (
+                      <circle
+                        cx={LARGURA_NO - 12}
+                        cy={10}
+                        r={3}
+                        fill={n.cor}
+                        aria-hidden="true"
+                        data-so-tela=""
+                      />
+                    )}
                     {n.temFilhos && !raizNo && (
                       <g
                         transform={`translate(${LARGURA_NO} ${n.altura / 2})`}
@@ -454,7 +566,13 @@ export function MapaMental({
                         style={{ cursor: "pointer" }}
                       >
                         <circle r={10} fill="var(--superficie)" stroke={n.cor} strokeWidth={1.5} />
-                        <text textAnchor="middle" y={4.5} fontSize={14} fontWeight={700} fill={n.cor}>
+                        <text
+                          textAnchor="middle"
+                          y={4.5}
+                          fontSize={14}
+                          fontWeight={700}
+                          fill={n.cor}
+                        >
                           {n.recolhido ? "+" : "−"}
                         </text>
                       </g>
@@ -466,21 +584,42 @@ export function MapaMental({
           </div>
 
           {atual && !compacto && (
-            <aside className="cartao space-y-2 self-start p-4 sm:p-5" aria-live="polite" aria-label="Detalhe do tópico selecionado">
-              <p className="text-xs text-tinta-suave">{trilha(atual.pai).join(" › ") || "Tema central"}</p>
+            <aside
+              className="cartao space-y-2 self-start p-4 sm:p-5"
+              aria-live="polite"
+              aria-label="Detalhe do tópico selecionado"
+            >
+              <p className="text-xs text-tinta-suave">
+                {trilha(atual.pai).join(" › ") || "Tema central"}
+              </p>
               {atual.no.tipo && (
-                <span className="etiqueta text-white" style={{ background: TIPOS_NO[atual.no.tipo].cor }}>
+                <span
+                  className="etiqueta text-white"
+                  style={{ background: TIPOS_NO[atual.no.tipo].cor }}
+                >
                   {TIPOS_NO[atual.no.tipo].rotulo}
                 </span>
               )}
-              <p className="font-titulo text-lg font-bold leading-snug">{atual.no.texto}</p>
-              {atual.no.detalhe ? <p className="text-sm leading-relaxed">{atual.no.detalhe}</p> : <p className="text-sm text-tinta-suave">Sem explicação para este tópico.</p>}
+              <p className="font-titulo text-lg leading-snug font-bold">{atual.no.texto}</p>
+              {atual.no.detalhe ? (
+                <p className="text-sm leading-relaxed">{atual.no.detalhe}</p>
+              ) : (
+                <p className="text-sm text-tinta-suave">Sem explicação para este tópico.</p>
+              )}
               {atual.temFilhos && (
-                <button type="button" className="btn-secundario min-h-9 w-full text-sm" onClick={() => alternar(atual.caminho)}>
+                <button
+                  type="button"
+                  className="btn-secundario min-h-9 w-full text-sm"
+                  onClick={() => alternar(atual.caminho)}
+                >
                   {atual.recolhido ? "Mostrar subtópicos" : "Recolher subtópicos"}
                 </button>
               )}
-              <button type="button" className="w-full text-sm font-semibold text-destaque underline" onClick={() => setSelecionado(null)}>
+              <button
+                type="button"
+                className="w-full text-sm font-semibold text-destaque underline"
+                onClick={() => setSelecionado(null)}
+              >
                 Fechar
               </button>
             </aside>
@@ -488,7 +627,9 @@ export function MapaMental({
         </div>
       )}
       {visao === "mapa" && !compacto && (
-        <p className="text-sm text-tinta-suave">Clique em um tópico para ver a explicação; use o botão + / − para recolher ou expandir.</p>
+        <p className="text-sm text-tinta-suave">
+          Clique em um tópico para ver a explicação; use o botão + / − para recolher ou expandir.
+        </p>
       )}
     </div>
   );
@@ -497,14 +638,19 @@ export function MapaMental({
 function Selo({ tipo }: { tipo?: TipoNo }) {
   if (!tipo) return null;
   return (
-    <span className="etiqueta ml-2 px-2 py-0 align-middle text-[0.7rem] text-white" style={{ background: TIPOS_NO[tipo].cor }}>
+    <span
+      className="etiqueta ml-2 px-2 py-0 align-middle text-[0.7rem] text-white"
+      style={{ background: TIPOS_NO[tipo].cor }}
+    >
       {TIPOS_NO[tipo].rotulo}
     </span>
   );
 }
 
 function ListaMapa({ no, nivel }: { no: NoMapa; nivel: number }) {
-  const detalhe = no.detalhe && <span className="mt-0.5 block text-sm text-tinta-suave">{no.detalhe}</span>;
+  const detalhe = no.detalhe && (
+    <span className="mt-0.5 block text-sm text-tinta-suave">{no.detalhe}</span>
+  );
   if (nivel === 1) {
     return (
       <div>

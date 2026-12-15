@@ -1,6 +1,13 @@
 import { normalizarTexto, palavrasChave, semAcento } from "./gerador";
 import { classificar, tituloDeRamo } from "./mapa";
-import { extrairDefinicoes, extrairFrases, extrairListas, maiuscula, semPontoFinal, type Frase } from "./questoes";
+import {
+  extrairDefinicoes,
+  extrairFrases,
+  extrairListas,
+  maiuscula,
+  semPontoFinal,
+  type Frase,
+} from "./questoes";
 import type { Resumo, TamanhoResumo } from "./tipos";
 
 /*
@@ -13,10 +20,18 @@ import type { Resumo, TamanhoResumo } from "./tipos";
  * com exceções/negações e as perguntas de revisão dos conceitos e listas.
  */
 
-export const TAMANHOS: Record<TamanhoResumo, { rotulo: string; descricao: string; secoes: number; pontos: number }> = {
+export const TAMANHOS: Record<
+  TamanhoResumo,
+  { rotulo: string; descricao: string; secoes: number; pontos: number }
+> = {
   curto: { rotulo: "Curto", descricao: "cerca de 1 página", secoes: 5, pontos: 3 },
   medio: { rotulo: "Médio", descricao: "2 a 3 páginas", secoes: 8, pontos: 5 },
-  detalhado: { rotulo: "Detalhado", descricao: "cobre tudo, com mais pontos", secoes: 12, pontos: 8 },
+  detalhado: {
+    rotulo: "Detalhado",
+    descricao: "cobre tudo, com mais pontos",
+    secoes: 12,
+    pontos: 8,
+  },
 };
 
 /* ---------- geração local ---------- */
@@ -44,7 +59,11 @@ function escolherFrases(frases: Frase[], n: number, jaUsadas: Set<string>[]) {
   return escolhidas.sort((a, b) => a.i - b.i);
 }
 
-export function gerarResumoLocal(textoBruto: string, titulo: string, tamanho: TamanhoResumo): Omit<Resumo, "materiaId"> {
+export function gerarResumoLocal(
+  textoBruto: string,
+  titulo: string,
+  tamanho: TamanhoResumo,
+): Omit<Resumo, "materiaId"> {
   const cfg = TAMANHOS[tamanho];
   const texto = normalizarTexto(textoBruto);
   const chaves = palavrasChave(texto, 60);
@@ -56,10 +75,14 @@ export function gerarResumoLocal(textoBruto: string, titulo: string, tamanho: Ta
   let grupos: { titulo: string; frases: Frase[] }[] = [];
   const nomes = [...new Set(lista.map((f) => f.secao).filter((s): s is string => !!s))];
   if (nomes.length >= 2) {
-    grupos = nomes.map((s) => ({ titulo: tituloDeRamo(s), frases: lista.filter((f) => f.secao === s) }));
+    grupos = nomes.map((s) => ({
+      titulo: tituloDeRamo(s),
+      frases: lista.filter((f) => f.secao === s),
+    }));
   } else {
     const porBloco = Math.max(6, Math.ceil(lista.length / cfg.secoes));
-    for (let i = 0; i < lista.length; i += porBloco) grupos.push({ titulo: `Parte ${grupos.length + 1}`, frases: lista.slice(i, i + porBloco) });
+    for (let i = 0; i < lista.length; i += porBloco)
+      grupos.push({ titulo: `Parte ${grupos.length + 1}`, frases: lista.slice(i, i + porBloco) });
   }
   // muitas seções: fica com as de mais conteúdo, na ordem original
   if (grupos.length > cfg.secoes) {
@@ -70,10 +93,15 @@ export function gerarResumoLocal(textoBruto: string, titulo: string, tamanho: Ta
 
   const usadas: Set<string>[] = [];
   const secoes = grupos
-    .map((g) => ({ titulo: g.titulo, pontos: escolherFrases(g.frases, cfg.pontos, usadas).map((f) => f.texto) }))
+    .map((g) => ({
+      titulo: g.titulo,
+      pontos: escolherFrases(g.frases, cfg.pontos, usadas).map((f) => f.texto),
+    }))
     .filter((s) => s.pontos.length);
 
-  const conceitos = defs.slice(0, tamanho === "curto" ? 6 : 14).map((d) => ({ termo: maiuscula(d.termo), definicao: semPontoFinal(d.definicao) }));
+  const conceitos = defs
+    .slice(0, tamanho === "curto" ? 6 : 14)
+    .map((d) => ({ termo: maiuscula(d.termo), definicao: semPontoFinal(d.definicao) }));
   const atencao = lista
     .filter((f) => classificar(f.texto) === "atencao")
     .sort((a, b) => b.pontos - a.pontos)
@@ -82,13 +110,20 @@ export function gerarResumoLocal(textoBruto: string, titulo: string, tamanho: Ta
     .map((f) => f.texto);
   const revisao = [
     // "O que são relógios lógicos?" — plural pela primeira palavra (o núcleo do termo em português)
-    ...defs.slice(0, 4).map((d) => `O que ${/s$/i.test(d.termo.split(/\s+/)[0]) ? "são" : "é"} ${d.termo.charAt(0).toLowerCase()}${d.termo.slice(1)}?`),
+    ...defs
+      .slice(0, 4)
+      .map(
+        (d) =>
+          `O que ${/s$/i.test(d.termo.split(/\s+/)[0]) ? "são" : "é"} ${d.termo.charAt(0).toLowerCase()}${d.termo.slice(1)}?`,
+      ),
     ...listas.slice(0, 2).map((l) => `Quais são os itens de "${l.cabecalho}"?`),
   ];
   const temas = secoes.map((s) => s.titulo.toLowerCase()).filter((t) => !/^parte \d/.test(t));
   const visaoGeral = [
     lista[0]?.texto,
-    temas.length > 1 ? `O material aborda ${temas.slice(0, -1).join(", ")} e ${temas[temas.length - 1]}.` : "",
+    temas.length > 1
+      ? `O material aborda ${temas.slice(0, -1).join(", ")} e ${temas[temas.length - 1]}.`
+      : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -98,7 +133,8 @@ export function gerarResumoLocal(textoBruto: string, titulo: string, tamanho: Ta
 
 /* ---------- validação (resposta da IA) ---------- */
 
-const txt = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+const txt = (v: unknown, max: number) =>
+  typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 const lista = (v: unknown, max: number, tam: number) =>
   Array.isArray(v)
     ? v
@@ -107,11 +143,19 @@ const lista = (v: unknown, max: number, tam: number) =>
         .slice(0, max)
     : [];
 
-export function normalizarResumo(e: Record<string, unknown>, titulo: string, tamanho: TamanhoResumo): Omit<Resumo, "materiaId"> | null {
+export function normalizarResumo(
+  e: Record<string, unknown>,
+  titulo: string,
+  tamanho: TamanhoResumo,
+): Omit<Resumo, "materiaId"> | null {
   const secoes = (Array.isArray(e.secoes) ? e.secoes : [])
     .map((s) => {
       const r = (s ?? {}) as Record<string, unknown>;
-      return { titulo: txt(r.titulo, 120), pontos: lista(r.pontos, 12, 600), destaque: txt(r.destaque, 400) || undefined };
+      return {
+        titulo: txt(r.titulo, 120),
+        pontos: lista(r.pontos, 12, 600),
+        destaque: txt(r.destaque, 400) || undefined,
+      };
     })
     .filter((s) => s.titulo && s.pontos.length)
     .slice(0, 14);
@@ -138,7 +182,12 @@ export function normalizarResumo(e: Record<string, unknown>, titulo: string, tam
 /* ---------- exportação ---------- */
 
 export function minutosDeLeitura(r: Resumo) {
-  const total = [r.visaoGeral, ...r.secoes.flatMap((s) => [s.titulo, ...s.pontos, s.destaque ?? ""]), ...r.conceitos.flatMap((c) => [c.termo, c.definicao]), ...r.atencao]
+  const total = [
+    r.visaoGeral,
+    ...r.secoes.flatMap((s) => [s.titulo, ...s.pontos, s.destaque ?? ""]),
+    ...r.conceitos.flatMap((c) => [c.termo, c.definicao]),
+    ...r.atencao,
+  ]
     .join(" ")
     .split(/\s+/).length;
   return Math.max(1, Math.round(total / 200));
@@ -175,16 +224,21 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export function resumoParaHtml(r: Resumo) {
   const secoes = r.secoes
     .map(
-      (s) => `<section><h2>${esc(s.titulo)}</h2>${s.destaque ? `<p class="destaque">${esc(s.destaque)}</p>` : ""}<ul>${s.pontos
-        .map((p) => `<li>${esc(p)}</li>`)
-        .join("")}</ul></section>`
+      (s) =>
+        `<section><h2>${esc(s.titulo)}</h2>${s.destaque ? `<p class="destaque">${esc(s.destaque)}</p>` : ""}<ul>${s.pontos
+          .map((p) => `<li>${esc(p)}</li>`)
+          .join("")}</ul></section>`,
     )
     .join("");
   const conceitos = r.conceitos.length
     ? `<section><h2>Conceitos-chave</h2><dl>${r.conceitos.map((c) => `<dt>${esc(c.termo)}</dt><dd>${esc(c.definicao)}</dd>`).join("")}</dl></section>`
     : "";
-  const atencao = r.atencao.length ? `<section class="atencao"><h2>⚠ Atenção</h2><ul>${r.atencao.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></section>` : "";
-  const revisao = r.revisao.length ? `<section><h2>Para revisar</h2><ol>${r.revisao.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></section>` : "";
+  const atencao = r.atencao.length
+    ? `<section class="atencao"><h2>⚠ Atenção</h2><ul>${r.atencao.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></section>`
+    : "";
+  const revisao = r.revisao.length
+    ? `<section><h2>Para revisar</h2><ol>${r.revisao.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></section>`
+    : "";
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(r.titulo)} — resumo</title>
 <style>
   @page { margin: 18mm 16mm; }

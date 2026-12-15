@@ -2,7 +2,14 @@
 
 import { useState, type DragEvent } from "react";
 import type { Montagem } from "@/lib/jogos";
-import { BarraJogo, formatarTempo, gradienteJogo, TelaResultado, useCronometro, type ResultadoJogo } from "./comum";
+import {
+  BarraJogo,
+  formatarTempo,
+  gradienteJogo,
+  TelaResultado,
+  useCronometro,
+  type ResultadoJogo,
+} from "./comum";
 
 const CORES = ["#5b3df5", "#0e7490", "#0b7a53", "#b45309"];
 
@@ -85,7 +92,11 @@ export function MonteOMapa({
           setSobre(null);
         }}
         aria-pressed={selecionado === i}
-        onClick={() => (lugar[i] !== null && !verificado ? colocar(i, null) : setSelecionado(selecionado === i ? null : i))}
+        onClick={() =>
+          lugar[i] !== null && !verificado
+            ? colocar(i, null)
+            : setSelecionado(selecionado === i ? null : i)
+        }
         className={`${lugar[i] !== null ? "anim-estourar" : ""} inline-flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-sm font-semibold shadow-sm transition ${
           certo
             ? "border-verde bg-verde-claro"
@@ -97,18 +108,42 @@ export function MonteOMapa({
         } ${verificado ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
       >
         {!verificado && (
-          <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" className="shrink-0 text-tinta-suave">
-            {[2, 7, 12].flatMap((y) => [2, 8].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.4" fill="currentColor" />))}
+          <svg
+            width="10"
+            height="14"
+            viewBox="0 0 10 14"
+            aria-hidden="true"
+            className="shrink-0 text-tinta-suave"
+          >
+            {[2, 7, 12].flatMap((y) =>
+              [2, 8].map((x) => (
+                <circle key={`${x}${y}`} cx={x} cy={y} r="1.4" fill="currentColor" />
+              )),
+            )}
           </svg>
         )}
-        {certo && <span aria-hidden="true" className="font-extrabold text-verde">✓</span>}
-        {errado && <span aria-hidden="true" className="font-extrabold text-vermelho">✗</span>}
+        {certo && (
+          <span aria-hidden="true" className="font-extrabold text-verde">
+            ✓
+          </span>
+        )}
+        {errado && (
+          <span aria-hidden="true" className="font-extrabold text-vermelho">
+            ✗
+          </span>
+        )}
         <span>
           {itens[i].texto}
-          {errado && <span className="block text-xs font-normal text-vermelho">vai em: {ramos[itens[i].ramo]}</span>}
+          {errado && (
+            <span className="block text-xs font-normal text-vermelho">
+              vai em: {ramos[itens[i].ramo]}
+            </span>
+          )}
           {certo && <span className="sr-only"> (certo)</span>}
         </span>
-        {lugar[i] !== null && !verificado && <span className="sr-only"> (toque para devolver)</span>}
+        {lugar[i] !== null && !verificado && (
+          <span className="sr-only"> (toque para devolver)</span>
+        )}
       </button>
     );
   };
@@ -125,7 +160,9 @@ export function MonteOMapa({
           {soltos.length ? (
             soltos.map(chip)
           ) : (
-            <p className="anim-estourar m-auto text-sm font-semibold text-verde">Tudo encaixado! Clique em Verificar.</p>
+            <p className="anim-estourar m-auto text-sm font-semibold text-verde">
+              Tudo encaixado! Clique em Verificar.
+            </p>
           )}
         </div>
       )}
@@ -140,8 +177,14 @@ export function MonteOMapa({
               className={`space-y-2 rounded-2xl border-2 p-3 transition ${realce === "fraco" ? "border-dashed" : ""}`}
               style={{
                 borderColor: cor,
-                background: realce === "forte" ? `color-mix(in oklab, ${cor} 18%, var(--superficie))` : `color-mix(in oklab, ${cor} 6%, var(--superficie))`,
-                boxShadow: realce === "forte" ? `0 0 0 4px color-mix(in oklab, ${cor} 30%, transparent)` : undefined,
+                background:
+                  realce === "forte"
+                    ? `color-mix(in oklab, ${cor} 18%, var(--superficie))`
+                    : `color-mix(in oklab, ${cor} 6%, var(--superficie))`,
+                boxShadow:
+                  realce === "forte"
+                    ? `0 0 0 4px color-mix(in oklab, ${cor} 30%, transparent)`
+                    : undefined,
               }}
             >
               <button
@@ -152,9 +195,16 @@ export function MonteOMapa({
                 style={{ background: cor }}
               >
                 {ramo}
-                {selecionado !== null && !verificado && <span className="text-xs font-normal opacity-90">colocar aqui ↵</span>}
+                {selecionado !== null && !verificado && (
+                  <span className="text-xs font-normal opacity-90">colocar aqui ↵</span>
+                )}
               </button>
-              <div className="flex min-h-12 flex-wrap content-start gap-2">{itens.map((_, i) => i).filter((i) => lugar[i] === r).map(chip)}</div>
+              <div className="flex min-h-12 flex-wrap content-start gap-2">
+                {itens
+                  .map((_, i) => i)
+                  .filter((i) => lugar[i] === r)
+                  .map(chip)}
+              </div>
             </div>
           );
         })}
@@ -164,7 +214,14 @@ export function MonteOMapa({
 
   if (resultado) {
     return (
-      <TelaResultado jogo="montar" titulo="Monte o mapa" resultado={resultado} recordeAnterior={recorde} aoRepetir={aoRepetir} aoSair={aoSair}>
+      <TelaResultado
+        jogo="montar"
+        titulo="Monte o mapa"
+        resultado={resultado}
+        recordeAnterior={recorde}
+        aoRepetir={aoRepetir}
+        aoSair={aoSair}
+      >
         <h3 className="mb-2 font-bold">Correção</h3>
         {tabuleiro}
       </TelaResultado>
@@ -183,13 +240,13 @@ export function MonteOMapa({
         aoSair={aoSair}
       />
       <p className="text-sm text-tinta-suave">
-        <strong className="text-tinta">{montagem.titulo}:</strong> arraste cada subtópico para o ramo certo, ou toque nele e depois no ramo. Toque num item já encaixado para
-        devolvê-lo.
+        <strong className="text-tinta">{montagem.titulo}:</strong> arraste cada subtópico para o
+        ramo certo, ou toque nele e depois no ramo. Toque num item já encaixado para devolvê-lo.
       </p>
       {tabuleiro}
       <button
         type="button"
-        className="btn-primario w-full min-h-12 text-lg"
+        className="btn-primario min-h-12 w-full text-lg"
         disabled={soltos.length > 0}
         onClick={verificar}
         style={soltos.length ? undefined : { background: gradienteJogo("montar"), color: "#fff" }}

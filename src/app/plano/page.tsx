@@ -21,17 +21,25 @@ import { formatarMinutos } from "@/lib/indice";
 export default function PlanoPage() {
   const { perfil } = usePerfil();
   const { itens: materias } = useColecao("materia");
-  const cronograma = useMemo(() => (perfil ? gerarCronograma(perfil, materias) : null), [perfil, materias]);
+  const cronograma = useMemo(
+    () => (perfil ? gerarCronograma(perfil, materias) : null),
+    [perfil, materias],
+  );
   const concurseiro = perfil?.modo === "concurseiro";
   const diasConcurso = diasAte(dataDoConcurso(perfil));
   const diasSemestre = diasAte(fimDoSemestre(perfil));
-  const provas = useMemo(() => (concurseiro ? [] : proximasProvas(materias)), [concurseiro, materias]);
+  const provas = useMemo(
+    () => (concurseiro ? [] : proximasProvas(materias)),
+    [concurseiro, materias],
+  );
 
   return (
     <div className="space-y-8">
       <header>
         <h1 className="titulo-pagina">Plano de estudos</h1>
-        <p className="subtitulo mt-1">Defina seu perfil e suas matérias; o cronograma da semana é montado automaticamente.</p>
+        <p className="subtitulo mt-1">
+          Defina seu perfil e suas matérias; o cronograma da semana é montado automaticamente.
+        </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
@@ -52,22 +60,36 @@ export default function PlanoPage() {
                 className={`flex items-center gap-3 rounded-2xl border p-3 ${p.dias <= 14 ? "border-ambar/40 bg-ambar-claro" : "border-linha"}`}
               >
                 <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-superficie py-1 leading-tight">
-                  <span className="font-titulo text-lg font-bold">{dataCurta(p.data, { day: "2-digit" })}</span>
-                  <span className="text-xs uppercase text-tinta-suave">{dataCurta(p.data, { month: "short" }).replace(".", "")}</span>
+                  <span className="font-titulo text-lg font-bold">
+                    {dataCurta(p.data, { day: "2-digit" })}
+                  </span>
+                  <span className="text-xs text-tinta-suave uppercase">
+                    {dataCurta(p.data, { month: "short" }).replace(".", "")}
+                  </span>
                 </span>
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 font-semibold">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.materia.dados.cor }} aria-hidden="true" />
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ background: p.materia.dados.cor }}
+                      aria-hidden="true"
+                    />
                     <span className="truncate">{p.materia.dados.nome}</span>
                   </span>
-                  <span className={`block text-sm ${p.dias <= 14 ? "font-semibold text-ambar" : "text-tinta-suave"}`}>
+                  <span
+                    className={`block text-sm ${p.dias <= 14 ? "font-semibold text-ambar" : "text-tinta-suave"}`}
+                  >
                     {p.nome || "Prova"} · {textoDias(p.dias)}
                   </span>
                 </span>
               </li>
             ))}
           </ol>
-          {provas.length > 9 && <p className="mt-3 text-sm text-tinta-suave">e mais {provas.length - 9} provas depois.</p>}
+          {provas.length > 9 && (
+            <p className="mt-3 text-sm text-tinta-suave">
+              e mais {provas.length - 9} provas depois.
+            </p>
+          )}
         </section>
       )}
 
@@ -79,17 +101,22 @@ export default function PlanoPage() {
           <div className="flex flex-wrap gap-2">
             {concurseiro && diasConcurso !== null && diasConcurso >= 0 && (
               <p className="etiqueta bg-ambar-claro text-ambar">
-                {diasConcurso === 0 ? "A prova é hoje!" : `Faltam ${diasConcurso} dias para a prova`}
+                {diasConcurso === 0
+                  ? "A prova é hoje!"
+                  : `Faltam ${diasConcurso} dias para a prova`}
               </p>
             )}
             {!concurseiro && provas[0] && (
               <p className="etiqueta bg-ambar-claro text-ambar">
-                Próxima prova: {provas[0].materia.dados.nome} ({provas[0].nome || "Prova"}) {textoDias(provas[0].dias)}
+                Próxima prova: {provas[0].materia.dados.nome} ({provas[0].nome || "Prova"}){" "}
+                {textoDias(provas[0].dias)}
               </p>
             )}
             {!concurseiro && diasSemestre !== null && diasSemestre >= 0 && (
               <p className="etiqueta bg-destaque-claro text-destaque-forte">
-                {diasSemestre === 0 ? "O semestre termina hoje" : `Semestre termina em ${diasSemestre} dias`}
+                {diasSemestre === 0
+                  ? "O semestre termina hoje"
+                  : `Semestre termina em ${diasSemestre} dias`}
               </p>
             )}
           </div>
@@ -101,7 +128,9 @@ export default function PlanoPage() {
         ) : (
           <>
             {!concurseiro && (
-              <p className="subtitulo mt-1 text-sm">Disciplinas com prova nos próximos 14 dias ganham o dobro de tempo.</p>
+              <p className="subtitulo mt-1 text-sm">
+                Disciplinas com prova nos próximos 14 dias ganham o dobro de tempo.
+              </p>
             )}
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
               {DIAS_SEMANA.map((nome, d) => {
@@ -111,11 +140,18 @@ export default function PlanoPage() {
                 return (
                   <div key={nome} className="rounded-xl border border-linha p-3">
                     <h3 className="flex items-baseline justify-between font-bold">
-                      {nome} <span className="text-xs font-normal text-tinta-suave">{formatarMinutos(total)}</span>
+                      {nome}{" "}
+                      <span className="text-xs font-normal text-tinta-suave">
+                        {formatarMinutos(total)}
+                      </span>
                     </h3>
                     <ul className="mt-2 space-y-2">
                       {blocos.map((b, i) => (
-                        <li key={i} className="rounded-lg border-l-4 bg-papel p-2 text-sm" style={{ borderLeftColor: b.cor }}>
+                        <li
+                          key={i}
+                          className="rounded-lg border-l-4 bg-papel p-2 text-sm"
+                          style={{ borderLeftColor: b.cor }}
+                        >
                           <span className="block font-semibold">{b.nome}</span>
                           <span className="text-tinta-suave">
                             {b.minutos} min · {b.tipo}
@@ -191,7 +227,12 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
           <label htmlFor="mat-peso" className="rotulo">
             {concurseiro ? "Peso no edital" : "Prioridade"}
           </label>
-          <select id="mat-peso" className="campo" value={nova.peso} onChange={(e) => setNova({ ...nova, peso: Number(e.target.value) })}>
+          <select
+            id="mat-peso"
+            className="campo"
+            value={nova.peso}
+            onChange={(e) => setNova({ ...nova, peso: Number(e.target.value) })}
+          >
             {[1, 2, 3, 4, 5].map((p) => (
               <option key={p} value={p}>
                 {p} {p === 1 ? "(baixa)" : p === 5 ? "(alta)" : ""}
@@ -206,7 +247,10 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
             {provas.length > 0 && (
               <ul className="mb-2 space-y-2">
                 {provas.map((p, i) => (
-                  <li key={i} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] gap-2">
+                  <li
+                    key={i}
+                    className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] gap-2"
+                  >
                     <input
                       className="campo"
                       aria-label={`Nome da avaliação ${i + 1}`}
@@ -236,7 +280,12 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
             <button
               type="button"
               className="btn-secundario min-h-10 text-sm"
-              onClick={() => setNova({ ...nova, provas: [...provas, { nome: `P${provas.length + 1}`, data: "" }] })}
+              onClick={() =>
+                setNova({
+                  ...nova,
+                  provas: [...provas, { nome: `P${provas.length + 1}`, data: "" }],
+                })
+              }
             >
               + Adicionar prova
             </button>
@@ -286,11 +335,20 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
               .filter((p) => p.dias >= 0);
             return (
               <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
-                <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: m.dados.cor }} aria-hidden="true" />
-                <Link href={`/disciplinas/${m.id}`} className="mr-1 font-semibold underline-offset-4 hover:text-destaque hover:underline">
+                <span
+                  className="h-4 w-4 shrink-0 rounded-full"
+                  style={{ background: m.dados.cor }}
+                  aria-hidden="true"
+                />
+                <Link
+                  href={`/disciplinas/${m.id}`}
+                  className="mr-1 font-semibold underline-offset-4 hover:text-destaque hover:underline"
+                >
                   {m.dados.nome}
                 </Link>
-                <span className="etiqueta bg-destaque-claro text-destaque-forte">peso {m.dados.peso}</span>
+                <span className="etiqueta bg-destaque-claro text-destaque-forte">
+                  peso {m.dados.peso}
+                </span>
                 {!concurseiro &&
                   futuras.slice(0, 3).map((p) => (
                     <span
@@ -300,9 +358,16 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
                       {p.nome || "Prova"} · {dataCurta(p.data)}
                     </span>
                   ))}
-                {!concurseiro && futuras.length > 3 && <span className="etiqueta bg-papel text-tinta-suave">+{futuras.length - 3}</span>}
-                <Link href={`/disciplinas/${m.id}`} className="etiqueta bg-papel text-tinta-suave hover:text-destaque">
-                  {contar(anexos, m.id)} {contar(anexos, m.id) === 1 ? "PDF" : "PDFs"} · {contar(anotacoes, m.id)} {contar(anotacoes, m.id) === 1 ? "anotação" : "anotações"}
+                {!concurseiro && futuras.length > 3 && (
+                  <span className="etiqueta bg-papel text-tinta-suave">+{futuras.length - 3}</span>
+                )}
+                <Link
+                  href={`/disciplinas/${m.id}`}
+                  className="etiqueta bg-papel text-tinta-suave hover:text-destaque"
+                >
+                  {contar(anexos, m.id)} {contar(anexos, m.id) === 1 ? "PDF" : "PDFs"} ·{" "}
+                  {contar(anotacoes, m.id)}{" "}
+                  {contar(anotacoes, m.id) === 1 ? "anotação" : "anotações"}
                 </Link>
                 <span className="ml-auto flex gap-1">
                   <button
@@ -310,7 +375,11 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
                     className="btn-secundario min-h-9 px-3 text-sm"
                     onClick={() => {
                       setEditando(m.id);
-                      setNova({ ...m.dados, provas: provasDaMateria(m.dados), dataProva: undefined });
+                      setNova({
+                        ...m.dados,
+                        provas: provasDaMateria(m.dados),
+                        dataProva: undefined,
+                      });
                     }}
                   >
                     Editar<span className="sr-only"> {m.dados.nome}</span>
@@ -319,7 +388,9 @@ function SecaoMaterias({ concurseiro }: { concurseiro: boolean }) {
                     type="button"
                     className="btn-perigo min-h-9 px-3 text-sm"
                     onClick={() =>
-                      confirm(`Remover "${m.dados.nome}"? Os PDFs e anotações desta disciplina também serão apagados.`) && removerMateria(m.id)
+                      confirm(
+                        `Remover "${m.dados.nome}"? Os PDFs e anotações desta disciplina também serão apagados.`,
+                      ) && removerMateria(m.id)
                     }
                   >
                     Remover<span className="sr-only"> {m.dados.nome}</span>

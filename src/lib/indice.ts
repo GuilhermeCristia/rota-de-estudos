@@ -38,7 +38,7 @@ export function calcularIndice(
   sessoes: Registro<Sessao>[],
   tentativas: Registro<Tentativa>[],
   partidas: Registro<Partida>[] = [],
-  hoje = new Date()
+  hoje = new Date(),
 ): ResultadoIndice {
   const dias = new Set(sessoes.map((s) => chaveDia(s.dados.data)));
 
@@ -46,14 +46,19 @@ export function calcularIndice(
   limite14.setDate(limite14.getDate() - 13);
   let diasEstudados14 = 0;
   let diasPossiveis = 0;
-  const disponiveis = perfil?.diasDisponiveis?.length ? perfil.diasDisponiveis : [0, 1, 2, 3, 4, 5, 6];
+  const disponiveis = perfil?.diasDisponiveis?.length
+    ? perfil.diasDisponiveis
+    : [0, 1, 2, 3, 4, 5, 6];
   for (let i = 0; i < 14; i++) {
     const d = new Date(limite14);
     d.setDate(d.getDate() + i);
     if (disponiveis.includes(d.getDay())) diasPossiveis++;
     if (dias.has(chaveDia(d))) diasEstudados14++;
   }
-  const constancia = Math.min(100, Math.round((diasEstudados14 / Math.max(diasPossiveis, 1)) * 100));
+  const constancia = Math.min(
+    100,
+    Math.round((diasEstudados14 / Math.max(diasPossiveis, 1)) * 100),
+  );
 
   const semana = inicioDaSemana(hoje);
   const minutosSemana = sessoes
@@ -64,13 +69,20 @@ export function calcularIndice(
   const fracaoSemana = (hoje.getDay() + 1) / 7;
   const meta = Math.min(100, Math.round((minutosSemana / (metaMin * fracaoSemana)) * 100));
 
-  const ultimas = [...tentativas.map((t) => t.dados), ...partidas.map((p) => p.dados).filter((p) => p.total > 0)]
+  const ultimas = [
+    ...tentativas.map((t) => t.dados),
+    ...partidas.map((p) => p.dados).filter((p) => p.total > 0),
+  ]
     .sort((a, b) => a.data.localeCompare(b.data))
     .slice(-15);
   const desempenho = ultimas.length
     ? Math.round(
-        (ultimas.reduce((t, x) => t + x.acertos, 0) / Math.max(ultimas.reduce((t, x) => t + x.total, 0), 1)) *
-          100
+        (ultimas.reduce((t, x) => t + x.acertos, 0) /
+          Math.max(
+            ultimas.reduce((t, x) => t + x.total, 0),
+            1,
+          )) *
+          100,
       )
     : null;
 
@@ -111,17 +123,31 @@ export function minutosPorSemana(sessoes: Registro<Sessao>[], n = 8, hoje = new 
         return d >= de && d < ate;
       })
       .reduce((t, s) => t + s.dados.minutos, 0);
-    return { rotulo: `${String(de.getDate()).padStart(2, "0")}/${String(de.getMonth() + 1).padStart(2, "0")}`, valor: minutos };
+    return {
+      rotulo: `${String(de.getDate()).padStart(2, "0")}/${String(de.getMonth() + 1).padStart(2, "0")}`,
+      valor: minutos,
+    };
   });
 }
 
-export function desempenhoPorMateria(materias: Registro<Materia>[], tentativas: Registro<Tentativa>[], sessoes: Registro<Sessao>[]) {
+export function desempenhoPorMateria(
+  materias: Registro<Materia>[],
+  tentativas: Registro<Tentativa>[],
+  sessoes: Registro<Sessao>[],
+) {
   return materias.map((m) => {
     const t = tentativas.filter((x) => x.dados.materiaId === m.id);
     const acertos = t.reduce((s, x) => s + x.dados.acertos, 0);
     const total = t.reduce((s, x) => s + x.dados.total, 0);
-    const minutos = sessoes.filter((s) => s.dados.materiaId === m.id).reduce((s, x) => s + x.dados.minutos, 0);
-    return { materia: m, aproveitamento: total ? Math.round((acertos / total) * 100) : null, minutos, tentativas: t.length };
+    const minutos = sessoes
+      .filter((s) => s.dados.materiaId === m.id)
+      .reduce((s, x) => s + x.dados.minutos, 0);
+    return {
+      materia: m,
+      aproveitamento: total ? Math.round((acertos / total) * 100) : null,
+      minutos,
+      tentativas: t.length,
+    };
   });
 }
 

@@ -311,7 +311,16 @@ export const LIVRO: Sprite = [
   "................",
 ];
 
-export const GOTA: Sprite = ["...k...", "..kak..", "..kak..", ".kacak.", "kaccck.", "kwcccck", ".kccck.", "..kkk.."];
+export const GOTA: Sprite = [
+  "...k...",
+  "..kak..",
+  "..kak..",
+  ".kacak.",
+  "kaccck.",
+  "kwcccck",
+  ".kccck.",
+  "..kkk..",
+];
 
 /* ---------- Corrida ---------- */
 
@@ -320,9 +329,25 @@ export const MOEDA: Sprite[] = [
   ["...kk...", "..kyyk..", "..kwyk..", "..kwyk..", "..kwyk..", "..kyyk..", "..kyyk..", "...kk..."],
 ];
 
-export const VISTO: Sprite = [".......w", "......ww", ".....ww.", "w...ww..", "ww.ww...", ".www....", "..w....."];
+export const VISTO: Sprite = [
+  ".......w",
+  "......ww",
+  ".....ww.",
+  "w...ww..",
+  "ww.ww...",
+  ".www....",
+  "..w.....",
+];
 
-export const XIS: Sprite = ["w.....w", "ww...ww", ".ww.ww.", "..www..", ".ww.ww.", "ww...ww", "w.....w"];
+export const XIS: Sprite = [
+  "w.....w",
+  "ww...ww",
+  ".ww.ww.",
+  "..www..",
+  ".ww.ww.",
+  "ww...ww",
+  "w.....w",
+];
 
 /* ---------- Defesa da Biblioteca ---------- */
 

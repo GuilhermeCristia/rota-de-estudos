@@ -10,7 +10,11 @@ import { baixarAnexo } from "@/lib/anexos";
 import { adicionar, listar, useColecao, usePerfil } from "@/lib/store";
 import type { Questao, Resumo, TamanhoResumo } from "@/lib/tipos";
 
-type Etapa = { tipo: "ocioso" } | { tipo: "lendo"; pagina: number; total: number } | { tipo: "gerando" } | { tipo: "erro"; msg: string };
+type Etapa =
+  | { tipo: "ocioso" }
+  | { tipo: "lendo"; pagina: number; total: number }
+  | { tipo: "gerando" }
+  | { tipo: "erro"; msg: string };
 
 export default function GerarPage() {
   const { perfil } = usePerfil();
@@ -24,7 +28,11 @@ export default function GerarPage() {
   const [qtd, setQtd] = useState(10);
   const [alvos, setAlvos] = useState({ mapa: true, questoes: true, resumo: false });
   const [tamanhoResumo, setTamanhoResumo] = useState<TamanhoResumo>("medio");
-  const [gerados, setGerados] = useState<{ mapa: string | null; questoes: boolean; resumo: boolean }>({ mapa: null, questoes: false, resumo: false }); // links do resultado
+  const [gerados, setGerados] = useState<{
+    mapa: string | null;
+    questoes: boolean;
+    resumo: boolean;
+  }>({ mapa: null, questoes: false, resumo: false }); // links do resultado
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "ocioso" });
   const [resultado, setResultado] = useState<string>("");
 
@@ -57,7 +65,10 @@ export default function GerarPage() {
         setMateriaId(anexo.dados.materiaId);
         setDeAnexo(anexo.dados.nome);
       } catch {
-        setEtapa({ tipo: "erro", msg: "Não foi possível carregar o PDF de apoio. Envie o arquivo manualmente." });
+        setEtapa({
+          tipo: "erro",
+          msg: "Não foi possível carregar o PDF de apoio. Envie o arquivo manualmente.",
+        });
       }
     })();
   }, []);
@@ -69,7 +80,9 @@ export default function GerarPage() {
       let texto = textoColado.trim();
       if (arquivo) {
         setEtapa({ tipo: "lendo", pagina: 0, total: 0 });
-        texto = await extrairTextoPdf(arquivo, (pagina, total) => setEtapa({ tipo: "lendo", pagina, total }));
+        texto = await extrairTextoPdf(arquivo, (pagina, total) =>
+          setEtapa({ tipo: "lendo", pagina, total }),
+        );
       }
       if (texto.replace(/\s/g, "").length < 200) {
         setEtapa({
@@ -87,7 +100,14 @@ export default function GerarPage() {
         const r = await fetch("/api/gerar", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ texto, titulo: nome, quantidade: qtd, modo: perfil?.modo, alvo, tamanho: tamanhoResumo }),
+          body: JSON.stringify({
+            texto,
+            titulo: nome,
+            quantidade: qtd,
+            modo: perfil?.modo,
+            alvo,
+            tamanho: tamanhoResumo,
+          }),
         });
         if (!r.ok) throw r.status;
         return r.json();
@@ -106,7 +126,11 @@ export default function GerarPage() {
       let origemMapa: "ia" | "local" = "local";
       if (querMapa) {
         if (rMapa.status === "fulfilled" && rMapa.value.mapa?.texto) {
-          mapa = { raiz: rMapa.value.mapa, resumo: rMapa.value.resumo, conexoes: rMapa.value.conexoes };
+          mapa = {
+            raiz: rMapa.value.mapa,
+            resumo: rMapa.value.resumo,
+            conexoes: rMapa.value.conexoes,
+          };
           origemMapa = "ia";
         } else mapa = gerarMapaLocal(texto, nome);
       }
@@ -116,17 +140,30 @@ export default function GerarPage() {
       if (querQuestoes) {
         if (rQuestoes.status === "fulfilled") {
           questoes = (rQuestoes.value.questoes ?? []).filter(
-            (q: Questao) => q.enunciado && Array.isArray(q.alternativas) && q.alternativas.length >= 2 && q.correta >= 0 && q.correta < q.alternativas.length
+            (q: Questao) =>
+              q.enunciado &&
+              Array.isArray(q.alternativas) &&
+              q.alternativas.length >= 2 &&
+              q.correta >= 0 &&
+              q.correta < q.alternativas.length,
           );
           if (questoes.length) origemQuestoes = "ia";
         }
         // a IA devolveu menos que o pedido (ou falhou): completa com o gerador local
-        if (questoes.length < qtd) questoes = [...questoes, ...gerarQuestoesLocal(texto, qtd - questoes.length, perfil?.modo)];
+        if (questoes.length < qtd)
+          questoes = [
+            ...questoes,
+            ...gerarQuestoesLocal(texto, qtd - questoes.length, perfil?.modo),
+          ];
         questoes = questoes.slice(0, qtd);
       }
 
       let resumo: Omit<Resumo, "materiaId"> | null = null;
-      if (querResumo) resumo = rResumo.status === "fulfilled" && rResumo.value.resumo ? rResumo.value.resumo : gerarResumoLocal(texto, nome, tamanhoResumo);
+      if (querResumo)
+        resumo =
+          rResumo.status === "fulfilled" && rResumo.value.resumo
+            ? rResumo.value.resumo
+            : gerarResumoLocal(texto, nome, tamanhoResumo);
 
       const partes = [
         { pediu: querMapa, ia: origemMapa === "ia" },
@@ -135,7 +172,9 @@ export default function GerarPage() {
       ].filter((p) => p.pediu);
       const comIa = partes.some((p) => p.ia);
       const faltouIa = usar && partes.some((p) => !p.ia);
-      const cota = [rMapa, rQuestoes, rResumo].some((r) => r.status === "rejected" && r.reason === 429);
+      const cota = [rMapa, rQuestoes, rResumo].some(
+        (r) => r.status === "rejected" && r.reason === 429,
+      );
       const avisoIa = faltouIa
         ? cota
           ? " A cota gratuita da IA acabou por hoje, então parte do material usou a geração automática."
@@ -157,15 +196,20 @@ export default function GerarPage() {
         await adicionar("resumo", { ...resumo, ...vinculo });
         feitos.push(`resumo ${TAMANHOS[resumo.tamanho].rotulo.toLowerCase()}`);
       }
-      const lista = feitos.length > 1 ? `${feitos.slice(0, -1).join(", ")} e ${feitos[feitos.length - 1]}` : feitos[0];
+      const lista =
+        feitos.length > 1
+          ? `${feitos.slice(0, -1).join(", ")} e ${feitos[feitos.length - 1]}`
+          : feitos[0];
       setEtapa({ tipo: "ocioso" });
       setGerados({ mapa: idMapa, questoes: questoes.length > 0, resumo: !!resumo });
       setResultado(
-        (lista ? `Pronto: ${lista}${comIa ? " (com IA)" : ""}.` : "Não foi possível gerar questões com este material.") +
+        (lista
+          ? `Pronto: ${lista}${comIa ? " (com IA)" : ""}.`
+          : "Não foi possível gerar questões com este material.") +
           avisoIa +
           (querQuestoes && questoes.length < qtd
             ? ` O material rendeu ${questoes.length} das ${qtd} questões pedidas; materiais mais longos ou com definições e listas geram mais.`
-            : "")
+            : ""),
       );
       setArquivo(null);
       setDeAnexo(null);
@@ -175,7 +219,10 @@ export default function GerarPage() {
       if (campoPdf) campoPdf.value = "";
     } catch (err) {
       console.error(err);
-      setEtapa({ tipo: "erro", msg: "Não foi possível ler este PDF. Verifique se ele não está protegido por senha." });
+      setEtapa({
+        tipo: "erro",
+        msg: "Não foi possível ler este PDF. Verifique se ele não está protegido por senha.",
+      });
     }
   }
 
@@ -188,8 +235,15 @@ export default function GerarPage() {
       return novo.mapa || novo.questoes || novo.resumo ? novo : a;
     });
   }
-  const escolhidos = [alvos.mapa && "mapa mental", alvos.questoes && "questionário", alvos.resumo && "resumo"].filter(Boolean) as string[];
-  const nomesAlvos = escolhidos.length > 1 ? `${escolhidos.slice(0, -1).join(", ")} e ${escolhidos[escolhidos.length - 1]}` : escolhidos[0];
+  const escolhidos = [
+    alvos.mapa && "mapa mental",
+    alvos.questoes && "questionário",
+    alvos.resumo && "resumo",
+  ].filter(Boolean) as string[];
+  const nomesAlvos =
+    escolhidos.length > 1
+      ? `${escolhidos.slice(0, -1).join(", ")} e ${escolhidos[escolhidos.length - 1]}`
+      : escolhidos[0];
 
   return (
     <div className="space-y-8">
@@ -197,10 +251,17 @@ export default function GerarPage() {
         <h1 id="titulo-envio" className="titulo-pagina">
           Gerar material
         </h1>
-        <p className="subtitulo mt-1">Envie um PDF (apostila, slides, lei seca) ou cole o texto, e escolha o que criar: mapa mental, questionário ou resumo.</p>
+        <p className="subtitulo mt-1">
+          Envie um PDF (apostila, slides, lei seca) ou cole o texto, e escolha o que criar: mapa
+          mental, questionário ou resumo.
+        </p>
       </header>
 
-      <form onSubmit={gerar} className="cartao grid gap-5 lg:grid-cols-2" aria-labelledby="titulo-envio">
+      <form
+        onSubmit={gerar}
+        className="cartao grid gap-5 lg:grid-cols-2"
+        aria-labelledby="titulo-envio"
+      >
         <div className="space-y-4">
           <div>
             <label htmlFor="pdf" className="rotulo">
@@ -242,7 +303,14 @@ export default function GerarPage() {
             <label htmlFor="texto" className="rotulo">
               …ou cole o texto
             </label>
-            <textarea id="texto" rows={4} className="campo" value={textoColado} onChange={(e) => setTextoColado(e.target.value)} disabled={!!arquivo} />
+            <textarea
+              id="texto"
+              rows={4}
+              className="campo"
+              value={textoColado}
+              onChange={(e) => setTextoColado(e.target.value)}
+              disabled={!!arquivo}
+            />
           </div>
         </div>
         <div className="space-y-4">
@@ -278,7 +346,13 @@ export default function GerarPage() {
             <label htmlFor="titulo" className="rotulo">
               Título (opcional)
             </label>
-            <input id="titulo" className="campo" placeholder="Ex.: Atos administrativos" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+            <input
+              id="titulo"
+              className="campo"
+              placeholder="Ex.: Atos administrativos"
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+            />
           </div>
           {alvos.resumo && (
             <fieldset>
@@ -288,10 +362,18 @@ export default function GerarPage() {
                   <label
                     key={t}
                     className={`cursor-pointer rounded-xl border-2 px-2 py-1.5 text-center transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--foco)] ${
-                      tamanhoResumo === t ? "border-destaque bg-destaque-claro" : "border-linha hover:border-destaque/50"
+                      tamanhoResumo === t
+                        ? "border-destaque bg-destaque-claro"
+                        : "border-linha hover:border-destaque/50"
                     }`}
                   >
-                    <input type="radio" name="tamanho-resumo" className="sr-only" checked={tamanhoResumo === t} onChange={() => setTamanhoResumo(t)} />
+                    <input
+                      type="radio"
+                      name="tamanho-resumo"
+                      className="sr-only"
+                      checked={tamanhoResumo === t}
+                      onChange={() => setTamanhoResumo(t)}
+                    />
                     <span className="block text-sm font-bold">{TAMANHOS[t].rotulo}</span>
                     <span className="block text-xs text-tinta-suave">{TAMANHOS[t].descricao}</span>
                   </label>
@@ -304,7 +386,12 @@ export default function GerarPage() {
               <label htmlFor="materia" className="rotulo">
                 Matéria
               </label>
-              <select id="materia" className="campo" value={materiaId} onChange={(e) => setMateriaId(e.target.value)}>
+              <select
+                id="materia"
+                className="campo"
+                value={materiaId}
+                onChange={(e) => setMateriaId(e.target.value)}
+              >
                 <option value="">Sem matéria</option>
                 {materias.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -318,7 +405,12 @@ export default function GerarPage() {
                 <label htmlFor="qtd" className="rotulo">
                   Nº de questões
                 </label>
-                <select id="qtd" className="campo" value={qtd} onChange={(e) => setQtd(Number(e.target.value))}>
+                <select
+                  id="qtd"
+                  className="campo"
+                  value={qtd}
+                  onChange={(e) => setQtd(Number(e.target.value))}
+                >
                   {[10, 15, 20].map((n) => (
                     <option key={n}>{n}</option>
                   ))}
@@ -328,13 +420,19 @@ export default function GerarPage() {
           </div>
           {iaDisponivel ? (
             <label className="flex items-start gap-3 rounded-xl bg-destaque-claro p-3">
-              <input type="checkbox" className="mt-1 h-5 w-5" checked={usarIa} onChange={(e) => setUsarIa(e.target.checked)} />
+              <input
+                type="checkbox"
+                className="mt-1 h-5 w-5"
+                checked={usarIa}
+                onChange={(e) => setUsarIa(e.target.checked)}
+              />
               <span>
                 <span className="block font-semibold">Usar IA</span>
                 <span className="text-sm text-tinta-suave">
                   {[
                     alvos.mapa && "mapa com explicações e conexões",
-                    alvos.questoes && `questões${perfil?.modo === "concurseiro" ? " no estilo das bancas" : " mais elaboradas"}`,
+                    alvos.questoes &&
+                      `questões${perfil?.modo === "concurseiro" ? " no estilo das bancas" : " mais elaboradas"}`,
                     alvos.resumo && "resumo escrito com as próprias palavras",
                   ]
                     .filter(Boolean)
@@ -346,10 +444,15 @@ export default function GerarPage() {
             </label>
           ) : (
             <p className="rounded-xl bg-papel p-3 text-sm text-tinta-suave">
-              Geração automática pelo conteúdo do PDF (títulos e termos-chave). Configure a IA para resultados mais elaborados.
+              Geração automática pelo conteúdo do PDF (títulos e termos-chave). Configure a IA para
+              resultados mais elaborados.
             </p>
           )}
-          <button type="submit" className="btn-primario w-full" disabled={ocupado || (!arquivo && textoColado.trim().length < 50)}>
+          <button
+            type="submit"
+            className="btn-primario w-full"
+            disabled={ocupado || (!arquivo && textoColado.trim().length < 50)}
+          >
             {etapa.tipo === "lendo"
               ? `Lendo página ${etapa.pagina} de ${etapa.total || "…"}`
               : etapa.tipo === "gerando"
@@ -357,12 +460,17 @@ export default function GerarPage() {
                 : `Gerar ${nomesAlvos}`}
           </button>
           <div aria-live="polite">
-            {etapa.tipo === "erro" && <p className="rounded-lg bg-vermelho-claro p-3 text-sm text-vermelho">{etapa.msg}</p>}
+            {etapa.tipo === "erro" && (
+              <p className="rounded-lg bg-vermelho-claro p-3 text-sm text-vermelho">{etapa.msg}</p>
+            )}
             {resultado && (
               <p className="rounded-lg bg-verde-claro p-3 text-sm text-verde">
                 {resultado}{" "}
                 {gerados.mapa && (
-                  <Link href={`/materiais?mapa=${gerados.mapa}`} className="mr-3 font-semibold underline">
+                  <Link
+                    href={`/materiais?mapa=${gerados.mapa}`}
+                    className="mr-3 font-semibold underline"
+                  >
                     Ver o mapa
                   </Link>
                 )}

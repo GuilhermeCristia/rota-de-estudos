@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { embaralhar } from "@/lib/gerador";
 import type { Afirmacao } from "@/lib/jogos";
-import { atualizarParticulas, contrasteAlto, desenhar, explosao, flutuar, reduzMovimento, type Particula } from "@/lib/pixel";
+import {
+  atualizarParticulas,
+  contrasteAlto,
+  desenhar,
+  explosao,
+  flutuar,
+  reduzMovimento,
+  type Particula,
+} from "@/lib/pixel";
 import { HEROI_LADO, MOEDA, VISTO, XIS } from "@/lib/sprites";
 import { TelaResultado, type ResultadoJogo } from "../comum";
 import { Coracoes, InicioPixel, PlacarPixel, RevisaoErros, TelaPixel, useSom } from "./comum";
@@ -23,7 +31,13 @@ function tempoDeLeitura(texto: string, indice: number) {
   return Math.max(base * 0.65, base * (1 - indice * 0.02));
 }
 
-function desenharPortal(ctx: CanvasRenderingContext2D, x: number, y: number, cor: string, certo: boolean) {
+function desenharPortal(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  cor: string,
+  certo: boolean,
+) {
   const px = Math.round(x);
   ctx.fillStyle = "#1a1c2c";
   ctx.fillRect(px - 1, y - 1, 18, 30);
@@ -93,7 +107,7 @@ export function Corrida({
       setResultado(r);
       if (j.total) aoTerminar(r);
     },
-    [aoTerminar]
+    [aoTerminar],
   );
 
   const avancar = useCallback(
@@ -110,7 +124,7 @@ export function Corrida({
       setEscolha(null);
       setAviso(null);
     },
-    [fila.length, som, terminar]
+    [fila.length, som, terminar],
   );
 
   /** O herói atravessou o portal da pista em que estava (ou passou sem decidir). */
@@ -153,7 +167,7 @@ export function Corrida({
       }
       avancar(v, pts);
     },
-    [avancar, fila, som]
+    [avancar, fila, som],
   );
 
   const decidir = useCallback(
@@ -167,7 +181,7 @@ export function Corrida({
         cruzar(disse);
       }
     },
-    [cruzar]
+    [cruzar],
   );
 
   useEffect(() => {
@@ -209,7 +223,8 @@ export function Corrida({
     j.cenario += (velocidade || (s.calmo || congelado ? 0 : 20)) * dt;
     j.tropeco = Math.max(0, j.tropeco - dt);
 
-    const alvoY = s.escolha === true ? LINHA_CERTO : s.escolha === false ? LINHA_ERRADO : LINHA_MEIO;
+    const alvoY =
+      s.escolha === true ? LINHA_CERTO : s.escolha === false ? LINHA_ERRADO : LINHA_MEIO;
     j.y += (alvoY - j.y) * (parado ? 1 : Math.min(1, dt * 14));
 
     // céu e morros
@@ -218,7 +233,7 @@ export function Corrida({
     if (!alto) {
       ctx.fillStyle = "#3b5dc9";
       for (let i = 0; i < 8; i++) {
-        const x = ((i * 47 - j.cenario * 0.1) % (L + 20) + L + 20) % (L + 20) - 10;
+        const x = ((((i * 47 - j.cenario * 0.1) % (L + 20)) + L + 20) % (L + 20)) - 10;
         ctx.fillRect(Math.round(x), 4 + (i % 3) * 3, 14 + (i % 2) * 6, 2);
       }
     }
@@ -250,7 +265,8 @@ export function Corrida({
         desenhar(ctx, m, j.portalX - 28, 84);
       }
     }
-    const quadroHeroi = congelado || (s.calmo && velocidade === 0) || parado ? 0 : Math.floor(t * 10) % 2;
+    const quadroHeroi =
+      congelado || (s.calmo && velocidade === 0) || parado ? 0 : Math.floor(t * 10) % 2;
     const piscando = j.tropeco > 0 && Math.floor(j.tropeco * 16) % 2 === 0;
     desenhar(ctx, HEROI_LADO[quadroHeroi], HEROI_X, j.y, { branco: piscando });
     atualizarParticulas(ctx, j.particulas, dt);
@@ -261,8 +277,21 @@ export function Corrida({
 
   if (resultado) {
     return (
-      <TelaResultado jogo="corrida" titulo="Corrida das Certas" resultado={resultado} recordeAnterior={recorde} aoRepetir={aoRepetir} aoSair={aoSair}>
-        <RevisaoErros itens={erros.map((e) => ({ texto: e.texto, resposta: e.verdadeira ? "Certo" : "Errado", explicacao: e.explicacao }))} />
+      <TelaResultado
+        jogo="corrida"
+        titulo="Corrida das Certas"
+        resultado={resultado}
+        recordeAnterior={recorde}
+        aoRepetir={aoRepetir}
+        aoSair={aoSair}
+      >
+        <RevisaoErros
+          itens={erros.map((e) => ({
+            texto: e.texto,
+            resposta: e.verdadeira ? "Certo" : "Errado",
+            explicacao: e.explicacao,
+          }))}
+        />
       </TelaResultado>
     );
   }
@@ -275,10 +304,16 @@ export function Corrida({
         subtitulo={`${fila.length} afirmações · portais verdes em cima, vermelhos embaixo`}
         regras={[
           ["Leia", "Cada afirmação traz dois portais. Textos longos dão mais tempo."],
-          ["Escolha", "Suba para o portal Certo ou desça para o Errado. Quanto antes, mais pontos."],
+          [
+            "Escolha",
+            "Suba para o portal Certo ou desça para o Errado. Quanto antes, mais pontos.",
+          ],
           ["Sobreviva", "Errar ou não decidir custa um coração. Você tem 3."],
         ]}
-        controles={{ toque: "Toque em Certo/Errado ou na metade de cima/baixo da pista.", teclado: "↑ ou C = Certo · ↓ ou E = Errado · P = pausa" }}
+        controles={{
+          toque: "Toque em Certo/Errado ou na metade de cima/baixo da pista.",
+          teclado: "↑ ou C = Certo · ↓ ou E = Errado · P = pausa",
+        }}
         comCalma
         aoComecar={(c) => {
           setCalmo(c);
@@ -313,26 +348,57 @@ export function Corrida({
             rotulo="Estrada com o portal Certo em cima e o portal Errado embaixo."
             aoTocar={(_, y) => decidir(y < A / 2)}
           />
-          {combo >= 3 && <p className="font-titulo font-bold text-center text-lg text-[var(--px-ouro)]">Sequência de {combo}! Pontos ×{Math.min(3, 1 + Math.floor(combo / 3))}</p>}
+          {combo >= 3 && (
+            <p className="text-center font-titulo text-lg font-bold text-[var(--px-ouro)]">
+              Sequência de {combo}! Pontos ×{Math.min(3, 1 + Math.floor(combo / 3))}
+            </p>
+          )}
         </div>
         <div className="space-y-3">
-          <p key={indice} aria-live="polite" className="flex min-h-24 items-center border-2 border-[var(--px-borda)] p-3 text-base font-semibold leading-snug sm:text-lg xl:p-5 xl:text-2xl">
+          <p
+            key={indice}
+            aria-live="polite"
+            className="flex min-h-24 items-center border-2 border-[var(--px-borda)] p-3 text-base leading-snug font-semibold sm:text-lg xl:p-5 xl:text-2xl"
+          >
             {pausado ? "Jogo em pausa." : item?.texto}
           </p>
           {aviso ? (
             <div aria-live="assertive" className="space-y-2">
-              <p className={`font-bold ${aviso.acertou ? "text-[var(--px-verde)]" : "text-[var(--px-vermelho)]"}`}>{aviso.acertou ? "Certo!" : `Errou: a resposta era ${aviso.item.verdadeira ? "Certo" : "Errado"}.`}</p>
-              {aviso.item.explicacao && <p className="text-sm text-[var(--px-suave)]">{aviso.item.explicacao}</p>}
-              <button type="button" className="btn-pixel ouro w-full" autoFocus onClick={() => avancar(vidas, pontos)}>
+              <p
+                className={`font-bold ${aviso.acertou ? "text-[var(--px-verde)]" : "text-[var(--px-vermelho)]"}`}
+              >
+                {aviso.acertou
+                  ? "Certo!"
+                  : `Errou: a resposta era ${aviso.item.verdadeira ? "Certo" : "Errado"}.`}
+              </p>
+              {aviso.item.explicacao && (
+                <p className="text-sm text-[var(--px-suave)]">{aviso.item.explicacao}</p>
+              )}
+              <button
+                type="button"
+                className="btn-pixel ouro w-full"
+                autoFocus
+                onClick={() => avancar(vidas, pontos)}
+              >
                 Continuar
               </button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" className="btn-pixel certo font-titulo font-bold min-h-16 text-xl xl:min-h-20 xl:text-2xl" aria-pressed={escolha === true} onClick={() => decidir(true)}>
+              <button
+                type="button"
+                className="btn-pixel certo min-h-16 font-titulo text-xl font-bold xl:min-h-20 xl:text-2xl"
+                aria-pressed={escolha === true}
+                onClick={() => decidir(true)}
+              >
                 ▲ Certo
               </button>
-              <button type="button" className="btn-pixel errado font-titulo font-bold min-h-16 text-xl xl:min-h-20 xl:text-2xl" aria-pressed={escolha === false} onClick={() => decidir(false)}>
+              <button
+                type="button"
+                className="btn-pixel errado min-h-16 font-titulo text-xl font-bold xl:min-h-20 xl:text-2xl"
+                aria-pressed={escolha === false}
+                onClick={() => decidir(false)}
+              >
                 ▼ Errado
               </button>
             </div>

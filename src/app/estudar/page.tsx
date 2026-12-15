@@ -71,7 +71,10 @@ export default function EstudarPage() {
     <div className="space-y-8">
       <header>
         <h1 className="titulo-pagina">Estudar agora</h1>
-        <p className="subtitulo mt-1">Use o cronômetro ou registre manualmente o tempo estudado. Cada sessão alimenta seu índice de evolução.</p>
+        <p className="subtitulo mt-1">
+          Use o cronômetro ou registre manualmente o tempo estudado. Cada sessão alimenta seu índice
+          de evolução.
+        </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -83,7 +86,12 @@ export default function EstudarPage() {
             <label htmlFor="timer-materia" className="rotulo text-left">
               Matéria
             </label>
-            <select id="timer-materia" className="campo" value={materiaId} onChange={(e) => setMateriaId(e.target.value)}>
+            <select
+              id="timer-materia"
+              className="campo"
+              value={materiaId}
+              onChange={(e) => setMateriaId(e.target.value)}
+            >
               {materias.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.dados.nome}
@@ -91,18 +99,38 @@ export default function EstudarPage() {
               ))}
             </select>
           </div>
-          <p className="font-titulo text-7xl font-semibold tabular-nums" aria-live="off" role="timer" aria-label={`${mm} minutos e ${ss} segundos`}>
+          <p
+            className="font-titulo text-7xl font-semibold tabular-nums"
+            aria-live="off"
+            role="timer"
+            aria-label={`${mm} minutos e ${ss} segundos`}
+          >
             {mm}:{ss}
           </p>
           <label className="inline-flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" className="h-5 w-5" checked={modoPomodoro} onChange={(e) => setModoPomodoro(e.target.checked)} disabled={rodando} />
+            <input
+              type="checkbox"
+              className="h-5 w-5"
+              checked={modoPomodoro}
+              onChange={(e) => setModoPomodoro(e.target.checked)}
+              disabled={rodando}
+            />
             Modo Pomodoro (25 min)
           </label>
           <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" className="btn-primario min-w-32" onClick={() => setRodando((r) => !r)}>
+            <button
+              type="button"
+              className="btn-primario min-w-32"
+              onClick={() => setRodando((r) => !r)}
+            >
               {rodando ? "Pausar" : segundos ? "Continuar" : "Iniciar"}
             </button>
-            <button type="button" className="btn-secundario" onClick={registrarTimer} disabled={segundos < 60}>
+            <button
+              type="button"
+              className="btn-secundario"
+              onClick={registrarTimer}
+              disabled={segundos < 60}
+            >
               Registrar sessão
             </button>
             <button
@@ -137,12 +165,26 @@ export default function EstudarPage() {
               const m = nomeMateria(s.dados.materiaId);
               return (
                 <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
-                  <span className="h-3 w-3 rounded-full" style={{ background: m?.cor ?? "var(--linha)" }} aria-hidden="true" />
+                  <span
+                    className="h-3 w-3 rounded-full"
+                    style={{ background: m?.cor ?? "var(--linha)" }}
+                    aria-hidden="true"
+                  />
                   <span className="font-semibold">{m?.nome ?? "Matéria removida"}</span>
                   <span className="text-tinta-suave">{formatarMinutos(s.dados.minutos)}</span>
-                  <span className="text-sm text-tinta-suave">{new Date(s.dados.data).toLocaleDateString("pt-BR")}</span>
-                  {s.dados.anotacao && <span className="w-full text-sm text-tinta-suave sm:w-auto">“{s.dados.anotacao}”</span>}
-                  <button type="button" className="btn-perigo ml-auto min-h-9 px-3 text-sm" onClick={() => remover("sessao", s.id)}>
+                  <span className="text-sm text-tinta-suave">
+                    {new Date(s.dados.data).toLocaleDateString("pt-BR")}
+                  </span>
+                  {s.dados.anotacao && (
+                    <span className="w-full text-sm text-tinta-suave sm:w-auto">
+                      “{s.dados.anotacao}”
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-perigo ml-auto min-h-9 px-3 text-sm"
+                    onClick={() => remover("sessao", s.id)}
+                  >
                     Apagar<span className="sr-only"> sessão de {m?.nome}</span>
                   </button>
                 </li>
@@ -186,7 +228,12 @@ function RegistroManual({ materias }: { materias: { id: string; nome: string }[]
         <label htmlFor="man-materia" className="rotulo">
           Matéria
         </label>
-        <select id="man-materia" className="campo" value={materiaId} onChange={(e) => setMateriaId(e.target.value)}>
+        <select
+          id="man-materia"
+          className="campo"
+          value={materiaId}
+          onChange={(e) => setMateriaId(e.target.value)}
+        >
           {materias.map((m) => (
             <option key={m.id} value={m.id}>
               {m.nome}
@@ -199,20 +246,41 @@ function RegistroManual({ materias }: { materias: { id: string; nome: string }[]
           <label htmlFor="man-min" className="rotulo">
             Minutos
           </label>
-          <input id="man-min" type="number" min={1} max={720} className="campo" value={minutos} onChange={(e) => setMinutos(Number(e.target.value))} />
+          <input
+            id="man-min"
+            type="number"
+            min={1}
+            max={720}
+            className="campo"
+            value={minutos}
+            onChange={(e) => setMinutos(Number(e.target.value))}
+          />
         </div>
         <div>
           <label htmlFor="man-data" className="rotulo">
             Data
           </label>
-          <input id="man-data" type="date" max={hoje} className="campo" value={data} onChange={(e) => setData(e.target.value)} />
+          <input
+            id="man-data"
+            type="date"
+            max={hoje}
+            className="campo"
+            value={data}
+            onChange={(e) => setData(e.target.value)}
+          />
         </div>
       </div>
       <div>
         <label htmlFor="man-nota" className="rotulo">
           O que estudou? (opcional)
         </label>
-        <input id="man-nota" className="campo" placeholder="Ex.: Art. 37 da CF, exercícios 1–20" value={anotacao} onChange={(e) => setAnotacao(e.target.value)} />
+        <input
+          id="man-nota"
+          className="campo"
+          placeholder="Ex.: Art. 37 da CF, exercícios 1–20"
+          value={anotacao}
+          onChange={(e) => setAnotacao(e.target.value)}
+        />
       </div>
       <div className="flex items-center gap-3">
         <button type="submit" className="btn-primario">

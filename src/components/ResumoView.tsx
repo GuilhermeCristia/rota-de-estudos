@@ -20,7 +20,9 @@ function imprimir(r: Resumo) {
 }
 
 function baixarMarkdown(r: Resumo) {
-  const url = URL.createObjectURL(new Blob([resumoParaMarkdown(r)], { type: "text/markdown;charset=utf-8" }));
+  const url = URL.createObjectURL(
+    new Blob([resumoParaMarkdown(r)], { type: "text/markdown;charset=utf-8" }),
+  );
   const a = document.createElement("a");
   a.href = url;
   a.download = `${nomeArquivo(r.titulo)}.md`;
@@ -28,7 +30,15 @@ function baixarMarkdown(r: Resumo) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function ResumoView({ resumo: r, data, aoApagar }: { resumo: Resumo; data?: string; aoApagar?: () => void }) {
+export function ResumoView({
+  resumo: r,
+  data,
+  aoApagar,
+}: {
+  resumo: Resumo;
+  data?: string;
+  aoApagar?: () => void;
+}) {
   const [aviso, setAviso] = useState("");
   const avisar = (t: string) => {
     setAviso(t);
@@ -39,20 +49,38 @@ export function ResumoView({ resumo: r, data, aoApagar }: { resumo: Resumo; data
     <article className="cartao space-y-6" aria-labelledby="titulo-resumo">
       <header className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 id="titulo-resumo" className="font-titulo text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2
+            id="titulo-resumo"
+            className="font-titulo text-2xl font-bold tracking-tight sm:text-3xl"
+          >
             {r.titulo}
           </h2>
           <div className="flex flex-wrap gap-2" role="toolbar" aria-label="Exportar resumo">
-            <button type="button" className="btn-primario min-h-10 text-sm" onClick={() => imprimir(r) || avisar("Permita pop-ups deste site para salvar em PDF.")}>
+            <button
+              type="button"
+              className="btn-primario min-h-10 text-sm"
+              onClick={() =>
+                imprimir(r) || avisar("Permita pop-ups deste site para salvar em PDF.")
+              }
+            >
               Salvar em PDF
             </button>
-            <button type="button" className="btn-secundario min-h-10 text-sm" onClick={() => baixarMarkdown(r)}>
+            <button
+              type="button"
+              className="btn-secundario min-h-10 text-sm"
+              onClick={() => baixarMarkdown(r)}
+            >
               Baixar .md
             </button>
             <button
               type="button"
               className="btn-secundario min-h-10 text-sm"
-              onClick={() => navigator.clipboard.writeText(resumoParaMarkdown(r)).then(() => avisar("Resumo copiado."), () => avisar("Não foi possível copiar."))}
+              onClick={() =>
+                navigator.clipboard.writeText(resumoParaMarkdown(r)).then(
+                  () => avisar("Resumo copiado."),
+                  () => avisar("Não foi possível copiar."),
+                )
+              }
             >
               Copiar texto
             </button>
@@ -64,18 +92,34 @@ export function ResumoView({ resumo: r, data, aoApagar }: { resumo: Resumo; data
           </div>
         </div>
         <p className="flex flex-wrap gap-2 text-sm">
-          <span className="etiqueta bg-destaque-claro text-destaque-forte">Resumo {TAMANHOS[r.tamanho].rotulo.toLowerCase()}</span>
-          <span className="etiqueta bg-papel text-tinta-suave">{r.origem === "ia" ? "Gerado com IA" : "Gerado automaticamente"}</span>
-          <span className="etiqueta bg-papel text-tinta-suave">{minutosDeLeitura(r)} min de leitura</span>
-          {data && <span className="etiqueta bg-papel text-tinta-suave">{new Date(data).toLocaleDateString("pt-BR")}</span>}
+          <span className="etiqueta bg-destaque-claro text-destaque-forte">
+            Resumo {TAMANHOS[r.tamanho].rotulo.toLowerCase()}
+          </span>
+          <span className="etiqueta bg-papel text-tinta-suave">
+            {r.origem === "ia" ? "Gerado com IA" : "Gerado automaticamente"}
+          </span>
+          <span className="etiqueta bg-papel text-tinta-suave">
+            {minutosDeLeitura(r)} min de leitura
+          </span>
+          {data && (
+            <span className="etiqueta bg-papel text-tinta-suave">
+              {new Date(data).toLocaleDateString("pt-BR")}
+            </span>
+          )}
         </p>
-        <p role="status" className={aviso ? "rounded-xl bg-verde-claro px-3 py-2 text-sm text-verde" : "sr-only"}>
+        <p
+          role="status"
+          className={aviso ? "rounded-xl bg-verde-claro px-3 py-2 text-sm text-verde" : "sr-only"}
+        >
           {aviso}
         </p>
       </header>
 
       {r.visaoGeral && (
-        <section aria-label="Visão geral" className="rounded-2xl border-l-4 border-destaque bg-destaque-claro px-5 py-4">
+        <section
+          aria-label="Visão geral"
+          className="rounded-2xl border-l-4 border-destaque bg-destaque-claro px-5 py-4"
+        >
           <p className="sobrelinha mb-1">Visão geral</p>
           <p className="leading-relaxed">{r.visaoGeral}</p>
         </section>
@@ -98,16 +142,33 @@ export function ResumoView({ resumo: r, data, aoApagar }: { resumo: Resumo; data
 
       <div className="space-y-6">
         {r.secoes.map((s, i) => (
-          <section key={i} id={`secao-${i}`} className="scroll-mt-28" aria-labelledby={`t-secao-${i}`}>
-            <h3 id={`t-secao-${i}`} className="flex items-center gap-3 font-titulo text-xl font-bold">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-destaque text-sm text-sobre-destaque">{i + 1}</span>
+          <section
+            key={i}
+            id={`secao-${i}`}
+            className="scroll-mt-28"
+            aria-labelledby={`t-secao-${i}`}
+          >
+            <h3
+              id={`t-secao-${i}`}
+              className="flex items-center gap-3 font-titulo text-xl font-bold"
+            >
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-destaque text-sm text-sobre-destaque">
+                {i + 1}
+              </span>
               {s.titulo}
             </h3>
-            {s.destaque && <p className="mt-3 border-l-4 border-ambar pl-4 font-semibold leading-relaxed">{s.destaque}</p>}
+            {s.destaque && (
+              <p className="mt-3 border-l-4 border-ambar pl-4 leading-relaxed font-semibold">
+                {s.destaque}
+              </p>
+            )}
             <ul className="mt-3 space-y-2 pl-1">
               {s.pontos.map((p, j) => (
                 <li key={j} className="flex gap-3 leading-relaxed">
-                  <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-destaque" />
+                  <span
+                    aria-hidden="true"
+                    className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-destaque"
+                  />
                   <span>{p}</span>
                 </li>
               ))}
@@ -133,8 +194,14 @@ export function ResumoView({ resumo: r, data, aoApagar }: { resumo: Resumo; data
       )}
 
       {r.atencao.length > 0 && (
-        <section aria-labelledby="t-atencao" className="rounded-2xl border border-vermelho/30 bg-vermelho-claro p-4">
-          <h3 id="t-atencao" className="flex items-center gap-2 font-titulo text-lg font-bold text-vermelho">
+        <section
+          aria-labelledby="t-atencao"
+          className="rounded-2xl border border-vermelho/30 bg-vermelho-claro p-4"
+        >
+          <h3
+            id="t-atencao"
+            className="flex items-center gap-2 font-titulo text-lg font-bold text-vermelho"
+          >
             <span aria-hidden="true">⚠</span> Atenção
           </h3>
           <ul className="mt-2 space-y-1.5">
@@ -162,7 +229,8 @@ export function ResumoView({ resumo: r, data, aoApagar }: { resumo: Resumo; data
       )}
 
       <p className="border-t border-linha pt-4 text-xs text-tinta-suave">
-        Resumo gerado a partir do seu material{r.origem === "ia" ? " com IA" : ""}. Confira os pontos importantes com o original.
+        Resumo gerado a partir do seu material{r.origem === "ia" ? " com IA" : ""}. Confira os
+        pontos importantes com o original.
       </p>
     </article>
   );

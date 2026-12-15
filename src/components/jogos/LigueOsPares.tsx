@@ -3,7 +3,16 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { embaralhar } from "@/lib/gerador";
 import type { Par } from "@/lib/jogos";
-import { BarraJogo, formatarTempo, gradienteJogo, TelaResultado, useContagem, useCronometro, usePontosFlutuantes, type ResultadoJogo } from "./comum";
+import {
+  BarraJogo,
+  formatarTempo,
+  gradienteJogo,
+  TelaResultado,
+  useContagem,
+  useCronometro,
+  usePontosFlutuantes,
+  type ResultadoJogo,
+} from "./comum";
 
 const POR_RODADA = 6;
 // cada par acertado ganha uma cor e um número, nas duas peças
@@ -29,7 +38,14 @@ export function LigueOsPares({
   aoSair: () => void;
 }) {
   const pares = useMemo(() => embaralhar(todos, semente).slice(0, POR_RODADA), [todos, semente]);
-  const ordemDefinicoes = useMemo(() => embaralhar(pares.map((_, i) => i), semente + 1), [pares, semente]);
+  const ordemDefinicoes = useMemo(
+    () =>
+      embaralhar(
+        pares.map((_, i) => i),
+        semente + 1,
+      ),
+    [pares, semente],
+  );
   const [termo, setTermo] = useState<number | null>(null);
   const [definicao, setDefinicao] = useState<number | null>(null);
   const [resolvidos, setResolvidos] = useState<number[]>([]); // ordem em que foram acertados
@@ -72,11 +88,22 @@ export function LigueOsPares({
 
   if (resultado) {
     return (
-      <TelaResultado jogo="pares" titulo="Ligue os pares" resultado={resultado} recordeAnterior={recorde} aoRepetir={aoRepetir} aoSair={aoSair}>
+      <TelaResultado
+        jogo="pares"
+        titulo="Ligue os pares"
+        resultado={resultado}
+        recordeAnterior={recorde}
+        aoRepetir={aoRepetir}
+        aoSair={aoSair}
+      >
         <h3 className="font-bold">Os pares desta rodada</h3>
         <ul className="mt-2 space-y-2">
           {pares.map((p, i) => (
-            <li key={p.termo} className="rounded-xl border-l-4 bg-papel p-3 text-sm" style={{ borderLeftColor: CORES_PAR[i % CORES_PAR.length] }}>
+            <li
+              key={p.termo}
+              className="rounded-xl border-l-4 bg-papel p-3 text-sm"
+              style={{ borderLeftColor: CORES_PAR[i % CORES_PAR.length] }}
+            >
               <strong>{p.termo}:</strong> {p.definicao}
             </li>
           ))}
@@ -86,18 +113,40 @@ export function LigueOsPares({
   }
 
   const ordem = (i: number) => resolvidos.indexOf(i); // -1 = ainda não acertado
-  const peca = (i: number, selecionado: boolean, lado: 0 | 1): { classe: string; estilo?: CSSProperties; cor?: string; n?: number } => {
+  const peca = (
+    i: number,
+    selecionado: boolean,
+    lado: 0 | 1,
+  ): { classe: string; estilo?: CSSProperties; cor?: string; n?: number } => {
     const n = ordem(i);
     if (n >= 0) {
       const cor = CORES_PAR[n % CORES_PAR.length];
-      return { classe: "anim-estourar cursor-default", estilo: { borderColor: cor, background: `color-mix(in oklab, ${cor} 16%, var(--superficie))` }, cor, n };
+      return {
+        classe: "anim-estourar cursor-default",
+        estilo: {
+          borderColor: cor,
+          background: `color-mix(in oklab, ${cor} 16%, var(--superficie))`,
+        },
+        cor,
+        n,
+      };
     }
     if (errado?.[lado] === i) return { classe: "anim-tremer border-vermelho bg-vermelho-claro" };
-    if (selecionado) return { classe: "border-destaque bg-destaque-claro shadow-[0_0_0_4px_color-mix(in_oklab,var(--destaque)_25%,transparent)]" };
-    return { classe: "border-linha bg-superficie hover:border-destaque/60 hover:bg-destaque-claro/40" };
+    if (selecionado)
+      return {
+        classe:
+          "border-destaque bg-destaque-claro shadow-[0_0_0_4px_color-mix(in_oklab,var(--destaque)_25%,transparent)]",
+      };
+    return {
+      classe: "border-linha bg-superficie hover:border-destaque/60 hover:bg-destaque-claro/40",
+    };
   };
   const selo = (cor: string, n: number) => (
-    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white" style={{ background: cor }} aria-hidden="true">
+    <span
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white"
+      style={{ background: cor }}
+      aria-hidden="true"
+    >
       {n + 1}
     </span>
   );
@@ -116,14 +165,29 @@ export function LigueOsPares({
         aoSair={aoSair}
       />
       <div className="flex items-center gap-3">
-        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-linha" role="progressbar" aria-label="Pares encontrados" aria-valuemin={0} aria-valuemax={pares.length} aria-valuenow={resolvidos.length}>
-          <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${(resolvidos.length / pares.length) * 100}%`, background: gradienteJogo("pares") }} />
+        <div
+          className="h-2.5 flex-1 overflow-hidden rounded-full bg-linha"
+          role="progressbar"
+          aria-label="Pares encontrados"
+          aria-valuemin={0}
+          aria-valuemax={pares.length}
+          aria-valuenow={resolvidos.length}
+        >
+          <div
+            className="h-full rounded-full transition-[width] duration-500"
+            style={{
+              width: `${(resolvidos.length / pares.length) * 100}%`,
+              background: gradienteJogo("pares"),
+            }}
+          />
         </div>
         <span className="text-sm font-bold tabular-nums">
           {resolvidos.length}/{pares.length}
         </span>
       </div>
-      <p className="text-sm text-tinta-suave">Toque num conceito e depois na definição dele (ou o contrário).</p>
+      <p className="text-sm text-tinta-suave">
+        Toque num conceito e depois na definição dele (ou o contrário).
+      </p>
       <p aria-live="polite" className="sr-only">
         {aviso}
       </p>
@@ -137,7 +201,9 @@ export function LigueOsPares({
                   type="button"
                   disabled={ordem(i) >= 0}
                   aria-pressed={termo === i}
-                  onClick={() => (definicao !== null ? tentar(i, definicao) : setTermo(termo === i ? null : i))}
+                  onClick={() =>
+                    definicao !== null ? tentar(i, definicao) : setTermo(termo === i ? null : i)
+                  }
                   className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left font-bold shadow-sm transition ${e.classe}`}
                   style={e.estilo}
                 >
@@ -157,7 +223,9 @@ export function LigueOsPares({
                   type="button"
                   disabled={ordem(i) >= 0}
                   aria-pressed={definicao === i}
-                  onClick={() => (termo !== null ? tentar(termo, i) : setDefinicao(definicao === i ? null : i))}
+                  onClick={() =>
+                    termo !== null ? tentar(termo, i) : setDefinicao(definicao === i ? null : i)
+                  }
                   className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-sm shadow-sm transition ${e.classe}`}
                   style={e.estilo}
                 >

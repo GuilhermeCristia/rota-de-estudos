@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
-import { abrirAnexo, enviarAnexo, formatarTamanho, removerAnexo, TAMANHO_MAXIMO } from "@/lib/anexos";
+import {
+  abrirAnexo,
+  enviarAnexo,
+  formatarTamanho,
+  removerAnexo,
+  TAMANHO_MAXIMO,
+} from "@/lib/anexos";
 import { dataCurta, diasAte, provasDaMateria, textoDias } from "@/lib/plano";
 import { adicionar, atualizar, remover, useColecao, usePerfil } from "@/lib/store";
 import type { Anexo, Anotacao, Registro } from "@/lib/tipos";
@@ -19,7 +25,9 @@ export default function DisciplinaPage() {
 
   const materia = materias.find((m) => m.id === id);
   const anexos = todosAnexos.filter((a) => a.dados.materiaId === id).reverse();
-  const anotacoes = todasAnotacoes.filter((n) => n.dados.materiaId === id).sort((a, b) => b.dados.data.localeCompare(a.dados.data));
+  const anotacoes = todasAnotacoes
+    .filter((n) => n.dados.materiaId === id)
+    .sort((a, b) => b.dados.data.localeCompare(a.dados.data));
   const nMapas = mapas.filter((m) => m.dados.materiaId === id).length;
   const nQuestionarios = questionarios.filter((q) => q.dados.materiaId === id).length;
 
@@ -46,7 +54,11 @@ export default function DisciplinaPage() {
           ← Plano de estudos
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="h-5 w-5 shrink-0 rounded-full" style={{ background: materia.dados.cor }} aria-hidden="true" />
+          <span
+            className="h-5 w-5 shrink-0 rounded-full"
+            style={{ background: materia.dados.cor }}
+            aria-hidden="true"
+          />
           <h1 className="titulo-pagina">{materia.dados.nome}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -65,7 +77,8 @@ export default function DisciplinaPage() {
               </span>
             ))}
           <span className="etiqueta bg-papel text-tinta-suave">
-            {nMapas} {nMapas === 1 ? "mapa mental" : "mapas mentais"} · {nQuestionarios} {nQuestionarios === 1 ? "questionário" : "questionários"}
+            {nMapas} {nMapas === 1 ? "mapa mental" : "mapas mentais"} · {nQuestionarios}{" "}
+            {nQuestionarios === 1 ? "questionário" : "questionários"}
           </span>
         </div>
       </header>
@@ -91,7 +104,9 @@ function SecaoAnexos({ materiaId, anexos }: { materiaId: string; anexos: Anexos 
     const lista = [...arquivos];
     const novosErros: string[] = [];
     for (const [i, arquivo] of lista.entries()) {
-      setEnviando(lista.length > 1 ? `Enviando ${i + 1} de ${lista.length}…` : `Enviando ${arquivo.name}…`);
+      setEnviando(
+        lista.length > 1 ? `Enviando ${i + 1} de ${lista.length}…` : `Enviando ${arquivo.name}…`,
+      );
       const erro = await enviarAnexo(arquivo, materiaId);
       if (erro) novosErros.push(erro);
     }
@@ -129,7 +144,18 @@ function SecaoAnexos({ materiaId, anexos }: { materiaId: string; anexos: Anexos 
         onDrop={soltar}
         className={`rounded-2xl border-2 border-dashed p-5 text-center transition ${arrastando ? "border-destaque bg-destaque-claro" : "border-linha"}`}
       >
-        <svg width="32" height="32" viewBox="0 0 24 24" className="mx-auto text-destaque" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 24 24"
+          className="mx-auto text-destaque"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 18v-6M9 15l3-3 3 3" />
         </svg>
         <p className="mt-2 font-semibold">Arraste PDFs para cá</p>
@@ -146,11 +172,17 @@ function SecaoAnexos({ materiaId, anexos }: { materiaId: string; anexos: Anexos 
             onChange={(e) => e.target.files?.length && enviar(e.target.files)}
           />
         </label>
-        <p className="mt-2 text-xs text-tinta-suave">Apostilas, slides, listas. Até {formatarTamanho(TAMANHO_MAXIMO)} por arquivo.</p>
+        <p className="mt-2 text-xs text-tinta-suave">
+          Apostilas, slides, listas. Até {formatarTamanho(TAMANHO_MAXIMO)} por arquivo.
+        </p>
       </div>
 
       <div aria-live="polite" className="space-y-2">
-        {enviando && <p className="rounded-xl bg-destaque-claro p-3 text-sm font-semibold text-destaque-forte">{enviando}</p>}
+        {enviando && (
+          <p className="rounded-xl bg-destaque-claro p-3 text-sm font-semibold text-destaque-forte">
+            {enviando}
+          </p>
+        )}
         {erros.map((e) => (
           <p key={e} className="rounded-xl bg-vermelho-claro p-3 text-sm text-vermelho">
             {e}
@@ -161,8 +193,14 @@ function SecaoAnexos({ materiaId, anexos }: { materiaId: string; anexos: Anexos 
       {anexos.length ? (
         <ul className="space-y-2">
           {anexos.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-linha p-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-vermelho-claro text-xs font-bold text-vermelho" aria-hidden="true">
+            <li
+              key={a.id}
+              className="flex flex-wrap items-center gap-3 rounded-2xl border border-linha p-3"
+            >
+              <span
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-vermelho-claro text-xs font-bold text-vermelho"
+                aria-hidden="true"
+              >
                 PDF
               </span>
               <span className="min-w-0 flex-1">
@@ -170,12 +208,17 @@ function SecaoAnexos({ materiaId, anexos }: { materiaId: string; anexos: Anexos 
                   {a.dados.nome}
                 </span>
                 <span className="text-sm text-tinta-suave">
-                  {formatarTamanho(a.dados.tamanho)} · {dataCurta(a.criado_em, { day: "2-digit", month: "short" })}
+                  {formatarTamanho(a.dados.tamanho)} ·{" "}
+                  {dataCurta(a.criado_em, { day: "2-digit", month: "short" })}
                   {a.dados.local && " · só neste navegador"}
                 </span>
               </span>
               <span className="flex flex-wrap gap-1">
-                <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={() => abrir(a)}>
+                <button
+                  type="button"
+                  className="btn-secundario min-h-9 px-3 text-sm"
+                  onClick={() => abrir(a)}
+                >
                   Abrir<span className="sr-only"> {a.dados.nome}</span>
                 </button>
                 <Link href={`/gerar?anexo=${a.id}`} className="btn-secundario min-h-9 px-3 text-sm">
@@ -199,7 +242,15 @@ function SecaoAnexos({ materiaId, anexos }: { materiaId: string; anexos: Anexos 
   );
 }
 
-function SecaoAnotacoes({ materiaId, anotacoes, anexos }: { materiaId: string; anotacoes: Anotacoes; anexos: Anexos }) {
+function SecaoAnotacoes({
+  materiaId,
+  anotacoes,
+  anexos,
+}: {
+  materiaId: string;
+  anotacoes: Anotacoes;
+  anexos: Anexos;
+}) {
   const [texto, setTexto] = useState("");
   const [anexoId, setAnexoId] = useState("");
   const [editando, setEditando] = useState<string | null>(null);
@@ -209,8 +260,18 @@ function SecaoAnotacoes({ materiaId, anotacoes, anexos }: { materiaId: string; a
     if (!texto.trim()) return;
     const original = anotacoes.find((n) => n.id === editando)?.dados;
     const dados: Anotacao = original
-      ? { ...original, texto: texto.trim(), anexoId: anexoId || undefined, editadaEm: new Date().toISOString() }
-      : { materiaId, texto: texto.trim(), anexoId: anexoId || undefined, data: new Date().toISOString() };
+      ? {
+          ...original,
+          texto: texto.trim(),
+          anexoId: anexoId || undefined,
+          editadaEm: new Date().toISOString(),
+        }
+      : {
+          materiaId,
+          texto: texto.trim(),
+          anexoId: anexoId || undefined,
+          data: new Date().toISOString(),
+        };
     if (editando) await atualizar("anotacao", editando, dados);
     else await adicionar("anotacao", dados);
     setTexto("");
@@ -237,7 +298,8 @@ function SecaoAnotacoes({ materiaId, anotacoes, anexos }: { materiaId: string; a
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) e.currentTarget.form?.requestSubmit();
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey))
+                e.currentTarget.form?.requestSubmit();
             }}
           />
         </div>
@@ -247,7 +309,12 @@ function SecaoAnotacoes({ materiaId, anotacoes, anexos }: { materiaId: string; a
               <label htmlFor="sobre" className="rotulo">
                 Sobre
               </label>
-              <select id="sobre" className="campo" value={anexoId} onChange={(e) => setAnexoId(e.target.value)}>
+              <select
+                id="sobre"
+                className="campo"
+                value={anexoId}
+                onChange={(e) => setAnexoId(e.target.value)}
+              >
                 <option value="">A disciplina em geral</option>
                 {anexos.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -281,10 +348,18 @@ function SecaoAnotacoes({ materiaId, anotacoes, anexos }: { materiaId: string; a
           {anotacoes.map((n) => {
             const pdf = anexos.find((a) => a.id === n.dados.anexoId);
             return (
-              <li key={n.id} className={`rounded-2xl border p-4 ${editando === n.id ? "border-destaque" : "border-linha"}`}>
+              <li
+                key={n.id}
+                className={`rounded-2xl border p-4 ${editando === n.id ? "border-destaque" : "border-linha"}`}
+              >
                 <div className="flex flex-wrap items-center gap-2 text-sm text-tinta-suave">
                   <time dateTime={n.dados.data}>
-                    {new Date(n.dados.data).toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                    {new Date(n.dados.data).toLocaleString("pt-BR", {
+                      day: "2-digit",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </time>
                   {n.dados.editadaEm && <span>· editada</span>}
                   {pdf && (
@@ -293,7 +368,7 @@ function SecaoAnotacoes({ materiaId, anotacoes, anexos }: { materiaId: string; a
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 whitespace-pre-wrap break-words">{n.dados.texto}</p>
+                <p className="mt-1.5 break-words whitespace-pre-wrap">{n.dados.texto}</p>
                 <div className="mt-2 flex gap-1">
                   <button
                     type="button"
@@ -307,7 +382,11 @@ function SecaoAnotacoes({ materiaId, anotacoes, anexos }: { materiaId: string; a
                   >
                     Editar
                   </button>
-                  <button type="button" className="btn-perigo min-h-9 px-3 text-sm" onClick={() => confirm("Excluir esta anotação?") && remover("anotacao", n.id)}>
+                  <button
+                    type="button"
+                    className="btn-perigo min-h-9 px-3 text-sm"
+                    onClick={() => confirm("Excluir esta anotação?") && remover("anotacao", n.id)}
+                  >
                     Excluir
                   </button>
                 </div>

@@ -13,7 +13,7 @@ export const STOPWORDS = new Set(
     "lhe lhes nos nós vos meu minha nosso nossa the and of to in for is are on with by from this that " +
     "além assim então porém pois porque caso forma modo parte partir através apenas ainda bem vez vezes " +
     "deste desta neste nesta disso nisso dele dela página capítulo figura tabela exemplo"
-  ).split(/\s+/)
+  ).split(/\s+/),
 );
 
 export function normalizarTexto(texto: string) {

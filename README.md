@@ -22,12 +22,32 @@ npm run dev
 
 Sem nenhuma variável de ambiente o site funciona em **modo local** (dados no `localStorage`) e gera mapas/questões **sem IA**, usando títulos e termos-chave do PDF.
 
+## Qualidade de código
+
+```bash
+npm run lint          # ESLint (next/core-web-vitals + typescript)
+npm run lint:fix      # corrige o que der automaticamente
+npm run format        # formata tudo com Prettier (ordena classes do Tailwind)
+npm run format:check  # só confere a formatação
+npm run typecheck     # tsc --noEmit
+npm run test          # testes automatizados (Vitest), uma vez
+npm run test:watch    # testes em modo observação, rodando de novo a cada alteração
+```
+
+Configuração em `eslint.config.mjs` (flat config), `.prettierrc` e `.editorconfig`. O `.gitattributes` fixa finais de linha LF.
+
+### Testes
+
+Os testes cobrem a lógica pura de `src/lib` (geradores locais de questões, mapas e resumos, cronograma, índice de evolução, jogos e regras da Masmorra). Ficam ao lado do código (`src/lib/*.test.ts`) e rodam em ambiente Node, sem navegador nem rede. Os textos de exemplo usados como material estão em `src/test/fixtures.ts` e os construtores de dados (perfil, matéria, registro, datas) em `src/test/dados.ts`. Configuração em `vitest.config.mts` (alias `@/` igual ao do `tsconfig.json`).
+
+Para rodar um arquivo só: `npx vitest run src/lib/questoes.test.ts`. Testes marcados com `it.fails` documentam bugs conhecidos que ainda não foram corrigidos: quando o bug for corrigido, o teste passa a "falhar" e basta trocar `it.fails` por `it`.
+
 ## Supabase (login + dados na nuvem)
 
 1. Crie um projeto em https://supabase.com.
 2. Em **SQL Editor**, rode o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) (cria a tabela `registros` com RLS).
 3. Em **Project Settings → API**, copie a URL e a chave `anon` para `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. Em **Authentication → URL Configuration**, coloque a URL do site da Vercel em *Site URL*.
+4. Em **Authentication → URL Configuration**, coloque a URL do site da Vercel em _Site URL_.
 
 ## IA opcional
 
