@@ -95,8 +95,10 @@ function pintarAndar(andar: Andar) {
         [4, 0],
         [8, 4],
         [12, 0],
-      ] as const)
-        (ctx.fillRect(px, py + fy, CASA, 1), ctx.fillRect(px + 8 - desloc, py + fy - 3, 1, 3));
+      ] as const) {
+        ctx.fillRect(px, py + fy, CASA, 1);
+        ctx.fillRect(px + 8 - desloc, py + fy - 3, 1, 3);
+      }
       ctx.fillStyle = "#94b0c2";
       ctx.fillRect(px, py, CASA, 1);
     }),

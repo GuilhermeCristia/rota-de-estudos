@@ -159,7 +159,9 @@ export default function JogosPage() {
     };
   }, [fonte, mapas, questionarios, resumos]);
 
-  const semente = useMemo(() => Date.now() % 100000, [jogando]); // nova ordem a cada rodada
+  // Nova ordem a cada rodada: `jogando` está nas dependências de propósito, só para recalcular.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const semente = useMemo(() => Date.now() % 100000, [jogando]);
   const pares = useMemo(
     () =>
       paresDisponiveis(

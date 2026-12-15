@@ -22,6 +22,18 @@ npm run dev
 
 Sem nenhuma variável de ambiente o site funciona em **modo local** (dados no `localStorage`) e gera mapas/questões **sem IA**, usando títulos e termos-chave do PDF.
 
+## Qualidade de código
+
+```bash
+npm run lint          # ESLint (next/core-web-vitals + typescript)
+npm run lint:fix      # corrige o que der automaticamente
+npm run format        # formata tudo com Prettier (ordena classes do Tailwind)
+npm run format:check  # só confere a formatação
+npm run typecheck     # tsc --noEmit
+```
+
+Configuração em `eslint.config.mjs` (flat config), `.prettierrc` e `.editorconfig`. O `.gitattributes` fixa finais de linha LF.
+
 ## Supabase (login + dados na nuvem)
 
 1. Crie um projeto em https://supabase.com.
