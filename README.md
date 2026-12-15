@@ -122,7 +122,7 @@ Como a rota `/api/gerar` se protege:
 ## Contribuindo
 
 - Rode `npm run format` e `npm run lint` antes de commitar; o CI (`.github/workflows/ci.yml`) roda lint, formatação, tipos, testes e build em cada PR, sem segredos (o app compila no modo local). Node 24 (`.nvmrc`).
-- Textos da interface e nomes no código em português.
+- Textos da interface e nomes no código em português, com o vocabulário do [`GLOSSARY.md`](GLOSSARY.md). Decisões difíceis de reverter ficam em [`docs/adr/`](docs/adr/).
 - Regras puras ficam em `src/lib/` com testes ao lado; componentes e hooks em `src/components/`. Toda leitura e gravação de dados passa por `src/lib/store` (Supabase quando logado, `localStorage` no modo local; um adaptador para cada, em `store/local.ts` e `store/supabase.ts`).
 - Cores sempre pelos tokens CSS de `src/app/globals.css` (`bg-papel`, `text-tinta`, `bg-destaque`…), com contraste mínimo de 4,5:1 nos temas claro e escuro.
 - Hover nunca desloca o próprio elemento (o `translate` no alvo entra em loop com o mouse na borda): use sombra, `scale` ou `group-hover` num filho.
