@@ -59,9 +59,17 @@ function ideiaChave(frase: string) {
 }
 
 /** "INTRODUÇÃO AOS SISTEMAS" → "Introdução aos sistemas"; tira a numeração do início. */
+/** Algarismo romano (I a XXXIX), com pontuação opcional depois: "I", "IV.", "XII:". */
+const ROMANO = /^(?=[IVX])X{0,3}(IX|IV|V?I{0,3})[^\p{L}\d]*$/u;
+
+/** Passa para minúsculas, mas mantém algarismos romanos ("CAPÍTULO I" → "capítulo I"). */
+function minusculasExcetoRomanos(t: string) {
+  return t.replace(/\S+/g, (p) => (ROMANO.test(p) ? p : p.toLowerCase()));
+}
+
 export function tituloDeRamo(titulo: string) {
   const t = titulo.replace(/^[\dIVX]+(\.\d+)*[.)]?\s+/, "").trim();
-  return maiuscula(encurtar(t === t.toUpperCase() ? t.toLowerCase() : t, 60));
+  return maiuscula(encurtar(t === t.toUpperCase() ? minusculasExcetoRomanos(t) : t, 60));
 }
 
 export function classificar(frase: string): TipoNo | undefined {
