@@ -1,5 +1,7 @@
 # Rota de Estudos
 
+[![CI](https://github.com/GuilhermeCristia/plano-de-estudos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GuilhermeCristia/plano-de-estudos/actions/workflows/ci.yml)
+
 Site de plano de estudos para **universitários e concurseiros**:
 
 - **Plano de estudos**: perfil (faculdade ou concurso), matérias com peso/prioridade, dias disponíveis e meta semanal; o cronograma da semana é montado automaticamente (matérias com prova nos próximos 14 dias ganham prioridade).
