@@ -1,14 +1,18 @@
-import { encurtar, escapar, normalizarTexto, palavrasChave, semAcento } from "./gerador";
 import {
+  encurtar,
+  escapar,
   extrairDefinicoes,
   extrairFrases,
   extrairListas,
   maiuscula,
+  normalizarTexto,
+  palavrasChave,
+  semAcento,
   semPontoFinal,
   type Definicao,
   type Frase,
   type Lista,
-} from "./questoes";
+} from "./material";
 import type { ConexaoMapa, MapaMental, NoMapa, TipoNo } from "./tipos";
 
 /*
@@ -231,14 +235,14 @@ export function gerarMapaLocal(textoBruto: string, titulo: string): MapaGerado {
     texto: titulo,
     filhos: ramos.filter((r) => r.filhos?.length).slice(0, MAX_RAMOS),
   };
-  // resumo: a frase de abertura do material + os temas que ele aborda
+  // síntese do mapa: a frase de abertura do material + os temas que ele aborda
   const temas = raiz.filhos!.map((r) => r.texto.toLowerCase());
   const abordagem =
     temas.length > 1
       ? `O material aborda ${temas.slice(0, -1).join(", ")} e ${temas[temas.length - 1]}.`
       : "";
-  const resumo = [lista[0]?.texto, abordagem].filter(Boolean).join(" ");
-  return { raiz, resumo: resumo || undefined, conexoes: conexoesLocais(raiz, defs) };
+  const sintese = [lista[0]?.texto, abordagem].filter(Boolean).join(" ");
+  return { raiz, resumo: sintese || undefined, conexoes: conexoesLocais(raiz, defs) };
 }
 
 /* ---------- validação (IA e usuário) ---------- */
@@ -267,6 +271,17 @@ export function normalizarNo(entrada: unknown, prof = 0): NoMapa | null {
     if (filhos.length) no.filhos = filhos;
   }
   return no;
+}
+
+/** Percorre o mapa a partir de `no`, chamando `fn` com a profundidade e o pai de cada nó. */
+export function visitarMapa(
+  no: NoMapa,
+  fn: (no: NoMapa, prof: number, pai?: NoMapa) => void,
+  prof = 0,
+  pai?: NoMapa,
+) {
+  fn(no, prof, pai);
+  no.filhos?.forEach((f) => visitarMapa(f, fn, prof + 1, no));
 }
 
 export function textosDoMapa(no: NoMapa, saida: string[] = []) {

@@ -1,16 +1,15 @@
-import { embaralhar, escapar, semAcento } from "../gerador";
+import { embaralhar } from "../sorteio";
 import {
-  alternativasDistintas,
+  escapar,
   maiuscula,
-  questao,
-  regexPalavra,
+  semAcento,
   semPontoFinal,
-  trecho,
-  type Candidata,
+  type Definicao,
   type Frase,
-} from "./comum";
+  type Lista,
+} from "../material";
+import { alternativasDistintas, questao, regexPalavra, trecho, type Candidata } from "./comum";
 import { intrusoParecido, termosParecidos } from "./distratores";
-import type { Definicao, Lista } from "./mineracao";
 
 /* ---------- 2. candidatas a partir de conceitos: definição, conceito, EXCETO e lacuna ---------- */
 

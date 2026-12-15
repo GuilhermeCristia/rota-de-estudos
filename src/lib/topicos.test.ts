@@ -8,7 +8,7 @@ import {
   juntarImportados,
   montar,
   mover,
-  remover,
+  removerBloco,
   type ItemTopico,
 } from "./topicos";
 
@@ -71,9 +71,9 @@ describe("operações na lista", () => {
     expect(mover(BASE, 2, 1)).toBe(BASE); // A2 é o último filho de A
   });
 
-  it("remover apaga o bloco e nunca deixa a lista vazia", () => {
-    expect(resumo(remover(BASE, 0))).toEqual(["B:0", "B1:1"]);
-    const unica = remover(lista("A:0", "A1:1"), 0);
+  it("removerBloco apaga o bloco e nunca deixa a lista vazia", () => {
+    expect(resumo(removerBloco(BASE, 0))).toEqual(["B:0", "B1:1"]);
+    const unica = removerBloco(lista("A:0", "A1:1"), 0);
     expect(unica).toHaveLength(1);
     expect(unica[0]).toMatchObject({ nivel: 0, texto: "" });
   });

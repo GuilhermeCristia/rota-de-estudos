@@ -47,7 +47,7 @@ export function Logo() {
 
 export function Cabecalho() {
   const caminho = usePathname();
-  const { sessao, sair } = useAuth();
+  const { login, sair } = useAuth();
   const { perfil } = usePerfil();
   const { pref, setPref } = usePreferencias();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -69,8 +69,8 @@ export function Cabecalho() {
     return () => window.removeEventListener("keydown", fechar);
   }, []);
 
-  const nomeExibido = perfil?.nome || sessao?.user.email;
-  const mostrarAvatar = Boolean(perfil || sessao);
+  const nomeExibido = perfil?.nome || login?.user.email;
+  const mostrarAvatar = Boolean(perfil || login);
 
   return (
     <header className="sticky top-0 z-30 px-3 pt-3">
@@ -188,7 +188,7 @@ export function Cabecalho() {
             ))}
             {supabaseConfigurado && (
               <li className="border-t border-linha pt-1">
-                {sessao ? (
+                {login ? (
                   <button
                     type="button"
                     onClick={sair}

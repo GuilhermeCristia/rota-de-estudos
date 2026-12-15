@@ -8,7 +8,7 @@ import { getSupabase, supabaseConfigurado } from "@/lib/supabase";
 
 export default function Entrar() {
   const router = useRouter();
-  const { sessao } = useAuth();
+  const { login } = useAuth();
   const [modo, setModo] = useState<"entrar" | "cadastrar">("entrar");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -30,11 +30,11 @@ export default function Entrar() {
     );
   }
 
-  if (sessao) {
+  if (login) {
     return (
       <div className="cartao mx-auto max-w-lg space-y-3">
         <h1 className="titulo-pagina">Você já entrou</h1>
-        <p className="subtitulo">Conectado como {sessao.user.email}.</p>
+        <p className="subtitulo">Conectado como {login.user.email}.</p>
         <Link href="/painel" className="btn-primario">
           Ir para o painel
         </Link>

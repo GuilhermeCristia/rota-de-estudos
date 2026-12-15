@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   detectarTitulo,
-  embaralhar,
   encurtar,
   frases,
   normalizarTexto,
   palavrasChave,
   semAcento,
   tituloIsolado,
-} from "./gerador";
+} from "./texto";
 
 describe("normalizarTexto", () => {
   it("remove \\r, junta espaços e tabs e limita linhas em branco seguidas", () => {
@@ -136,22 +135,5 @@ describe("tituloIsolado", () => {
   it("rejeita a última linha e linhas que começam com minúscula", () => {
     expect(tituloIsolado(["", "Conclusão"], 1)).toBe(false);
     expect(tituloIsolado(["", "conclusão", ""], 1)).toBe(false);
-  });
-});
-
-describe("embaralhar", () => {
-  const lista = [1, 2, 3, 4, 5, 6, 7, 8];
-
-  it("é determinístico para a mesma semente e não altera a lista original", () => {
-    expect(embaralhar(lista, 42)).toEqual(embaralhar(lista, 42));
-    expect(lista).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-  });
-
-  it("mantém os mesmos elementos", () => {
-    expect([...embaralhar(lista, 7)].sort()).toEqual(lista);
-  });
-
-  it("muda a ordem com sementes diferentes", () => {
-    expect(embaralhar(lista, 1)).not.toEqual(embaralhar(lista, 2));
   });
 });

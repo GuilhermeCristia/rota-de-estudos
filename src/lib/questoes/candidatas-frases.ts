@@ -1,6 +1,6 @@
-import { embaralhar } from "../gerador";
-import { questao, trecho, type Candidata, type Frase } from "./comum";
-import { falsificar, numerosProximos, RE_ANO, RE_NUMERO } from "./falsificar";
+import { embaralhar } from "../sorteio";
+import { questao, trecho, type Candidata } from "./comum";
+import { falsificar, numerosProximos, RE_ANO, RE_NUMERO, type Frase } from "../material";
 
 /* ---------- 2. candidatas a partir de frases: numérica, certo/errado e afirmativas ---------- */
 

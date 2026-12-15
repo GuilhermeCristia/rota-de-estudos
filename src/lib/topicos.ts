@@ -16,15 +16,15 @@ export interface ItemTopico {
 }
 
 let contador = 0;
-export const novoId = () => `n${Date.now().toString(36)}${(contador++).toString(36)}`;
+const idDeTopico = () => `n${Date.now().toString(36)}${(contador++).toString(36)}`;
 
-export const itemVazio = (nivel = 0): ItemTopico => ({ id: novoId(), nivel, texto: "" });
+export const itemVazio = (nivel = 0): ItemTopico => ({ id: idDeTopico(), nivel, texto: "" });
 
 /** Árvore → lista (a raiz não entra; os filhos dela são o nível 0). */
 export function achatar(raiz: NoMapa): ItemTopico[] {
   const itens: ItemTopico[] = [];
   const visitar = (no: NoMapa, nivel: number) => {
-    itens.push({ id: novoId(), nivel, texto: no.texto, tipo: no.tipo, detalhe: no.detalhe });
+    itens.push({ id: idDeTopico(), nivel, texto: no.texto, tipo: no.tipo, detalhe: no.detalhe });
     no.filhos?.forEach((f) => visitar(f, nivel + 1));
   };
   raiz.filhos?.forEach((f) => visitar(f, 0));
@@ -94,7 +94,7 @@ export function mover(lista: ItemTopico[], i: number, direcao: 1 | -1) {
 }
 
 /** Apaga o item i e os descendentes; a lista nunca fica vazia. */
-export function remover(lista: ItemTopico[], i: number) {
+export function removerBloco(lista: ItemTopico[], i: number) {
   const resto = [...lista.slice(0, i), ...lista.slice(fimDoBloco(lista, i))];
   return resto.length ? resto : [itemVazio()];
 }

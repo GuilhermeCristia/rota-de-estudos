@@ -12,7 +12,7 @@ import {
   ultimasPartidas,
   type Contagens,
 } from "./hubJogos";
-import { VERSAO_CARTOES } from "./jogos";
+import { VERSAO_CARTOES } from "./cartoes";
 import type { Cartao, Jogo, MapaMental, Partida, Questionario, Resumo } from "./tipos";
 
 const mapa = (titulo: string, materiaId?: string): MapaMental => ({

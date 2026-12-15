@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dia, registro } from "@/test/dados";
-import { classeDaProva, conteudoDaDisciplina, provasComDias } from "./disciplina";
+import { classeDaProva, conteudoDaMateria, provasComDias } from "./materia";
 import type { Anexo, Anotacao, MapaMental, Questionario } from "./tipos";
 
 const anexo = (materiaId: string, nome: string) =>
@@ -12,9 +12,9 @@ const mapa = (materiaId?: string) =>
 const questionario = (materiaId?: string) =>
   registro<Questionario>({ titulo: "q", materiaId, origem: "manual", questoes: [] });
 
-describe("disciplina", () => {
-  it("conteudoDaDisciplina filtra pela matéria e ordena", () => {
-    const c = conteudoDaDisciplina(
+describe("matéria", () => {
+  it("conteudoDaMateria filtra pela matéria e ordena", () => {
+    const c = conteudoDaMateria(
       "m1",
       [anexo("m1", "a.pdf"), anexo("m2", "x.pdf"), anexo("m1", "b.pdf")],
       [anotacao("m1", "2026-12-01"), anotacao("m1", "2026-12-05"), anotacao("m2", "2026-12-09")],

@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { inteiroDoAmbiente, type AlvoIa } from "@/lib/limiteIa";
+import { inteiroDoAmbiente, type Alvo } from "@/lib/limiteIa";
 
 /** Chamadas à IA por usuário a cada hora (cada parte pedida em /gerar é uma chamada). */
 export const LIMITE_POR_USUARIO = inteiroDoAmbiente(process.env.IA_LIMITE_POR_HORA, 30);
@@ -21,7 +21,7 @@ export function supabaseNoServidor(): boolean {
  * Sem Supabase (quem roda o projeto só com a própria chave de IA): libera sem login; o único
  * limite é o por IP, aplicado antes na rota.
  */
-export async function liberarIa(token: string | null, alvo: AlvoIa): Promise<Acesso> {
+export async function liberarIa(token: string | null, alvo: Alvo): Promise<Acesso> {
   if (!supabaseNoServidor()) return { ok: true };
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;

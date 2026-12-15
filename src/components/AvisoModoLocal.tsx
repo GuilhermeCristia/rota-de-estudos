@@ -6,9 +6,9 @@ import { supabaseConfigurado } from "@/lib/supabase";
 import { useAuth } from "./Provedores";
 
 export function AvisoModoLocal() {
-  const { sessao, carregando } = useAuth();
+  const { login, carregando } = useAuth();
   const caminho = usePathname();
-  if (carregando || sessao || caminho === "/" || caminho === "/entrar") return null;
+  if (carregando || login || caminho === "/" || caminho === "/entrar") return null;
 
   return (
     <div role="status" className="mx-auto mt-3 max-w-6xl px-3">

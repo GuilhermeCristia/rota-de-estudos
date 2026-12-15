@@ -16,7 +16,7 @@ export interface Materia {
   nome: string;
   peso: number; // 1 a 5 (prioridade / peso no edital)
   cor: string;
-  provas?: Prova[]; // universitários: provas da disciplina no semestre
+  provas?: Prova[]; // universitários: provas da matéria no semestre
   dataProva?: string; // legado (uma única prova); lido por provasDaMateria()
 }
 
@@ -55,7 +55,7 @@ export interface MapaMental {
   materiaId?: string;
   origem: "local" | "ia" | "manual";
   raiz: NoMapa;
-  resumo?: string;
+  resumo?: string; // síntese do mapa (2 a 3 frases)
   conexoes?: ConexaoMapa[];
   editadoEm?: string;
 }
@@ -94,7 +94,7 @@ export interface Tentativa {
   data: string;
 }
 
-/** PDF de apoio de uma disciplina. O arquivo fica no Supabase Storage (logado) ou no IndexedDB (modo local). */
+/** PDF de apoio de uma matéria. O arquivo fica no Supabase Storage (logado) ou no IndexedDB (modo local). */
 export interface Anexo {
   materiaId: string;
   nome: string;
@@ -148,7 +148,7 @@ export interface Cartao {
   verso: string; // resposta curta primeiro; detalhes depois de uma linha em branco
   contexto?: string; // tema mostrado acima da pergunta ("Redes › Protocolos")
   versao?: number; // 2 = gerado com as regras de formulação; sem versão = formato antigo
-  origem: string; // id do mapa ou questionário de onde saiu
+  origem: string; // material de origem: id do mapa, questionário ou resumo de onde saiu
   materiaId?: string;
   caixa: number; // 0 = novo/errado … 5 = dominado
   proxima: string; // AAAA-MM-DD: quando revisar de novo

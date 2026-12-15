@@ -10,7 +10,7 @@ import {
   materialParaCartoes,
   novoCartao,
   type BaseCartao,
-} from "@/lib/jogos";
+} from "@/lib/cartoes";
 import { pedirIa } from "@/lib/iaCliente";
 import { adicionar, remover, usePerfil } from "@/lib/store";
 import type { Cartao, Registro } from "@/lib/tipos";

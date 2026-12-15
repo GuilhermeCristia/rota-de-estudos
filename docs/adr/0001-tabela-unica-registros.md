@@ -1,0 +1,3 @@
+# Uma tabela única `registros` com `tipo` e `dados jsonb`
+
+Todos os dados do estudante ficam numa só tabela do Supabase (`registros`: `id`, `user_id`, `tipo`, `dados jsonb`, `criado_em`), em vez de uma tabela por entidade. Assim, o modo local (um JSON por tipo no `localStorage`) e o Supabase têm a mesma forma, o mesmo `store` atende os dois e uma entidade nova não exige migração no banco nem uma política de RLS nova. Em troca, o banco não valida o formato dos dados nem faz consultas e relações entre entidades (tudo é filtrado no cliente), e os nomes dos campos gravados em `dados` passam a ser difíceis de mudar (ver [0004](0004-legado-lido-na-leitura.md)).

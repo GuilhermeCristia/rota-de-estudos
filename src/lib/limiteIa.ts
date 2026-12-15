@@ -12,8 +12,8 @@ export const MINIMO_TEXTO = 200;
 /** Corpo bruto máximo em bytes: o texto no limite, com folga para acentos e os outros campos. */
 export const LIMITE_CORPO_BYTES = 600_000;
 
-export const ALVOS_IA = ["mapa", "questoes", "resumo", "cartoes"] as const;
-export type AlvoIa = (typeof ALVOS_IA)[number];
+export const ALVOS = ["mapa", "questoes", "resumo", "cartoes"] as const;
+export type Alvo = (typeof ALVOS)[number];
 
 const TAMANHOS: TamanhoResumo[] = ["curto", "medio", "detalhado"];
 
@@ -22,7 +22,7 @@ export interface PedidoIa {
   titulo: string;
   quantidade: number;
   modo: Modo;
-  alvo: AlvoIa;
+  alvo: Alvo;
   tamanho: TamanhoResumo;
 }
 
@@ -34,7 +34,7 @@ export function validarPedido(corpo: unknown): Validacao {
   if (!corpo || typeof corpo !== "object" || Array.isArray(corpo))
     return { ok: false, status: 400, erro: "Requisição inválida." };
   const c = corpo as Record<string, unknown>;
-  if (typeof c.alvo !== "string" || !(ALVOS_IA as readonly string[]).includes(c.alvo))
+  if (typeof c.alvo !== "string" || !(ALVOS as readonly string[]).includes(c.alvo))
     return { ok: false, status: 400, erro: "Tipo de material inválido." };
   if (typeof c.texto !== "string")
     return { ok: false, status: 400, erro: "Envie o texto do material." };
@@ -54,7 +54,7 @@ export function validarPedido(corpo: unknown): Validacao {
       titulo: titulo.slice(0, 200),
       quantidade: Math.min(Math.max(Math.round(Number(c.quantidade)) || 10, 3), 20),
       modo: c.modo === "concurseiro" ? "concurseiro" : "universitario",
-      alvo: c.alvo as AlvoIa,
+      alvo: c.alvo as Alvo,
       tamanho: TAMANHOS.includes(c.tamanho as TamanhoResumo)
         ? (c.tamanho as TamanhoResumo)
         : "medio",

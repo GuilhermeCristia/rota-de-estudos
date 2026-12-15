@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { INTERVALOS, responderCartao, type Resposta } from "@/lib/jogos";
+import { INTERVALOS, responderCartao, type Resposta } from "@/lib/cartoes";
 import { atualizar } from "@/lib/store";
 import type { Cartao, Registro } from "@/lib/tipos";
 import {

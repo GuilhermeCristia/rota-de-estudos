@@ -1,5 +1,5 @@
-import { embaralhar, escapar } from "../gerador";
-import { maiuscula } from "./comum";
+import { embaralhar } from "../sorteio";
+import { escapar, maiuscula } from "./texto";
 
 /* ---------- alterações para afirmações falsas ---------- */
 

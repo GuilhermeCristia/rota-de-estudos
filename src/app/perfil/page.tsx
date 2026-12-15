@@ -14,7 +14,7 @@ import type { TipoRegistro } from "@/lib/tipos";
 const SEMANAS_MAPA = 15;
 
 export default function PerfilPage() {
-  const { sessao, sair } = useAuth();
+  const { login, sair } = useAuth();
   const prefs = usePreferencias();
   const { perfil } = usePerfil();
   const { itens: sessoes } = useColecao("sessao");
@@ -105,9 +105,9 @@ export default function PerfilPage() {
   ];
   const desbloqueadas = conquistas.filter((c) => c.atual >= c.meta).length;
 
-  const nome = perfil?.nome || sessao?.user.email?.split("@")[0] || "Estudante";
-  const membroDesde = sessao?.user.created_at
-    ? new Date(sessao.user.created_at).toLocaleDateString("pt-BR", {
+  const nome = perfil?.nome || login?.user.email?.split("@")[0] || "Estudante";
+  const membroDesde = login?.user.created_at
+    ? new Date(login.user.created_at).toLocaleDateString("pt-BR", {
         month: "long",
         year: "numeric",
       })
@@ -326,9 +326,9 @@ export default function PerfilPage() {
             <h2 id="titulo-conta" className="font-titulo text-xl font-bold">
               Conta e dados
             </h2>
-            {sessao ? (
+            {login ? (
               <p className="text-sm">
-                Conectado como <span className="font-semibold break-all">{sessao.user.email}</span>.
+                Conectado como <span className="font-semibold break-all">{login.user.email}</span>.
                 Seus dados ficam salvos na nuvem.
               </p>
             ) : (
@@ -358,7 +358,7 @@ export default function PerfilPage() {
               >
                 {exportando ? "Preparando…" : "Baixar meus dados"}
               </button>
-              {sessao && (
+              {login && (
                 <button type="button" className="btn-perigo" onClick={sair}>
                   Sair da conta
                 </button>

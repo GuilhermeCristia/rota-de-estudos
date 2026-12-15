@@ -1,5 +1,5 @@
 import { gradienteJogo, IconeJogo } from "@/components/jogos/comum";
-import { cartaoPendente } from "@/lib/jogos";
+import { cartaoPendente } from "@/lib/cartoes";
 import { JOGOS } from "@/lib/hubJogos";
 import type { Cartao, MapaMental, Partida, Questionario, Registro, Resumo } from "@/lib/tipos";
 

@@ -8,7 +8,7 @@ import { listar } from "@/lib/store";
 
 /**
  * O que vem de fora do formulário: se a IA está disponível (exige login quando há Supabase), ?alvo=questoes|resumo
- * (vindo de Questionários ou Resumos) e ?anexo=<id> (vindo da página da disciplina).
+ * (vindo de Questionários ou Resumos) e ?anexo=<id> (vindo da página da matéria).
  */
 export function useEntradaGerar(f: {
   setAlvos: (a: Alvos) => void;
@@ -27,7 +27,7 @@ export function useEntradaGerar(f: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Vindo da página da disciplina: /gerar?anexo=<id> já preenche o PDF de apoio
+  // Vindo da página da matéria: /gerar?anexo=<id> já preenche o PDF de apoio
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("anexo");
     if (!id) return;

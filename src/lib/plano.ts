@@ -87,7 +87,7 @@ export function dataDoConcurso(perfil: Perfil | null) {
   return perfil?.modo === "concurseiro" ? perfil.dataProva : undefined;
 }
 
-/** Provas da disciplina em ordem de data, incluindo a `dataProva` do formato antigo. */
+/** Provas da matéria em ordem de data, incluindo a `dataProva` do formato antigo. */
 export function provasDaMateria(m: Materia): Prova[] {
   const lista = (m.provas ?? []).filter((p) => p.data);
   if (m.dataProva && !lista.some((p) => p.data === m.dataProva))
@@ -103,7 +103,7 @@ export function proximaProva(m: Materia, hoje = new Date()) {
   return null;
 }
 
-/** Todas as provas futuras de todas as disciplinas, da mais próxima para a mais distante. */
+/** Todas as provas futuras de todas as matérias, da mais próxima para a mais distante. */
 export function proximasProvas(materias: Registro<Materia>[], hoje = new Date()) {
   return materias
     .flatMap((m) =>

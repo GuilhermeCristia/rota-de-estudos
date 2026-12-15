@@ -1,0 +1,3 @@
+# Com Supabase, a IA fica bloqueada se o schema de cota não foi aplicado
+
+Quando o Supabase está configurado, cada chamada a `/api/gerar` passa pela função `registrar_uso_ia`, que conta o uso por estudante e no total. Se a função ou a tabela `uso_ia` não existirem (o `supabase/schema.sql` não foi aplicado inteiro), a rota responde 503 em vez de chamar a IA sem limite. Prefiro a IA indisponível a uma chave de IA exposta sem cota: um esquecimento na configuração não pode virar uma conta alta no provedor. Sem Supabase não há contas, então a IA é liberada só com o limite por IP (para uso pessoal).

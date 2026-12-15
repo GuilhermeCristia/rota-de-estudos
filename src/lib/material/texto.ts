@@ -1,6 +1,6 @@
 /*
- * Utilitários de texto para a geração local (sem IA) de mapas mentais (mapa.ts) e questões
- * (questoes.ts): normalização, palavras-chave por frequência, frases e títulos.
+ * Leitura básica do texto do material: normalização, palavras-chave por frequência,
+ * frases e títulos de seção.
  */
 
 export const STOPWORDS = new Set(
@@ -106,13 +106,15 @@ export function escapar(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export function embaralhar<T>(lista: T[], semente: number): T[] {
-  const a = [...lista];
-  let s = semente || 1;
-  for (let i = a.length - 1; i > 0; i--) {
-    s = (s * 9301 + 49297) % 233280;
-    const j = Math.floor((s / 233280) * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+export function maiuscula(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export function semPontoFinal(s: string) {
+  return s.replace(/[\s.;:]+$/, "");
+}
+
+/** Tira o termo do texto (troca por "…"), para uma definição não entregar a resposta. */
+export function mascararTermo(texto: string, termo: string) {
+  return texto.replace(new RegExp(`(^|[^\\p{L}])${escapar(termo)}(?=[^\\p{L}]|$)`, "giu"), "$1…");
 }

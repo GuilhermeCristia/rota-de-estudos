@@ -7,8 +7,16 @@ import {
   semAcento,
   STOPWORDS,
   tituloIsolado,
-} from "../gerador";
-import { semPontoFinal, type Frase } from "./comum";
+  semPontoFinal,
+} from "./texto";
+
+/** Frase do material, com a seção (título) em que aparece, a posição e a relevância. */
+export interface Frase {
+  texto: string;
+  secao?: string;
+  i: number;
+  pontos: number;
+}
 
 /* ---------- 1. mineração: frases por seção, definições, listas e substantivos ---------- */
 

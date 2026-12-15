@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { SecaoAnexos } from "@/components/disciplinas/SecaoAnexos";
-import { SecaoAnotacoes } from "@/components/disciplinas/SecaoAnotacoes";
-import { classeDaProva, conteudoDaDisciplina, provasComDias } from "@/lib/disciplina";
+import { SecaoAnexos } from "@/components/materia/SecaoAnexos";
+import { SecaoAnotacoes } from "@/components/materia/SecaoAnotacoes";
+import { classeDaProva, conteudoDaMateria, provasComDias } from "@/lib/materia";
 import { dataCurta, textoDias } from "@/lib/plano";
 import { useColecao, usePerfil } from "@/lib/store";
 
-export default function DisciplinaPage() {
+export default function MateriaPage() {
   const { id } = useParams<{ id: string }>();
   const { perfil } = usePerfil();
   const { itens: materias, carregando } = useColecao("materia");
@@ -18,7 +18,7 @@ export default function DisciplinaPage() {
   const { itens: questionarios } = useColecao("questionario");
 
   const materia = materias.find((m) => m.id === id);
-  const { anexos, anotacoes, nMapas, nQuestionarios } = conteudoDaDisciplina(
+  const { anexos, anotacoes, nMapas, nQuestionarios } = conteudoDaMateria(
     id,
     todosAnexos,
     todasAnotacoes,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import { embaralhar } from "@/lib/gerador";
+import { embaralhar } from "@/lib/sorteio";
 import type { Par } from "@/lib/jogos";
 import {
   BarraJogo,

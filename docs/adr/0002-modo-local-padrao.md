@@ -1,0 +1,3 @@
+# O modo local é o padrão, e o site público não tem IA nem contas
+
+Sem nenhuma variável de ambiente, o app funciona inteiro no navegador: os dados ficam no `localStorage` e mapas, questões, resumos e cartões saem do gerador local. O site público roda assim, sem IA e sem login. Quem quiser IA ou dados na nuvem roda a própria cópia com as próprias chaves (Supabase e Gemini ou Anthropic, cada um opcional). Escolhi isso para o site público não ter custo de IA nem guardar dados pessoais, e para qualquer pessoa conseguir rodar o projeto sem criar contas. O preço é que, no site público, os dados não passam de um navegador para outro e o material gerado é mais simples.

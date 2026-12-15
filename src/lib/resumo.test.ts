@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEXTO_LICITACOES, TEXTO_REDES } from "@/test/fixtures";
-import { semAcento } from "./gerador";
+import { semAcento } from "./material";
 import { gerarResumoLocal, normalizarResumo, resumoParaMarkdown, TAMANHOS } from "./resumo";
 import type { TamanhoResumo } from "./tipos";
 

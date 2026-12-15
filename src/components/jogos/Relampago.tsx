@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { embaralhar } from "@/lib/gerador";
+import { embaralhar } from "@/lib/sorteio";
 import type { Afirmacao } from "@/lib/jogos";
 import {
   BarraJogo,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { descricaoDaIa, type AlvoGeracao, type Alvos } from "@/lib/geracao";
+import { descricaoDaIa, type AlvoGerar, type Alvos } from "@/lib/geracao";
 import { TAMANHOS } from "@/lib/resumo";
 import type { Modo, TamanhoResumo } from "@/lib/tipos";
 import type { Etapa } from "./useGeracao";
@@ -11,7 +11,7 @@ export function EscolhaAlvos({
   alternar,
 }: {
   alvos: Alvos;
-  alternar: (alvo: AlvoGeracao) => void;
+  alternar: (alvo: AlvoGerar) => void;
 }) {
   return (
     <fieldset>
