@@ -158,6 +158,9 @@ const RE_DEF_INVERTIDA =
 const CARACTERISTICA =
   /^\p{L}+(ado|ada|ados|adas|ido|ida|idos|idas|ivo|iva|ivos|ivas|ável|ível|áveis|íveis|ente|entes|ante|antes)(\s|$)/iu;
 const RE_DEF_DOIS_PONTOS = /^([A-ZÀ-Ú][^:]{2,50}):\s+(.{20,})$/u;
+// "Atenção: …", "Obs.: …" são rótulos de aviso, não termos definidos
+const ROTULO_AVISO =
+  /^(atenção|cuidado|obs\.?|observação|nota|importante|dica|lembre-se|não confunda)$/iu;
 // "é importante", "é fundamental"… são juízos, não definições
 const AVALIATIVO =
   /^(muito |bastante |extremamente |mais |menos )?(importante|fundamental|necessári|essencial|possível|comum|difícil|fácil|precis|interessante|recomendável|obrigatóri|vedad|proibid|permitid)/iu;
@@ -175,6 +178,7 @@ export function extrairDefinicoes(lista: Frase[]): Definicao[] {
     else if ((m = t.match(RE_DEF_DOIS_PONTOS))) [termo, definicao] = [m[1], m[2]];
     else if ((m = t.match(RE_DEF))) [termo, verbo, definicao] = [m[1], m[2].toLowerCase(), m[3]];
     if (!termo || !definicao || !termoValido(termo) || AVALIATIVO.test(definicao)) continue;
+    if (ROTULO_AVISO.test(termo.trim())) continue;
     if (
       /^(:|que|quando|porque|se|como|onde)(\s|$)/iu.test(definicao) ||
       CARACTERISTICA.test(definicao)

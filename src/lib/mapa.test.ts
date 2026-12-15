@@ -49,9 +49,7 @@ describe("gerarMapaLocal", () => {
     ]);
   });
 
-  // BUG: "Atenção: o firewall não impede…" vira a definição do termo "Atenção"
-  // (o rótulo antes dos dois-pontos é tratado como conceito) em vez de um nó de atenção.
-  it.fails("não trata rótulos de aviso como termos definidos", () => {
+  it("não trata rótulos de aviso como termos definidos", () => {
     const defs = todos(mapa.raiz).filter((n) => n.tipo === "definicao");
     for (const d of defs) expect(d.texto).not.toMatch(/^(atenção|cuidado|não confunda)$/i);
   });
