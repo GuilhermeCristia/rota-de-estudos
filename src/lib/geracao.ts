@@ -154,7 +154,7 @@ export function montarMaterial(p: {
   );
   const avisoIa = faltouIa
     ? cota
-      ? " A cota gratuita da IA acabou por hoje, então parte do material usou a geração automática."
+      ? " A cota de uso da IA acabou por agora, então parte do material usou a geração automática."
       : " A IA não respondeu a tudo agora, então parte do material usou a geração automática."
     : "";
 

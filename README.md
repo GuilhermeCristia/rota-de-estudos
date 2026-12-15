@@ -55,6 +55,8 @@ Para rodar um arquivo só: `npx vitest run src/lib/questoes.test.ts`. Testes mar
 
 Defina `ANTHROPIC_API_KEY` (e, se quiser, `ANTHROPIC_MODEL`). Com a chave, a página Gerar mostra a opção **Usar IA**, que gera mapas mais elaborados e questões no estilo de banca (concurseiro) ou de prova universitária. Se a IA falhar, o site cai automaticamente na geração local.
 
+A IA exige login no Supabase: a rota `/api/gerar` só aceita pedidos com o token da sessão (`Authorization: Bearer …`) e responde 401 sem ele; no modo local, a página Gerar usa a geração automática. Os limites de uso ficam na tabela `uso_ia` (função `registrar_uso_ia`, no fim de [`supabase/schema.sql`](supabase/schema.sql)): por padrão 30 chamadas por usuário e 300 no total a cada hora, ajustáveis com `IA_LIMITE_POR_HORA` e `IA_LIMITE_GLOBAL_POR_HORA`. Há também um limite em memória por IP (`IA_LIMITE_POR_IP`, padrão 40 a cada 10 minutos) e o texto enviado é limitado a 150 mil caracteres.
+
 ## Deploy na Vercel
 
 1. Importe o repositório em https://vercel.com/new.

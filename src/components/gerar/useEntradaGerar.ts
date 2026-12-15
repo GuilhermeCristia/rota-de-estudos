@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { baixarAnexo } from "@/lib/anexos";
+import { useIa } from "@/components/useIa";
 import { alvosDaUrl, type Alvos } from "@/lib/geracao";
 import { listar } from "@/lib/store";
 
 /**
- * O que vem de fora do formulário: se a IA está disponível, ?alvo=questoes|resumo
+ * O que vem de fora do formulário: se a IA está disponível (exige login), ?alvo=questoes|resumo
  * (vindo de Questionários ou Resumos) e ?anexo=<id> (vindo da página da disciplina).
  */
 export function useEntradaGerar(f: {
@@ -16,15 +17,8 @@ export function useEntradaGerar(f: {
   setMateriaId: (id: string) => void;
   aoFalharAnexo: () => void;
 }) {
-  const [iaDisponivel, setIaDisponivel] = useState(false);
+  const { iaDisponivel, exigeLogin } = useIa();
   const [deAnexo, setDeAnexo] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch("/api/status")
-      .then((r) => r.json())
-      .then((d) => setIaDisponivel(Boolean(d.ia)))
-      .catch(() => setIaDisponivel(false));
-  }, []);
 
   // Vindo de Questionários ou Resumos: /gerar?alvo=<tipo> já deixa marcado só o que a pessoa queria
   useEffect(() => {
@@ -53,5 +47,5 @@ export function useEntradaGerar(f: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { iaDisponivel, deAnexo, setDeAnexo };
+  return { iaDisponivel, iaExigeLogin: exigeLogin, deAnexo, setDeAnexo };
 }

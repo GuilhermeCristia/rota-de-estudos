@@ -81,20 +81,32 @@ export function TamanhoDoResumo({
   );
 }
 
-/** Caixa "Usar IA" (com IA configurada) ou aviso da geração automática. */
+/** Caixa "Usar IA" (com IA configurada e login) ou aviso da geração automática. */
 export function OpcaoIa({
   iaDisponivel,
+  iaExigeLogin,
   usarIa,
   setUsarIa,
   alvos,
   modo,
 }: {
   iaDisponivel: boolean;
+  iaExigeLogin: boolean;
   usarIa: boolean;
   setUsarIa: (v: boolean) => void;
   alvos: Alvos;
   modo?: Modo;
 }) {
+  if (iaExigeLogin)
+    return (
+      <p className="rounded-xl bg-papel p-3 text-sm text-tinta-suave">
+        Geração automática pelo conteúdo do PDF (títulos e termos-chave).{" "}
+        <Link href="/entrar" className="font-semibold text-destaque underline">
+          Entre na sua conta
+        </Link>{" "}
+        para usar a IA.
+      </p>
+    );
   if (!iaDisponivel)
     return (
       <p className="rounded-xl bg-papel p-3 text-sm text-tinta-suave">

@@ -1,15 +1,27 @@
 import { NextResponse } from "next/server";
+import {
+  LIMITE_CORPO_BYTES,
+  LimitadorJanela,
+  inteiroDoAmbiente,
+  ipDaRequisicao,
+  tokenDoCabecalho,
+  validarPedido,
+  type AlvoIa,
+} from "@/lib/limiteIa";
 import { normalizarConexoes, normalizarNo } from "@/lib/mapa";
 import { normalizarResumo } from "@/lib/resumo";
-import type { TamanhoResumo } from "@/lib/tipos";
+import { liberarIa } from "./acesso";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-// ~40 mil tokens: cobre apostilas inteiras (Gemini e Claude aceitam bem mais)
-const LIMITE_TEXTO = 150000;
+type Alvo = AlvoIa;
 
-type Alvo = "mapa" | "questoes" | "resumo" | "cartoes";
+// defesa extra, antes de tocar no Supabase ou na IA: chamadas por IP a cada 10 minutos (por instância)
+const limitePorIp = new LimitadorJanela(
+  inteiroDoAmbiente(process.env.IA_LIMITE_POR_IP, 40),
+  10 * 60_000,
+);
 
 const INSTRUCOES_CARTOES = `Você é especialista em aprendizagem e em repetição espaçada, e segue as 20 regras de formulação de conhecimento de Piotr Wozniak (SuperMemo). Crie flashcards em português do Brasil para {PUBLICO}, a partir do material de estudo.
 Responda APENAS com um JSON válido, sem markdown: { "cartoes": [ { "contexto": "tema curto", "frente": "pergunta", "verso": "resposta" } ] }
@@ -194,36 +206,53 @@ export async function POST(req: Request) {
     );
   }
 
-  let corpo: {
-    texto?: string;
-    titulo?: string;
-    quantidade?: number;
-    modo?: string;
-    alvo?: Alvo;
-    tamanho?: TamanhoResumo;
-  };
+  const porIp = limitePorIp.tentar(ipDaRequisicao(req.headers), Date.now());
+  if (!porIp.permitido) {
+    return NextResponse.json(
+      { erro: "Muitas requisições. Tente de novo daqui a pouco." },
+      { status: 429, headers: { "retry-after": String(Math.ceil(porIp.tentarEmMs / 1000)) } },
+    );
+  }
+
+  const token = tokenDoCabecalho(req.headers.get("authorization"));
+  if (!token) {
+    return NextResponse.json({ erro: "Entre na sua conta para usar a IA." }, { status: 401 });
+  }
+
+  if (Number(req.headers.get("content-length")) > LIMITE_CORPO_BYTES) {
+    return NextResponse.json({ erro: "Requisição grande demais." }, { status: 413 });
+  }
+  let corpo: unknown;
   try {
-    corpo = await req.json();
+    const bruto = await req.text();
+    if (new TextEncoder().encode(bruto).length > LIMITE_CORPO_BYTES) {
+      return NextResponse.json({ erro: "Requisição grande demais." }, { status: 413 });
+    }
+    corpo = JSON.parse(bruto);
   } catch {
     return NextResponse.json({ erro: "Requisição inválida." }, { status: 400 });
   }
-  const texto = (corpo.texto ?? "").slice(0, LIMITE_TEXTO);
-  if (texto.trim().length < 200) {
-    return NextResponse.json({ erro: "Texto muito curto para gerar o material." }, { status: 400 });
+  const validacao = validarPedido(corpo);
+  if (!validacao.ok) {
+    return NextResponse.json({ erro: validacao.erro }, { status: validacao.status });
   }
-  const quantidade = Math.min(Math.max(Number(corpo.quantidade) || 10, 3), 20);
+  const { texto, titulo, quantidade, modo, alvo, tamanho } = validacao.pedido;
+
+  // só conta o uso depois de validar o pedido (pedido inválido não gasta o limite)
+  const acesso = await liberarIa(token, alvo);
+  if (!acesso.ok) {
+    return NextResponse.json(
+      { erro: acesso.erro, limite: acesso.motivo },
+      { status: acesso.status },
+    );
+  }
+
   const estilo =
-    corpo.modo === "concurseiro"
+    modo === "concurseiro"
       ? "de bancas de concurso (FGV, CESPE/Cebraspe, FCC), cobrando detalhes e pegadinhas comuns"
       : "de provas universitárias, priorizando compreensão de conceitos";
-  const alvo: Alvo =
-    corpo.alvo === "mapa" || corpo.alvo === "resumo" || corpo.alvo === "cartoes"
-      ? corpo.alvo
-      : "questoes";
-  const tamanho: TamanhoResumo =
-    corpo.tamanho && corpo.tamanho in TAMANHOS_IA ? corpo.tamanho : "medio";
   const publico =
-    corpo.modo === "concurseiro"
+    modo === "concurseiro"
       ? "concurseiros (dê ênfase ao que as bancas costumam cobrar)"
       : "universitários (dê ênfase à compreensão dos conceitos)";
   const instrucoes: Record<Alvo, string> = {
@@ -242,7 +271,7 @@ export async function POST(req: Request) {
       ),
     )
     .replace("{ESTILO}", estilo);
-  const usuario = `Título do material: ${corpo.titulo ?? "Material"}
+  const usuario = `Título do material: ${titulo}
 
 Texto:
 ${texto}`;
@@ -265,7 +294,7 @@ ${texto}`;
       return NextResponse.json({ questoes: Array.isArray(json.questoes) ? json.questoes : [] });
     if (alvo === "cartoes") return NextResponse.json({ cartoes: normalizarCartoes(json.cartoes) });
     if (alvo === "resumo") {
-      const resumo = normalizarResumo(json, corpo.titulo ?? "Material", tamanho);
+      const resumo = normalizarResumo(json, titulo, tamanho);
       if (!resumo) throw new Error("resumo vazio");
       return NextResponse.json({ resumo });
     }
