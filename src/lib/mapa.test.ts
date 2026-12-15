@@ -49,9 +49,7 @@ describe("gerarMapaLocal", () => {
     ]);
   });
 
-  // BUG: "Atenção: o firewall não impede…" vira a definição do termo "Atenção"
-  // (o rótulo antes dos dois-pontos é tratado como conceito) em vez de um nó de atenção.
-  it.fails("não trata rótulos de aviso como termos definidos", () => {
+  it("não trata rótulos de aviso como termos definidos", () => {
     const defs = todos(mapa.raiz).filter((n) => n.tipo === "definicao");
     for (const d of defs) expect(d.texto).not.toMatch(/^(atenção|cuidado|não confunda)$/i);
   });
@@ -107,9 +105,17 @@ describe("tituloDeRamo", () => {
     expect(tituloDeRamo("3) Protocolo TCP")).toBe("Protocolo TCP");
   });
 
-  // BUG: em "CAPÍTULO I – PRINCÍPIOS" o algarismo romano vira minúscula ("Capítulo i – princípios").
-  it.fails("preserva algarismos romanos ao passar o título para minúsculas", () => {
+  it("preserva algarismos romanos ao passar o título para minúsculas", () => {
     expect(tituloDeRamo("CAPÍTULO I – PRINCÍPIOS")).toBe("Capítulo I – princípios");
+    expect(tituloDeRamo("TÍTULO XIV: DAS DISPOSIÇÕES FINAIS")).toBe(
+      "Título XIV: das disposições finais",
+    );
+    expect(tituloDeRamo("PARTE II. VISÃO GERAL")).toBe("Parte II. visão geral");
+  });
+
+  it("não confunde palavras comuns com algarismos romanos", () => {
+    expect(tituloDeRamo("LEI DE ACESSO À INFORMAÇÃO")).toBe("Lei de acesso à informação");
+    expect(tituloDeRamo("MIL E UMA NOITES")).toBe("Mil e uma noites");
   });
 });
 

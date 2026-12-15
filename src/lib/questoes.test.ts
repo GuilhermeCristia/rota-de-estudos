@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TEXTO_LICITACOES, TEXTO_REDES } from "@/test/fixtures";
 import { semAcento } from "./gerador";
-import { gerarQuestoesLocal } from "./questoes";
+import { extrairDefinicoes, gerarQuestoesLocal } from "./questoes";
 import type { Modo, Questao, TipoQuestao } from "./tipos";
 
 const TIPOS: TipoQuestao[] = [
@@ -144,10 +144,7 @@ describe("gerarQuestoesLocal", () => {
       expect(posicoes(questoes).filter((n) => n > 0).length).toBeGreaterThanOrEqual(3);
   });
 
-  // BUG: o sorteio equilibrado das posições conta também as questões certo/errado e
-  // afirmativas, que não são movidas. Nas de 4 alternativas a distribuição fica torta
-  // (licitações/concurseiro: A=3, B=4, C=0, D=1).
-  it.fails("equilibra a posição da correta entre A, B, C e D (diferença máxima de 1)", () => {
+  it("equilibra a posição da correta entre A, B, C e D (diferença máxima de 1)", () => {
     for (const { questoes } of casos) {
       const contagem = posicoes(questoes);
       expect(Math.max(...contagem) - Math.min(...contagem)).toBeLessThanOrEqual(1);
@@ -158,5 +155,28 @@ describe("gerarQuestoesLocal", () => {
     const juizos = casos.flatMap((c) => c.questoes).filter((q) => q.tipo === "certo-errado");
     const certos = juizos.filter((q) => q.correta === 0).length;
     expect(Math.abs(certos - (juizos.length - certos))).toBeLessThanOrEqual(casos.length);
+  });
+});
+
+describe("extrairDefinicoes", () => {
+  const frases = (...textos: string[]) => textos.map((texto, i) => ({ texto, i, pontos: 1 }));
+
+  it("não trata rótulos de aviso antes dos dois-pontos como termos", () => {
+    const defs = extrairDefinicoes(
+      frases(
+        "Atenção: o firewall não impede ataques que chegam por conexões já autorizadas.",
+        "Importante: a homologação encerra o procedimento licitatório da administração.",
+        "Dica: revise os conceitos de rede antes de começar os exercícios de fixação.",
+        "Nota: o prazo de recurso começa a contar a partir da publicação do resultado.",
+      ),
+    );
+    expect(defs).toEqual([]);
+  });
+
+  it("mantém definições com dois-pontos de termos de verdade", () => {
+    const defs = extrairDefinicoes(
+      frases("Nota fiscal: documento que registra a venda de mercadorias ou serviços."),
+    );
+    expect(defs.map((d) => d.termo)).toEqual(["Nota fiscal"]);
   });
 });
