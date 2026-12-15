@@ -81,7 +81,7 @@ export function TamanhoDoResumo({
   );
 }
 
-/** Caixa "Usar IA" (com IA configurada e login) ou aviso da geração automática. */
+/** Caixa "Usar IA" (com IA configurada e, se houver contas, login) ou aviso da geração automática. */
 export function OpcaoIa({
   iaDisponivel,
   iaExigeLogin,
@@ -110,8 +110,7 @@ export function OpcaoIa({
   if (!iaDisponivel)
     return (
       <p className="rounded-xl bg-papel p-3 text-sm text-tinta-suave">
-        Geração automática pelo conteúdo do PDF (títulos e termos-chave). Configure a IA para
-        resultados mais elaborados.
+        Geração automática pelo conteúdo do PDF (títulos e termos-chave), sem IA.
       </p>
     );
   return (

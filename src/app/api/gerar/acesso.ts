@@ -10,19 +10,21 @@ export type Acesso =
   | { ok: true }
   | { ok: false; status: 401 | 429 | 503; erro: string; motivo?: "usuario" | "global" };
 
+/** Se o servidor tem Supabase: com ele, a IA exige login e o limite fica no banco (`uso_ia`). */
+export function supabaseNoServidor(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+}
+
 /**
- * Valida o token do Supabase e registra o uso na tabela `uso_ia` (função `registrar_uso_ia`,
+ * Com Supabase: valida o token e registra o uso na tabela `uso_ia` (função `registrar_uso_ia`,
  * com RLS). Usa só a chave pública: as consultas rodam como o próprio usuário.
+ * Sem Supabase (quem roda o projeto só com a própria chave de IA): libera sem login; o único
+ * limite é o por IP, aplicado antes na rota.
  */
 export async function liberarIa(token: string | null, alvo: AlvoIa): Promise<Acesso> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !chave)
-    return {
-      ok: false,
-      status: 401,
-      erro: "A IA só funciona com login (Supabase não configurado).",
-    };
+  if (!supabaseNoServidor()) return { ok: true };
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
   if (!token) return { ok: false, status: 401, erro: "Entre na sua conta para usar a IA." };
 
   const sb = createClient(url, chave, {

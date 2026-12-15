@@ -10,14 +10,14 @@ import {
 } from "@/lib/limiteIa";
 import { normalizarConexoes, normalizarNo } from "@/lib/mapa";
 import { normalizarResumo } from "@/lib/resumo";
-import { liberarIa } from "./acesso";
+import { liberarIa, supabaseNoServidor } from "./acesso";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 type Alvo = AlvoIa;
 
-// defesa extra, antes de tocar no Supabase ou na IA: chamadas por IP a cada 10 minutos (por instância)
+// antes de tocar no Supabase ou na IA (e único limite quando não há Supabase): chamadas por IP a cada 10 minutos (por instância)
 const limitePorIp = new LimitadorJanela(
   inteiroDoAmbiente(process.env.IA_LIMITE_POR_IP, 40),
   10 * 60_000,
@@ -214,8 +214,9 @@ export async function POST(req: Request) {
     );
   }
 
+  // com Supabase a IA exige login; sem ele (projeto rodando só com a chave de IA), não há contas
   const token = tokenDoCabecalho(req.headers.get("authorization"));
-  if (!token) {
+  if (!token && supabaseNoServidor()) {
     return NextResponse.json({ erro: "Entre na sua conta para usar a IA." }, { status: 401 });
   }
 

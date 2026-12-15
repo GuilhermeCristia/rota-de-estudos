@@ -4,19 +4,21 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./Provedores";
 
 /**
- * Se a IA pode ser usada agora: o servidor tem chave de IA e Supabase (/api/status) e há login.
+ * Se a IA pode ser usada agora: o servidor tem chave de IA (/api/status) e, quando há Supabase,
+ * a pessoa entrou na conta. Sem Supabase não há contas: a chave basta.
  * `exigeLogin` indica que a IA existe, mas a pessoa está no modo local.
  */
 export function useIa() {
   const { sessao } = useAuth();
-  const [configurada, setConfigurada] = useState(false);
+  const [status, setStatus] = useState({ ia: false, exigeLogin: true });
 
   useEffect(() => {
     fetch("/api/status")
       .then((r) => r.json())
-      .then((d) => setConfigurada(Boolean(d.ia)))
-      .catch(() => setConfigurada(false));
+      .then((d) => setStatus({ ia: Boolean(d.ia), exigeLogin: d.exigeLogin !== false }))
+      .catch(() => setStatus({ ia: false, exigeLogin: true }));
   }, []);
 
-  return { iaDisponivel: configurada && !!sessao, exigeLogin: configurada && !sessao };
+  const precisaLogin = status.exigeLogin && !sessao;
+  return { iaDisponivel: status.ia && !precisaLogin, exigeLogin: status.ia && precisaLogin };
 }
