@@ -871,15 +871,29 @@ export function gerarQuestoesLocal(
   );
   juizos.forEach((c, i) => (c.questao = c.variantes![verdades[i] ? 0 : 1]));
 
-  // ordem do material; correta distribuída de forma equilibrada entre A, B, C e D
+  // ordem do material; correta distribuída de forma equilibrada entre A, B, C e D.
+  // Certo/errado e afirmativas não são movidas, e o equilíbrio é contado à parte
+  // para cada número de alternativas (senão as outras entortam a distribuição).
   const ordenadas = escolhidas.sort((a, b) => (a.frases[0] ?? 1e9) - (b.frases[0] ?? 1e9));
-  const posicoes = embaralhar(
-    Array.from({ length: ordenadas.length }, (_, i) => i % 4),
-    semente + 1,
-  );
-  return ordenadas.map((c, i) =>
-    c.questao.tipo === "certo-errado" || c.questao.tipo === "afirmativas"
-      ? c.questao
-      : moverCorreta(c.questao, posicoes[i] % c.questao.alternativas.length),
+  const movel = (q: Questao) => q.tipo !== "certo-errado" && q.tipo !== "afirmativas";
+  const posicoes = new Map<number, number[]>();
+  for (const c of ordenadas) {
+    const n = c.questao.alternativas.length;
+    if (!movel(c.questao) || posicoes.has(n)) continue;
+    const total = ordenadas.filter(
+      (o) => movel(o.questao) && o.questao.alternativas.length === n,
+    ).length;
+    posicoes.set(
+      n,
+      embaralhar(
+        Array.from({ length: total }, (_, i) => i % n),
+        semente + n - 3,
+      ),
+    );
+  }
+  return ordenadas.map((c) =>
+    movel(c.questao)
+      ? moverCorreta(c.questao, posicoes.get(c.questao.alternativas.length)!.shift()!)
+      : c.questao,
   );
 }

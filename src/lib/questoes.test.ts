@@ -144,10 +144,7 @@ describe("gerarQuestoesLocal", () => {
       expect(posicoes(questoes).filter((n) => n > 0).length).toBeGreaterThanOrEqual(3);
   });
 
-  // BUG: o sorteio equilibrado das posições conta também as questões certo/errado e
-  // afirmativas, que não são movidas. Nas de 4 alternativas a distribuição fica torta
-  // (licitações/concurseiro: A=3, B=4, C=0, D=1).
-  it.fails("equilibra a posição da correta entre A, B, C e D (diferença máxima de 1)", () => {
+  it("equilibra a posição da correta entre A, B, C e D (diferença máxima de 1)", () => {
     for (const { questoes } of casos) {
       const contagem = posicoes(questoes);
       expect(Math.max(...contagem) - Math.min(...contagem)).toBeLessThanOrEqual(1);
