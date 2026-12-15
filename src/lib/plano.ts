@@ -124,3 +124,33 @@ export function dataCurta(
 export function textoDias(dias: number) {
   return dias === 0 ? "hoje" : dias === 1 ? "amanhã" : `em ${dias} dias`;
 }
+
+/* ---------- formulário de matérias (página Plano) ---------- */
+
+/** Matéria como será salva: nome aparado, provas sem data descartadas, sem o campo legado. */
+export function materiaParaSalvar(m: Materia): Materia {
+  return {
+    ...m,
+    nome: m.nome.trim(),
+    provas: (m.provas ?? [])
+      .filter((p) => p.data)
+      .map((p) => ({ nome: p.nome.trim(), data: p.data })),
+    dataProva: undefined,
+  };
+}
+
+/** Matéria aberta para edição: a data antiga (dataProva) vira item de `provas`. */
+export function materiaParaEdicao(m: Materia): Materia {
+  return { ...m, provas: provasDaMateria(m), dataProva: undefined };
+}
+
+/** Provas de hoje em diante, com os dias que faltam. */
+export function provasFuturas(m: Materia, hoje = new Date()) {
+  return provasDaMateria(m)
+    .map((p) => ({ ...p, dias: diasAte(p.data, hoje)! }))
+    .filter((p) => p.dias >= 0);
+}
+
+export function contarPorMateria(itens: { dados: { materiaId: string } }[], materiaId: string) {
+  return itens.filter((x) => x.dados.materiaId === materiaId).length;
+}

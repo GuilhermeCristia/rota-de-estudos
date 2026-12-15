@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { dia, materia, perfil } from "@/test/dados";
 import {
+  contarPorMateria,
+  materiaParaEdicao,
+  materiaParaSalvar,
+  provasFuturas,
   dataDoConcurso,
   diasAte,
   fimDoSemestre,
@@ -174,5 +178,52 @@ describe("provas", () => {
 
   it("textoDias", () => {
     expect([0, 1, 5].map(textoDias)).toEqual(["hoje", "amanhã", "em 5 dias"]);
+  });
+});
+
+describe("formulário de matérias", () => {
+  it("materiaParaSalvar apara o nome, descarta provas sem data e o campo legado", () => {
+    const m = materiaParaSalvar({
+      nome: "  Redes ",
+      peso: 3,
+      cor: "#000",
+      dataProva: "2026-12-20",
+      provas: [
+        { nome: " P1 ", data: "2026-12-20" },
+        { nome: "P2", data: "" },
+      ],
+    });
+    expect(m.nome).toBe("Redes");
+    expect(m.provas).toEqual([{ nome: "P1", data: "2026-12-20" }]);
+    expect(m.dataProva).toBeUndefined();
+  });
+
+  it("materiaParaEdicao migra a data antiga para provas", () => {
+    const m = materiaParaEdicao({ nome: "SO", peso: 2, cor: "#000", dataProva: "2027-01-10" });
+    expect(m.dataProva).toBeUndefined();
+    expect(m.provas?.map((p) => p.data)).toEqual(["2027-01-10"]);
+  });
+
+  it("provasFuturas tira as que já passaram e conta os dias", () => {
+    const m = {
+      nome: "BD",
+      peso: 1,
+      cor: "#000",
+      provas: [
+        { nome: "P1", data: "2026-12-01" },
+        { nome: "P2", data: "2026-12-20" },
+      ],
+    };
+    const r = provasFuturas(m, dia(2026, 12, 14));
+    expect(r.map((p) => [p.nome, p.dias])).toEqual([["P2", 6]]);
+  });
+
+  it("contarPorMateria", () => {
+    const itens = [
+      { dados: { materiaId: "a" } },
+      { dados: { materiaId: "b" } },
+      { dados: { materiaId: "a" } },
+    ];
+    expect(contarPorMateria(itens, "a")).toBe(2);
   });
 });
