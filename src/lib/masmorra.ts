@@ -245,3 +245,60 @@ export function proximoAlvo(andar: Andar, heroi: Posicao): Posicao {
   rotas.sort((a, b) => a.rota.length - b.rota.length);
   return rotas[0]?.m ?? andar.escada;
 }
+
+/* ---------- regras de pontuação, mensagens e teclas ---------- */
+
+export const VIDAS = 5;
+
+/** Pontos de um acerto: 20, mais 5 por acerto seguido (até +25). */
+export function pontosDoAcerto(combo: number) {
+  return 20 + Math.min(combo - 1, 5) * 5;
+}
+
+/** Pontuação final: quem vence ganha 30 por coração restante. */
+export function pontuacaoFinal(pontos: number, venceu: boolean, coracoes: number) {
+  return pontos + (venceu ? coracoes * 30 : 0);
+}
+
+/** Bônus por derrotar o monstro (só a Prova Viva dá). */
+export function bonusDoMonstro(tipo: TipoInimigo) {
+  return tipo === "prova" ? 100 : 0;
+}
+
+export function mensagemDoAndar(numero: number, monstros: number) {
+  return numero === TOTAL_ANDARES
+    ? "Último andar: a Prova Viva guarda a escada!"
+    : `Andar ${numero} de ${TOTAL_ANDARES}: derrote os ${monstros} monstros para abrir a escada.`;
+}
+
+export function mensagemEscadaTrancada(faltam: number) {
+  return `A escada está trancada: faltam ${faltam} ${faltam === 1 ? "monstro" : "monstros"}.`;
+}
+
+export function mensagemDoItem(item: ItemAndar, vidaCheia: boolean) {
+  if (vidaCheia) return "Você achou 40 pontos de bônus!";
+  return item.tipo === "bau"
+    ? "Baú aberto: você recuperou um coração!"
+    : "Poção: você recuperou um coração!";
+}
+
+export function mensagemDeVitoria(tipo: TipoInimigo, faltam: number) {
+  return faltam
+    ? `${NOME_INIMIGO[tipo]} derrotado! Faltam ${faltam}.`
+    : "Sala limpa: a escada abriu! Vá até ela.";
+}
+
+/** Direção de uma tecla (setas ou WASD), ou undefined. */
+export function direcaoDaTecla(tecla: string): [number, number] | undefined {
+  const d: Record<string, [number, number]> = {
+    arrowup: [0, -1],
+    w: [0, -1],
+    arrowdown: [0, 1],
+    s: [0, 1],
+    arrowleft: [-1, 0],
+    a: [-1, 0],
+    arrowright: [1, 0],
+    d: [1, 0],
+  };
+  return d[tecla.toLowerCase()];
+}
