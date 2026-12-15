@@ -26,7 +26,7 @@ export default function GerarPage() {
   const [alvos, setAlvos] = useState<Alvos>({ mapa: true, questoes: true, resumo: false });
   const [tamanhoResumo, setTamanhoResumo] = useState<TamanhoResumo>("medio");
   const { etapa, setEtapa, resultado, gerados, gerar } = useGeracao();
-  const { iaDisponivel, deAnexo, setDeAnexo } = useEntradaGerar({
+  const { iaDisponivel, iaExigeLogin, deAnexo, setDeAnexo } = useEntradaGerar({
     setAlvos,
     setArquivo,
     setTitulo,
@@ -149,6 +149,7 @@ export default function GerarPage() {
           </div>
           <OpcaoIa
             iaDisponivel={iaDisponivel}
+            iaExigeLogin={iaExigeLogin}
             usarIa={usarIa}
             setUsarIa={setUsarIa}
             alvos={alvos}

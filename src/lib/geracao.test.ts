@@ -138,7 +138,7 @@ describe("montarMaterial", () => {
       usouIa: true,
       respostas: { ...SEM_IA, mapa: { status: "rejected", reason: 429 } },
     });
-    expect(m.avisoIa).toMatch(/cota gratuita/);
+    expect(m.avisoIa).toMatch(/cota de uso/);
   });
 });
 

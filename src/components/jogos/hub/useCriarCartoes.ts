@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useIa } from "@/components/useIa";
 import type { MaterialSemCartoes } from "@/lib/hubJogos";
 import {
   cartoesDoMapa,
@@ -10,6 +11,7 @@ import {
   novoCartao,
   type BaseCartao,
 } from "@/lib/jogos";
+import { pedirIa } from "@/lib/iaCliente";
 import { adicionar, remover, usePerfil } from "@/lib/store";
 import type { Cartao, Registro } from "@/lib/tipos";
 
@@ -18,15 +20,8 @@ export function useCriarCartoes(semCartoes: MaterialSemCartoes[], antigos: Regis
   const [criando, setCriando] = useState(false);
   const [progresso, setProgresso] = useState("");
   const [aviso, setAviso] = useState("");
-  const [iaDisponivel, setIaDisponivel] = useState(false);
+  const { iaDisponivel } = useIa();
   const { perfil } = usePerfil();
-
-  useEffect(() => {
-    fetch("/api/status")
-      .then((r) => r.json())
-      .then((d) => setIaDisponivel(Boolean(d.ia)))
-      .catch(() => setIaDisponivel(false));
-  }, []);
 
   /** Cartões de um material: com IA (regras de formulação no prompt) ou, se falhar, pelo gerador local. */
   async function cartoesDe(m: MaterialSemCartoes): Promise<{ cartoes: BaseCartao[]; ia: boolean }> {
@@ -39,14 +34,14 @@ export function useCriarCartoes(semCartoes: MaterialSemCartoes[], antigos: Regis
     const texto = materialParaCartoes(f);
     if (!iaDisponivel || texto.length < 200) return { cartoes: local, ia: false };
     try {
-      const r = await fetch("/api/gerar", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ texto, titulo: m.titulo, modo: perfil?.modo, alvo: "cartoes" }),
+      const d = await pedirIa<{ cartoes?: BaseCartao[] }>({
+        texto,
+        titulo: m.titulo,
+        modo: perfil?.modo,
+        alvo: "cartoes",
       });
-      const d = r.ok ? await r.json() : null;
-      if (d?.cartoes?.length >= 3) {
-        const daIa = (d.cartoes as BaseCartao[]).map((c) => ({
+      if (d.cartoes && d.cartoes.length >= 3) {
+        const daIa = d.cartoes.map((c) => ({
           ...c,
           contexto: c.contexto ? `${m.titulo} › ${c.contexto}` : m.titulo,
         }));

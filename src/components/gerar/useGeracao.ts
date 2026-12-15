@@ -9,6 +9,7 @@ import {
   type AlvoGeracao,
   type Alvos,
 } from "@/lib/geracao";
+import { pedirIa as chamarIa } from "@/lib/iaCliente";
 import { extrairTextoPdf } from "@/lib/pdf";
 import { TAMANHOS } from "@/lib/resumo";
 import { adicionar } from "@/lib/store";
@@ -65,22 +66,15 @@ export function useGeracao() {
 
       // mapa e questões em chamadas separadas e paralelas (cada uma com instruções próprias);
       // se uma parte falhar, só ela cai na geração local
-      const pedirIa = async (alvo: AlvoGeracao) => {
-        const r = await fetch("/api/gerar", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            texto,
-            titulo: nome,
-            quantidade: p.qtd,
-            modo: p.modo,
-            alvo,
-            tamanho: p.tamanhoResumo,
-          }),
+      const pedirIa = (alvo: AlvoGeracao) =>
+        chamarIa({
+          texto,
+          titulo: nome,
+          quantidade: p.qtd,
+          modo: p.modo,
+          alvo,
+          tamanho: p.tamanhoResumo,
         });
-        if (!r.ok) throw r.status;
-        return r.json();
-      };
       const naoPedido = Promise.reject<never>(null);
       naoPedido.catch(() => undefined);
       const pedir = (alvo: AlvoGeracao) => (p.usarIa && p.alvos[alvo] ? pedirIa(alvo) : naoPedido);
