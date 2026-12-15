@@ -34,13 +34,13 @@ export function useCriarCartoes(semCartoes: MaterialSemCartoes[], antigos: Regis
     const texto = materialParaCartoes(f);
     if (!iaDisponivel || texto.length < 200) return { cartoes: local, ia: false };
     try {
-      const d = await pedirIa<{ cartoes?: BaseCartao[] }>({
+      const d = await pedirIa({
         texto,
         titulo: m.titulo,
         modo: perfil?.modo,
         alvo: "cartoes",
       });
-      if (d.cartoes && d.cartoes.length >= 3) {
+      if (d.cartoes.length >= 3) {
         const daIa = d.cartoes.map((c) => ({
           ...c,
           contexto: c.contexto ? `${m.titulo} › ${c.contexto}` : m.titulo,

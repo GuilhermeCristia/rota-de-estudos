@@ -8,14 +8,13 @@ import {
   validarPedido,
   type AlvoIa,
 } from "@/lib/limiteIa";
+import { normalizarCartoes, normalizarQuestoes, type RespostaDe } from "@/lib/ia/resposta";
 import { normalizarConexoes, normalizarNo } from "@/lib/mapa";
 import { normalizarResumo } from "@/lib/resumo";
 import { liberarIa, supabaseNoServidor } from "./acesso";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-
-type Alvo = AlvoIa;
 
 // antes de tocar no Supabase ou na IA (e único limite quando não há Supabase): chamadas por IP a cada 10 minutos (por instância)
 const limitePorIp = new LimitadorJanela(
@@ -256,7 +255,7 @@ export async function POST(req: Request) {
     modo === "concurseiro"
       ? "concurseiros (dê ênfase ao que as bancas costumam cobrar)"
       : "universitários (dê ênfase à compreensão dos conceitos)";
-  const instrucoes: Record<Alvo, string> = {
+  const instrucoes: Record<AlvoIa, string> = {
     mapa: INSTRUCOES_MAPA,
     resumo: INSTRUCOES_RESUMO,
     questoes: INSTRUCOES_QUESTOES,
@@ -291,40 +290,33 @@ ${texto}`;
     const inicio = saida.indexOf("{");
     const fim = saida.lastIndexOf("}");
     const json = JSON.parse(saida.slice(inicio, fim + 1));
-    if (alvo === "questoes")
-      return NextResponse.json({ questoes: Array.isArray(json.questoes) ? json.questoes : [] });
-    if (alvo === "cartoes") return NextResponse.json({ cartoes: normalizarCartoes(json.cartoes) });
+    if (alvo === "questoes") {
+      const resposta: RespostaDe<"questoes"> = { questoes: normalizarQuestoes(json.questoes) };
+      return NextResponse.json(resposta);
+    }
+    if (alvo === "cartoes") {
+      const resposta: RespostaDe<"cartoes"> = { cartoes: normalizarCartoes(json.cartoes) };
+      return NextResponse.json(resposta);
+    }
     if (alvo === "resumo") {
       const resumo = normalizarResumo(json, titulo, tamanho);
       if (!resumo) throw new Error("resumo vazio");
-      return NextResponse.json({ resumo });
+      const resposta: RespostaDe<"resumo"> = { resumo };
+      return NextResponse.json(resposta);
     }
     // o mapa é validado aqui: textos limitados, tipos válidos, conexões só entre nós que existem
     const mapa = normalizarNo(json.mapa);
     if (!mapa?.filhos?.length) throw new Error("mapa vazio");
-    const resumo = typeof json.resumo === "string" ? json.resumo.trim().slice(0, 800) : undefined;
-    return NextResponse.json({ mapa, resumo, conexoes: normalizarConexoes(json.conexoes, mapa) });
+    const resposta: RespostaDe<"mapa"> = {
+      mapa,
+      resumo: typeof json.resumo === "string" ? json.resumo.trim().slice(0, 800) : undefined,
+      conexoes: normalizarConexoes(json.conexoes, mapa),
+    };
+    return NextResponse.json(resposta);
   } catch {
     return NextResponse.json(
       { erro: "Não foi possível interpretar a resposta da IA." },
       { status: 502 },
     );
   }
-}
-
-/** Cartões da IA: textos limitados e frente que seja de fato uma pergunta (ou lacuna). */
-function normalizarCartoes(entrada: unknown) {
-  if (!Array.isArray(entrada)) return [];
-  const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-  return entrada
-    .map((c) => {
-      const r = (c ?? {}) as Record<string, unknown>;
-      return {
-        contexto: txt(r.contexto, 80) || undefined,
-        frente: txt(r.frente, 400),
-        verso: txt(r.verso, 800),
-      };
-    })
-    .filter((c) => c.frente && c.verso && (/[?]s*$/.test(c.frente) || /_{3,}/.test(c.frente)))
-    .slice(0, 40);
 }

@@ -1,3 +1,4 @@
+import { ehCotaEsgotada, type RespostaDe } from "./ia/resposta";
 import { gerarMapaLocal, type MapaGerado } from "./mapa";
 import { gerarQuestoesLocal } from "./questoes";
 import { gerarResumoLocal } from "./resumo";
@@ -63,25 +64,12 @@ export function nomeDoMaterial(titulo: string, nomeArquivo?: string) {
   return titulo.trim() || nomeArquivo?.replace(/\.pdf$/i, "") || "Material de estudo";
 }
 
-/** Questões da IA com enunciado, 2+ alternativas e índice da correta válido. */
-export function questoesValidas(lista: unknown): Questao[] {
-  return ((lista ?? []) as Questao[]).filter(
-    (q) =>
-      q.enunciado &&
-      Array.isArray(q.alternativas) &&
-      q.alternativas.length >= 2 &&
-      q.correta >= 0 &&
-      q.correta < q.alternativas.length,
-  );
-}
-
-/* eslint-disable @typescript-eslint/no-explicit-any -- respostas da API ainda não validadas */
+/** Respostas de /api/gerar para cada alvo (rejeitada = não pedida ou falhou). */
 export interface RespostasIa {
-  mapa: PromiseSettledResult<any>;
-  questoes: PromiseSettledResult<any>;
-  resumo: PromiseSettledResult<any>;
+  mapa: PromiseSettledResult<RespostaDe<"mapa">>;
+  questoes: PromiseSettledResult<RespostaDe<"questoes">>;
+  resumo: PromiseSettledResult<RespostaDe<"resumo">>;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export interface MaterialGerado {
   mapa: MapaGerado | null;
@@ -112,7 +100,7 @@ export function montarMaterial(p: {
   let mapa: MapaGerado | null = null;
   let origemMapa: "ia" | "local" = "local";
   if (alvos.mapa) {
-    if (r.mapa.status === "fulfilled" && r.mapa.value.mapa?.texto) {
+    if (r.mapa.status === "fulfilled") {
       mapa = {
         raiz: r.mapa.value.mapa,
         resumo: r.mapa.value.resumo,
@@ -126,7 +114,7 @@ export function montarMaterial(p: {
   let origemQuestoes: "ia" | "local" = "local";
   if (alvos.questoes) {
     if (r.questoes.status === "fulfilled") {
-      questoes = questoesValidas(r.questoes.value.questoes);
+      questoes = r.questoes.value.questoes;
       if (questoes.length) origemQuestoes = "ia";
     }
     // a IA devolveu menos que o pedido (ou falhou): completa com o gerador local
@@ -138,7 +126,7 @@ export function montarMaterial(p: {
   let resumo: Omit<Resumo, "materiaId"> | null = null;
   if (alvos.resumo)
     resumo =
-      r.resumo.status === "fulfilled" && r.resumo.value.resumo
+      r.resumo.status === "fulfilled"
         ? r.resumo.value.resumo
         : gerarResumoLocal(texto, nome, p.tamanho);
 
@@ -150,7 +138,7 @@ export function montarMaterial(p: {
   const comIa = partes.some((x) => x.ia);
   const faltouIa = p.usouIa && partes.some((x) => !x.ia);
   const cota = [r.mapa, r.questoes, r.resumo].some(
-    (x) => x.status === "rejected" && x.reason === 429,
+    (x) => x.status === "rejected" && ehCotaEsgotada(x.reason),
   );
   const avisoIa = faltouIa
     ? cota
