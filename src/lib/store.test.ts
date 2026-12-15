@@ -106,6 +106,15 @@ describe("store no modo local", () => {
     expect(await listar("materia")).toEqual([]);
   });
 
+  it("o aviso diz qual coleção mudou", async () => {
+    const tipos: unknown[] = [];
+    janela.addEventListener(EVENTO, (e) => tipos.push((e as CustomEvent).detail?.tipo));
+    const id = await adicionar("materia", materia("Direito"));
+    await remover("materia", id);
+    await adicionar("anotacao", { materiaId: "m1", texto: "rever", data: "2026-01-01" });
+    expect(tipos).toEqual(["materia", "materia", "anotacao"]);
+  });
+
   it("avisa as telas a cada gravação", async () => {
     const ouvinte = vi.fn();
     janela.addEventListener(EVENTO, ouvinte);
