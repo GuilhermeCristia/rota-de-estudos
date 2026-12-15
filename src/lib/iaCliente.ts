@@ -1,7 +1,7 @@
 "use client";
 
 import { ErroPedidoIa, type RespostaDe } from "./ia/resposta";
-import { LIMITE_TEXTO, type AlvoIa } from "./limiteIa";
+import { LIMITE_TEXTO, type Alvo } from "./limiteIa";
 import { getSupabase } from "./supabase";
 
 /**
@@ -9,7 +9,7 @@ import { getSupabase } from "./supabase";
  * O texto vai cortado no limite aceito pela rota.
  * Em erro, lança um ErroPedidoIa com o status HTTP (401, 429…) para quem chamou cair no gerador local.
  */
-export async function pedirIa<A extends AlvoIa>(
+export async function pedirIa<A extends Alvo>(
   corpo: { alvo: A; texto: string } & Record<string, unknown>,
 ): Promise<RespostaDe<A>> {
   const sb = getSupabase();

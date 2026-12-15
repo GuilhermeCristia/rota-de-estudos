@@ -35,7 +35,7 @@ export default function PainelPage() {
     () => (perfil ? (gerarCronograma(perfil, materias)[hoje] ?? []) : []),
     [perfil, materias, hoje],
   );
-  // concurseiro: a prova do concurso; universitário: a próxima prova entre as disciplinas
+  // concurseiro: a prova do concurso; universitário: a próxima prova entre as matérias
   const proxima = useMemo(
     () => (perfil?.modo === "universitario" ? (proximasProvas(materias)[0] ?? null) : null),
     [perfil, materias],

@@ -6,7 +6,7 @@ import {
   ipDaRequisicao,
   tokenDoCabecalho,
   validarPedido,
-  type AlvoIa,
+  type Alvo,
 } from "@/lib/limiteIa";
 import { normalizarCartoes, normalizarQuestoes, type RespostaDe } from "@/lib/ia/resposta";
 import { normalizarConexoes, normalizarNo } from "@/lib/mapa";
@@ -255,7 +255,7 @@ export async function POST(req: Request) {
     modo === "concurseiro"
       ? "concurseiros (dê ênfase ao que as bancas costumam cobrar)"
       : "universitários (dê ênfase à compreensão dos conceitos)";
-  const instrucoes: Record<AlvoIa, string> = {
+  const instrucoes: Record<Alvo, string> = {
     mapa: INSTRUCOES_MAPA,
     resumo: INSTRUCOES_RESUMO,
     questoes: INSTRUCOES_QUESTOES,

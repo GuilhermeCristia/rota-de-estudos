@@ -6,8 +6,8 @@ import { useAuth } from "./Provedores";
 
 /** Convite para começar/criar conta no fim da home. Some para quem já entrou na conta. */
 export function ChamadaFinal() {
-  const { sessao, carregando } = useAuth();
-  if (carregando || sessao) return null;
+  const { login, carregando } = useAuth();
+  if (carregando || login) return null;
 
   return (
     <section

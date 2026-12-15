@@ -231,14 +231,14 @@ export function gerarMapaLocal(textoBruto: string, titulo: string): MapaGerado {
     texto: titulo,
     filhos: ramos.filter((r) => r.filhos?.length).slice(0, MAX_RAMOS),
   };
-  // resumo: a frase de abertura do material + os temas que ele aborda
+  // síntese do mapa: a frase de abertura do material + os temas que ele aborda
   const temas = raiz.filhos!.map((r) => r.texto.toLowerCase());
   const abordagem =
     temas.length > 1
       ? `O material aborda ${temas.slice(0, -1).join(", ")} e ${temas[temas.length - 1]}.`
       : "";
-  const resumo = [lista[0]?.texto, abordagem].filter(Boolean).join(" ");
-  return { raiz, resumo: resumo || undefined, conexoes: conexoesLocais(raiz, defs) };
+  const sintese = [lista[0]?.texto, abordagem].filter(Boolean).join(" ");
+  return { raiz, resumo: sintese || undefined, conexoes: conexoesLocais(raiz, defs) };
 }
 
 /* ---------- validação (IA e usuário) ---------- */

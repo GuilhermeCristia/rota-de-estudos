@@ -9,7 +9,7 @@ import { useAuth } from "./Provedores";
  * `exigeLogin` indica que a IA existe, mas a pessoa está no modo local.
  */
 export function useIa() {
-  const { sessao } = useAuth();
+  const { login } = useAuth();
   const [status, setStatus] = useState({ ia: false, exigeLogin: true });
 
   useEffect(() => {
@@ -19,6 +19,6 @@ export function useIa() {
       .catch(() => setStatus({ ia: false, exigeLogin: true }));
   }, []);
 
-  const precisaLogin = status.exigeLogin && !sessao;
+  const precisaLogin = status.exigeLogin && !login;
   return { iaDisponivel: status.ia && !precisaLogin, exigeLogin: status.ia && precisaLogin };
 }

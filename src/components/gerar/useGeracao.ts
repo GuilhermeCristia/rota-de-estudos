@@ -7,7 +7,7 @@ import {
   mensagemDoResultado,
   nomeDoMaterial,
   textoSuficiente,
-  type AlvoGeracao,
+  type AlvoGerar,
   type Alvos,
   type MaterialGerado,
 } from "@/lib/geracao";
@@ -78,7 +78,7 @@ export function useGeracao() {
     try {
       // mapa e questões em chamadas separadas e paralelas (cada uma com instruções próprias);
       // se uma parte falhar, só ela cai na geração local
-      const pedir = <A extends AlvoGeracao>(alvo: A) =>
+      const pedir = <A extends AlvoGerar>(alvo: A) =>
         p.usarIa && p.alvos[alvo]
           ? pedirIa({
               texto,

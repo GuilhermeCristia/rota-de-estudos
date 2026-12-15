@@ -25,17 +25,17 @@ export const usePreferencias = () => useContext(PrefContexto);
 /* ---------- Autenticação ---------- */
 
 const AuthContexto = createContext<{
-  sessao: Session | null;
+  login: Session | null;
   carregando: boolean;
   modoLocal: boolean;
   sair: () => Promise<void>;
-}>({ sessao: null, carregando: true, modoLocal: true, sair: async () => {} });
+}>({ login: null, carregando: true, modoLocal: true, sair: async () => {} });
 
 export const useAuth = () => useContext(AuthContexto);
 
 export function Provedores({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<Preferencias>(PREF_PADRAO);
-  const [sessao, setSessao] = useState<Session | null>(null);
+  const [login, setLogin] = useState<Session | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [prefLida, setPrefLida] = useState(false);
 
@@ -79,10 +79,10 @@ export function Provedores({ children }: { children: ReactNode }) {
       return;
     }
     sb.auth.getSession().then(({ data }) => {
-      setSessao(data.session);
+      setLogin(data.session);
       setCarregando(false);
     });
-    const { data } = sb.auth.onAuthStateChange((_evento, s) => setSessao(s));
+    const { data } = sb.auth.onAuthStateChange((_evento, s) => setLogin(s));
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -93,7 +93,7 @@ export function Provedores({ children }: { children: ReactNode }) {
   return (
     <PrefContexto.Provider value={{ pref, setPref }}>
       <AuthContexto.Provider
-        value={{ sessao, carregando, modoLocal: !supabaseConfigurado || !sessao, sair }}
+        value={{ login, carregando, modoLocal: !supabaseConfigurado || !login, sair }}
       >
         {children}
       </AuthContexto.Provider>

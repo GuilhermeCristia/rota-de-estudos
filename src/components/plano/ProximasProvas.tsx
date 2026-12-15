@@ -1,6 +1,6 @@
 import { dataCurta, textoDias, type proximasProvas } from "@/lib/plano";
 
-/** Próximas provas das disciplinas (universitários), as de até 14 dias em destaque. */
+/** Próximas provas das matérias (universitários), as de até 14 dias em destaque. */
 export function ProximasProvas({ provas }: { provas: ReturnType<typeof proximasProvas> }) {
   return (
     <section className="cartao" aria-labelledby="titulo-provas">

@@ -1,8 +1,8 @@
 import { diasAte, provasDaMateria } from "./plano";
 import type { Anexo, Anotacao, Materia, MapaMental, Questionario, Registro } from "./tipos";
 
-/** Conteúdo de uma disciplina: anexos (mais novos primeiro), anotações por data e contagens. */
-export function conteudoDaDisciplina(
+/** Conteúdo de uma matéria: anexos (mais novos primeiro), anotações por data e contagens. */
+export function conteudoDaMateria(
   id: string,
   todosAnexos: Registro<Anexo>[],
   todasAnotacoes: Registro<Anotacao>[],
@@ -19,7 +19,7 @@ export function conteudoDaDisciplina(
   };
 }
 
-/** Todas as provas da disciplina com os dias que faltam (negativo = já passou). */
+/** Todas as provas da matéria com os dias que faltam (negativo = já passou). */
 export function provasComDias(m: Materia, hoje = new Date()) {
   return provasDaMateria(m).map((p) => ({ ...p, dias: diasAte(p.data, hoje)! }));
 }

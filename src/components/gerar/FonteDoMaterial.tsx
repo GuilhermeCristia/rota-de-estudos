@@ -1,6 +1,6 @@
 "use client";
 
-/** PDF (ou o de apoio vindo da disciplina) ou texto colado. */
+/** PDF (ou o de apoio vindo da matéria) ou texto colado. */
 export function FonteDoMaterial({
   arquivo,
   deAnexo,

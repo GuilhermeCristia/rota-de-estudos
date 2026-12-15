@@ -5,7 +5,7 @@ import { getSupabase } from "./supabase";
 import type { Anexo, Registro } from "./tipos";
 
 /*
- * PDFs de apoio das disciplinas. Com login, o arquivo vai para o bucket privado
+ * PDFs de apoio das matérias. Com login, o arquivo vai para o bucket privado
  * `materiais` do Supabase Storage (pasta = id do usuário); sem login, fica no
  * IndexedDB do navegador. Os metadados são registros `anexo` na camada de dados.
  */
@@ -122,7 +122,7 @@ export async function removerAnexo(registro: Registro<Anexo>) {
   await remover("anexo", registro.id);
 }
 
-/** Remove a disciplina junto com seus PDFs e anotações. */
+/** Remove a matéria junto com seus PDFs e anotações. */
 export async function removerMateria(materiaId: string) {
   const [anexos, anotacoes] = await Promise.all([listar("anexo"), listar("anotacao")]);
   for (const a of anexos.filter((x) => x.dados.materiaId === materiaId)) await removerAnexo(a);

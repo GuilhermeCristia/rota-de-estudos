@@ -1,4 +1,4 @@
-import type { AlvoIa } from "@/lib/limiteIa";
+import type { Alvo } from "@/lib/limiteIa";
 import type { Cartao, ConexaoMapa, NoMapa, Questao, Resumo, TipoQuestao } from "@/lib/tipos";
 
 /*
@@ -15,7 +15,7 @@ export interface RespostaIa {
 }
 
 /** Resposta de um alvo (não compila se um alvo aceito pela rota ficar sem formato). */
-export type RespostaDe<A extends AlvoIa> = RespostaIa[A];
+export type RespostaDe<A extends Alvo> = RespostaIa[A];
 
 /** Falha de um pedido à IA, com o status HTTP (401 sem login, 429 cota, 5xx…). */
 export class ErroPedidoIa extends Error {

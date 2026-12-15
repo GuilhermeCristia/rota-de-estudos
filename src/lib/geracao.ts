@@ -1,4 +1,5 @@
 import { ehCotaEsgotada, type RespostaDe } from "./ia/resposta";
+import type { Alvo } from "./limiteIa";
 import { gerarMapaLocal, type MapaGerado } from "./mapa";
 import { gerarQuestoesLocal } from "./questoes";
 import { gerarResumoLocal } from "./resumo";
@@ -9,8 +10,9 @@ import type { Modo, Questao, Resumo, TamanhoResumo } from "./tipos";
  * gerador local e o texto do resultado. A chamada à IA e a gravação ficam no hook.
  */
 
-export type AlvoGeracao = "mapa" | "questoes" | "resumo";
-export type Alvos = Record<AlvoGeracao, boolean>;
+/** Alvos da página Gerar (os cartões são pedidos na área de jogos). */
+export type AlvoGerar = Exclude<Alvo, "cartoes">;
+export type Alvos = Record<AlvoGerar, boolean>;
 
 /** "a", "a e b", "a, b e c". */
 export function juntarNomes(nomes: string[]) {
@@ -27,7 +29,7 @@ export function alvosDaUrl(alvo: string | null): Alvos | null {
 }
 
 /** Marca/desmarca um alvo; pelo menos uma opção de "O que gerar" fica marcada. */
-export function alternarAlvo(alvos: Alvos, alvo: AlvoGeracao): Alvos {
+export function alternarAlvo(alvos: Alvos, alvo: AlvoGerar): Alvos {
   const novo = { ...alvos, [alvo]: !alvos[alvo] };
   return novo.mapa || novo.questoes || novo.resumo ? novo : alvos;
 }

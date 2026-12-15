@@ -581,13 +581,13 @@ export function cartaoPendente(c: Cartao, hoje = new Date()) {
 
 export function novoCartao(
   base: BaseCartao,
-  origem: string,
+  materialDeOrigem: string,
   materiaId?: string,
   hoje = new Date(),
 ): Cartao {
   return {
     ...base,
-    origem,
+    origem: materialDeOrigem, // nome do campo gravado (ver docs/adr/0004)
     materiaId,
     versao: VERSAO_CARTOES,
     caixa: 0,
