@@ -24,7 +24,7 @@ async function carregarPdfjs() {
 export async function extrairTextoPdf(
   arquivo: File,
   aoProgredir?: (pagina: number, total: number) => void,
-  maxPaginas = 80
+  maxPaginas = 80,
 ): Promise<string> {
   const lib = await carregarPdfjs();
   const dados = new Uint8Array(await arquivo.arrayBuffer());

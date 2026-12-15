@@ -54,7 +54,9 @@ export default function MateriaisPage() {
       ) : !carregando && !mapas.length ? (
         <div className="cartao space-y-3 text-center">
           <p className="font-titulo text-xl font-bold">Nenhum mapa ainda</p>
-          <p className="subtitulo mx-auto max-w-lg">Gere um mapa a partir de um PDF ou crie o seu do zero, com os tópicos que quiser.</p>
+          <p className="subtitulo mx-auto max-w-lg">
+            Gere um mapa a partir de um PDF ou crie o seu do zero, com os tópicos que quiser.
+          </p>
           <Link href="/gerar" className="btn-primario">
             Gerar um mapa
           </Link>
@@ -68,10 +70,18 @@ export default function MateriaisPage() {
                   type="button"
                   aria-pressed={selecionado === m.id}
                   onClick={() => setSelecionado(m.id)}
-                  className={selecionado === m.id ? "btn-primario min-h-9 text-sm" : "btn-secundario min-h-9 text-sm"}
+                  className={
+                    selecionado === m.id
+                      ? "btn-primario min-h-9 text-sm"
+                      : "btn-secundario min-h-9 text-sm"
+                  }
                 >
                   {m.dados.titulo}
-                  {m.dados.origem !== "local" && <span className="text-xs opacity-80">· {m.dados.origem === "ia" ? "IA" : "seu"}</span>}
+                  {m.dados.origem !== "local" && (
+                    <span className="text-xs opacity-80">
+                      · {m.dados.origem === "ia" ? "IA" : "seu"}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
@@ -83,11 +93,16 @@ export default function MateriaisPage() {
                   <h2 className="text-lg font-bold">{mapaAtual.dados.titulo}</h2>
                   <p className="text-sm text-tinta-suave">
                     {contarNos(mapaAtual.dados.raiz) - 1} tópicos
-                    {mapaAtual.dados.editadoEm && ` · editado em ${new Date(mapaAtual.dados.editadoEm).toLocaleDateString("pt-BR")}`}
+                    {mapaAtual.dados.editadoEm &&
+                      ` · editado em ${new Date(mapaAtual.dados.editadoEm).toLocaleDateString("pt-BR")}`}
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" className="btn-secundario min-h-9 text-sm" onClick={() => setEditando(mapaAtual)}>
+                  <button
+                    type="button"
+                    className="btn-secundario min-h-9 text-sm"
+                    onClick={() => setEditando(mapaAtual)}
+                  >
                     Editar
                   </button>
                   <button

@@ -1,5 +1,14 @@
 import { encurtar, escapar, normalizarTexto, palavrasChave, semAcento } from "./gerador";
-import { extrairDefinicoes, extrairFrases, extrairListas, maiuscula, semPontoFinal, type Definicao, type Frase, type Lista } from "./questoes";
+import {
+  extrairDefinicoes,
+  extrairFrases,
+  extrairListas,
+  maiuscula,
+  semPontoFinal,
+  type Definicao,
+  type Frase,
+  type Lista,
+} from "./questoes";
 import type { ConexaoMapa, MapaMental, NoMapa, TipoNo } from "./tipos";
 
 /*
@@ -35,7 +44,8 @@ const CONECTIVOS =
 
 const FRONTEIRAS = [", ", "; ", " enquanto ", " mas ", " porém ", " pois ", " e "];
 // "Na comunicação assíncrona, …" — o que vem antes da vírgula é só uma introdução
-const INTRODUTORIA = /^(na|no|nas|nos|em|segundo|para|com|de acordo|conforme|ao|durante|após|antes)\s/iu;
+const INTRODUTORIA =
+  /^(na|no|nas|nos|em|segundo|para|com|de acordo|conforme|ao|durante|após|antes)\s/iu;
 
 /** Ideia curta para o nó (corta numa fronteira de oração que deixe uma ideia completa); a frase inteira vai para o detalhe. */
 function ideiaChave(frase: string) {
@@ -55,12 +65,28 @@ export function tituloDeRamo(titulo: string) {
 }
 
 export function classificar(frase: string): TipoNo | undefined {
-  if (/(^|\s)(não|nunca|exceto|salvo|vedad[oa]s?|proibid[oa]s?|cuidado|atenção|somente|apenas|exclusivamente)(\s|,|$)/iu.test(frase)) return "atencao";
+  if (
+    /(^|\s)(não|nunca|exceto|salvo|vedad[oa]s?|proibid[oa]s?|cuidado|atenção|somente|apenas|exclusivamente)(\s|,|$)/iu.test(
+      frase,
+    )
+  )
+    return "atencao";
   if (/(por exemplo|como no caso|tais como|a exemplo de)/iu.test(frase)) return "exemplo";
-  if (/(enquanto|ao passo que|diferentemente|em contraste|por outro lado|ao contrário|já na|já no)/iu.test(frase)) return "comparacao";
-  if (/(primeiro|em seguida|depois|etapa|fase|passo|por fim|inicialmente|finalmente)/iu.test(frase)) return "processo";
+  if (
+    /(enquanto|ao passo que|diferentemente|em contraste|por outro lado|ao contrário|já na|já no)/iu.test(
+      frase,
+    )
+  )
+    return "comparacao";
+  if (/(primeiro|em seguida|depois|etapa|fase|passo|por fim|inicialmente|finalmente)/iu.test(frase))
+    return "processo";
   if (/[=×÷√∑]|\b\w+\s*\^\s*\d/u.test(frase)) return "formula";
-  if (/\d+(?:[.,]\d+)?\s*(%|por cento|dias?|horas?|anos?|meses|camadas|etapas|vezes|bits?|bytes?)/iu.test(frase)) return "dado";
+  if (
+    /\d+(?:[.,]\d+)?\s*(%|por cento|dias?|horas?|anos?|meses|camadas|etapas|vezes|bits?|bytes?)/iu.test(
+      frase,
+    )
+  )
+    return "dado";
   return undefined;
 }
 
@@ -105,7 +131,10 @@ function secaoDaLista(l: Lista, texto: string, lista: Frase[]) {
 }
 
 function montarRamo(titulo: string, frases: Frase[], defs: Definicao[], listas: Lista[]): NoMapa {
-  const usadas = new Set<number>([...defs.map((d) => d.frase.i), ...listas.flatMap((l) => (l.frase ? [l.frase.i] : []))]);
+  const usadas = new Set<number>([
+    ...defs.map((d) => d.frase.i),
+    ...listas.flatMap((l) => (l.frase ? [l.frase.i] : [])),
+  ]);
   const filhos: NoMapa[] = [...defs.map(noDefinicao), ...listas.map(noLista)];
   const vagas = Math.max(2, MAX_FILHOS - filhos.length);
   const chave = frases
@@ -123,11 +152,14 @@ function conexoesLocais(raiz: NoMapa, defs: Definicao[]): ConexaoMapa[] {
   const ramos = raiz.filhos ?? [];
   for (const d of defs) {
     const re = new RegExp(`(^|[^\\p{L}])${escapar(d.termo)}(?=[^\\p{L}]|$)`, "iu");
-    const ramoDef = ramos.findIndex((r) => r.filhos?.some((f) => f.tipo === "definicao" && f.texto === maiuscula(d.termo)));
+    const ramoDef = ramos.findIndex((r) =>
+      r.filhos?.some((f) => f.tipo === "definicao" && f.texto === maiuscula(d.termo)),
+    );
     ramos.forEach((r, i) => {
       if (i === ramoDef || saida.length >= 6) return;
       const no = r.filhos?.find((f) => f.tipo !== "definicao" && f.detalhe && re.test(f.detalhe));
-      if (no && !saida.some((c) => c.de === no.texto)) saida.push({ de: no.texto, para: maiuscula(d.termo), rotulo: "usa o conceito de" });
+      if (no && !saida.some((c) => c.de === no.texto))
+        saida.push({ de: no.texto, para: maiuscula(d.termo), rotulo: "usa o conceito de" });
     });
   }
   return saida;
@@ -149,15 +181,18 @@ export function gerarMapaLocal(textoBruto: string, titulo: string): MapaGerado {
         s,
         lista.filter((f) => f.secao === s),
         defs.filter((d) => d.frase.secao === s),
-        listas.filter((l) => secaoDaLista(l, texto, lista) === s)
-      )
+        listas.filter((l) => secaoDaLista(l, texto, lista) === s),
+      ),
     );
     // muitas seções numeradas (1.1, 1.2…): agrupa pelo número de topo
     if (ramos.length > MAX_RAMOS) {
       const grupos = new Map<string, NoMapa>();
       secoes.forEach((s, i) => {
         const topo = s.match(/^(\d+)[.)]/)?.[1] ?? s;
-        const g = grupos.get(topo) ?? { texto: topo === s ? ramos[i].texto : `Parte ${topo}`, filhos: [] };
+        const g = grupos.get(topo) ?? {
+          texto: topo === s ? ramos[i].texto : `Parte ${topo}`,
+          filhos: [],
+        };
         if (/^\d+[.)]?\s/.test(s) && !/^\d+\.\d/.test(s)) g.texto = ramos[i].texto;
         g.filhos!.push(ramos[i]);
         grupos.set(topo, g);
@@ -167,9 +202,13 @@ export function gerarMapaLocal(textoBruto: string, titulo: string): MapaGerado {
   } else {
     // sem títulos: conceitos, listas e grupos por termo-chave
     ramos = [];
-    if (defs.length) ramos.push({ texto: "Conceitos-chave", filhos: defs.slice(0, MAX_FILHOS).map(noDefinicao) });
+    if (defs.length)
+      ramos.push({ texto: "Conceitos-chave", filhos: defs.slice(0, MAX_FILHOS).map(noDefinicao) });
     ramos.push(...listas.slice(0, 3).map(noLista));
-    const usadas = new Set<number>([...defs.map((d) => d.frase.i), ...listas.flatMap((l) => (l.frase ? [l.frase.i] : []))]);
+    const usadas = new Set<number>([
+      ...defs.map((d) => d.frase.i),
+      ...listas.flatMap((l) => (l.frase ? [l.frase.i] : [])),
+    ]);
     for (const termo of chaves) {
       if (ramos.length >= MAX_RAMOS - 1) break;
       const re = new RegExp(`(^|[^\\p{L}])${escapar(termo)}(?=[^\\p{L}]|$)`, "iu");
@@ -180,11 +219,16 @@ export function gerarMapaLocal(textoBruto: string, titulo: string): MapaGerado {
     }
   }
 
-  const raiz: NoMapa = { texto: titulo, filhos: ramos.filter((r) => r.filhos?.length).slice(0, MAX_RAMOS) };
+  const raiz: NoMapa = {
+    texto: titulo,
+    filhos: ramos.filter((r) => r.filhos?.length).slice(0, MAX_RAMOS),
+  };
   // resumo: a frase de abertura do material + os temas que ele aborda
   const temas = raiz.filhos!.map((r) => r.texto.toLowerCase());
   const abordagem =
-    temas.length > 1 ? `O material aborda ${temas.slice(0, -1).join(", ")} e ${temas[temas.length - 1]}.` : "";
+    temas.length > 1
+      ? `O material aborda ${temas.slice(0, -1).join(", ")} e ${temas[temas.length - 1]}.`
+      : "";
   const resumo = [lista[0]?.texto, abordagem].filter(Boolean).join(" ");
   return { raiz, resumo: resumo || undefined, conexoes: conexoesLocais(raiz, defs) };
 }
@@ -272,7 +316,8 @@ export function topicosParaMapa(entrada: string, titulo: string): NoMapa {
     pilha.push({ nivel, no });
   }
   // uma única linha sem recuo vira o tema central
-  if (raiz.filhos!.length === 1 && raiz.filhos![0].filhos?.length && !titulo.trim()) return raiz.filhos![0];
+  if (raiz.filhos!.length === 1 && raiz.filhos![0].filhos?.length && !titulo.trim())
+    return raiz.filhos![0];
   return raiz;
 }
 

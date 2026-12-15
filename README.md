@@ -27,7 +27,7 @@ Sem nenhuma variável de ambiente o site funciona em **modo local** (dados no `l
 1. Crie um projeto em https://supabase.com.
 2. Em **SQL Editor**, rode o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) (cria a tabela `registros` com RLS).
 3. Em **Project Settings → API**, copie a URL e a chave `anon` para `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. Em **Authentication → URL Configuration**, coloque a URL do site da Vercel em *Site URL*.
+4. Em **Authentication → URL Configuration**, coloque a URL do site da Vercel em _Site URL_.
 
 ## IA opcional
 

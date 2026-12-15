@@ -37,14 +37,18 @@ const SCRIPT_TEMA = `try{var p=JSON.parse(localStorage.getItem("plano-estudos:pr
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${corpo.variable} ${titulo.variable} ${pixel.variable}`} suppressHydrationWarning>
+    <html
+      lang="pt-BR"
+      className={`${corpo.variable} ${titulo.variable} ${pixel.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
       <body className="min-h-screen overflow-x-clip antialiased">
         <a
           href="#conteudo"
-          className="sr-only-focavel fixed left-4 top-4 z-50 rounded-xl bg-destaque px-4 py-2 font-semibold text-sobre-destaque"
+          className="sr-only-focavel fixed top-4 left-4 z-50 rounded-xl bg-destaque px-4 py-2 font-semibold text-sobre-destaque"
         >
           Pular para o conteúdo
         </a>
@@ -52,13 +56,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Provedores>
           <Cabecalho />
           <AvisoModoLocal />
-          <main id="conteudo" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none sm:py-10">
+          <main
+            id="conteudo"
+            tabIndex={-1}
+            className="mx-auto max-w-6xl px-4 py-8 outline-none sm:py-10"
+          >
             {children}
           </main>
           <footer className="mx-auto mt-8 max-w-6xl px-4 pb-10">
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-linha pt-6 text-sm text-tinta-suave">
               <p>
-                <span className="font-titulo font-bold text-tinta">Rota de Estudos</span> · feito para quem estuda com constância.
+                <span className="font-titulo font-bold text-tinta">Rota de Estudos</span> · feito
+                para quem estuda com constância.
               </p>
               <nav aria-label="Rodapé" className="flex gap-4">
                 <Link href="/plano" className="hover:text-tinta">

@@ -43,7 +43,8 @@ export function Provedores({ children }: { children: ReactNode }) {
     try {
       const salvo = localStorage.getItem(CHAVE_PREF);
       if (salvo) setPrefState({ ...PREF_PADRAO, ...JSON.parse(salvo) });
-      else if (window.matchMedia("(prefers-color-scheme: dark)").matches) setPrefState({ ...PREF_PADRAO, tema: "escuro" });
+      else if (window.matchMedia("(prefers-color-scheme: dark)").matches)
+        setPrefState({ ...PREF_PADRAO, tema: "escuro" });
     } catch {
       /* sem armazenamento */
     }
@@ -91,7 +92,9 @@ export function Provedores({ children }: { children: ReactNode }) {
 
   return (
     <PrefContexto.Provider value={{ pref, setPref }}>
-      <AuthContexto.Provider value={{ sessao, carregando, modoLocal: !supabaseConfigurado || !sessao, sair }}>
+      <AuthContexto.Provider
+        value={{ sessao, carregando, modoLocal: !supabaseConfigurado || !sessao, sair }}
+      >
         {children}
       </AuthContexto.Provider>
     </PrefContexto.Provider>

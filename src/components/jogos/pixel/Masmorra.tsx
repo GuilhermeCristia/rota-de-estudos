@@ -2,9 +2,39 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PerguntaJogo } from "@/lib/jogos";
-import { caminho, gerarAndar, geradorAleatorio, moverInimigos, NOME_INIMIGO, proximoAlvo, TAMANHO, TOTAL_ANDARES, type Andar, type Inimigo, type TipoInimigo } from "@/lib/masmorra";
-import { atualizarParticulas, contrasteAlto, desenhar, explosao, flutuar, reduzMovimento, type Particula } from "@/lib/pixel";
-import { BAU, ESQUELETO, GOSMA, HEROI_FRENTE, HEROI_LADO, MORCEGO, POCAO, PROVA, type Sprite } from "@/lib/sprites";
+import {
+  caminho,
+  gerarAndar,
+  geradorAleatorio,
+  moverInimigos,
+  NOME_INIMIGO,
+  proximoAlvo,
+  TAMANHO,
+  TOTAL_ANDARES,
+  type Andar,
+  type Inimigo,
+  type TipoInimigo,
+} from "@/lib/masmorra";
+import {
+  atualizarParticulas,
+  contrasteAlto,
+  desenhar,
+  explosao,
+  flutuar,
+  reduzMovimento,
+  type Particula,
+} from "@/lib/pixel";
+import {
+  BAU,
+  ESQUELETO,
+  GOSMA,
+  HEROI_FRENTE,
+  HEROI_LADO,
+  MORCEGO,
+  POCAO,
+  PROVA,
+  type Sprite,
+} from "@/lib/sprites";
 import { TelaResultado, type ResultadoJogo } from "../comum";
 import { Coracoes, InicioPixel, PlacarPixel, RevisaoErros, TelaPixel, useSom } from "./comum";
 
@@ -13,7 +43,12 @@ const LADO = TAMANHO * CASA;
 const VIDAS = 5;
 const PASSO = 0.11; // segundos entre passos
 
-const SPRITES: Record<TipoInimigo, Sprite[]> = { gosma: GOSMA, morcego: MORCEGO, esqueleto: ESQUELETO, prova: PROVA };
+const SPRITES: Record<TipoInimigo, Sprite[]> = {
+  gosma: GOSMA,
+  morcego: MORCEGO,
+  esqueleto: ESQUELETO,
+  prova: PROVA,
+};
 
 interface Batalha {
   inimigo: Inimigo;
@@ -43,7 +78,9 @@ function pintarAndar(andar: Andar) {
         ctx.fillStyle = "#29304a";
         ctx.fillRect(px, py, CASA, 1);
         ctx.fillRect(px, py, 1, CASA);
-        for (let i = 0; i < 3; i++) if (rng() < 0.6) ctx.fillRect(px + 2 + Math.floor(rng() * 12), py + 2 + Math.floor(rng() * 12), 2, 1);
+        for (let i = 0; i < 3; i++)
+          if (rng() < 0.6)
+            ctx.fillRect(px + 2 + Math.floor(rng() * 12), py + 2 + Math.floor(rng() * 12), 2, 1);
         // sombra da parede de cima
         if (andar.paredes[y - 1]?.[x]) {
           ctx.fillStyle = "#1f2438";
@@ -54,10 +91,15 @@ function pintarAndar(andar: Andar) {
       ctx.fillStyle = "#566c86";
       ctx.fillRect(px, py, CASA, CASA);
       ctx.fillStyle = "#29366f";
-      for (const [fy, desloc] of [[4, 0], [8, 4], [12, 0]] as const) ctx.fillRect(px, py + fy, CASA, 1), ctx.fillRect(px + 8 - desloc, py + fy - 3, 1, 3);
+      for (const [fy, desloc] of [
+        [4, 0],
+        [8, 4],
+        [12, 0],
+      ] as const)
+        (ctx.fillRect(px, py + fy, CASA, 1), ctx.fillRect(px + 8 - desloc, py + fy - 3, 1, 3));
       ctx.fillStyle = "#94b0c2";
       ctx.fillRect(px, py, CASA, 1);
-    })
+    }),
   );
   return c;
 }
@@ -144,16 +186,22 @@ export function Masmorra({
       const j = g.current;
       j.andar = andar;
       j.fundo = pintarAndar(andar);
-      j.heroi = { x: andar.inicio.x, y: andar.inicio.y, vx: andar.inicio.x, vy: andar.inicio.y, inverter: false };
+      j.heroi = {
+        x: andar.inicio.x,
+        y: andar.inicio.y,
+        vx: andar.inicio.x,
+        vy: andar.inicio.y,
+        inverter: false,
+      };
       j.rota = [];
       setNumeroAndar(numero);
       setMensagem(
         numero === TOTAL_ANDARES
           ? "Último andar: a Prova Viva guarda a escada!"
-          : `Andar ${numero} de ${TOTAL_ANDARES}: derrote os ${andar.inimigos.length} monstros para abrir a escada.`
+          : `Andar ${numero} de ${TOTAL_ANDARES}: derrote os ${andar.inimigos.length} monstros para abrir a escada.`,
       );
     },
-    [semente]
+    [semente],
   );
 
   const proximaPergunta = useCallback(() => {
@@ -171,7 +219,7 @@ export function Masmorra({
       setBatalha({ inimigo, pergunta: proximaPergunta(), escolha: null });
       setFase("batalha");
     },
-    [proximaPergunta]
+    [proximaPergunta],
   );
 
   const terminar = useCallback(
@@ -190,7 +238,7 @@ export function Masmorra({
       som.tocar(ganhou ? "vitoria" : "derrota");
       if (j.total) aoTerminar(r);
     },
-    [aoTerminar, som]
+    [aoTerminar, som],
   );
 
   const mover = useCallback(
@@ -225,7 +273,11 @@ export function Masmorra({
         if (v < VIDAS) {
           setVidas(v + 1);
           flutuar(j.particulas, x * CASA + 8, y * CASA, "+1", "#ef7d57");
-          setMensagem(item.tipo === "bau" ? "Baú aberto: você recuperou um coração!" : "Poção: você recuperou um coração!");
+          setMensagem(
+            item.tipo === "bau"
+              ? "Baú aberto: você recuperou um coração!"
+              : "Poção: você recuperou um coração!",
+          );
         } else {
           setPontos(pts + 40);
           flutuar(j.particulas, x * CASA + 8, y * CASA, "+40");
@@ -235,7 +287,9 @@ export function Masmorra({
 
       if (x === andar.escada.x && y === andar.escada.y) {
         if (andar.inimigos.length) {
-          setMensagem(`A escada está trancada: faltam ${andar.inimigos.length} ${andar.inimigos.length === 1 ? "monstro" : "monstros"}.`);
+          setMensagem(
+            `A escada está trancada: faltam ${andar.inimigos.length} ${andar.inimigos.length === 1 ? "monstro" : "monstros"}.`,
+          );
         } else if (n === TOTAL_ANDARES) {
           terminar(true, pts, v);
           return;
@@ -249,7 +303,7 @@ export function Masmorra({
       const atacante = moverInimigos(andar, h, j.rng);
       if (atacante) comecarBatalha(atacante);
     },
-    [comecarBatalha, entrarNoAndar, som, terminar]
+    [comecarBatalha, entrarNoAndar, som, terminar],
   );
 
   const irAte = useCallback((x: number, y: number) => {
@@ -292,7 +346,7 @@ export function Masmorra({
         som.tocar("erro");
       }
     },
-    [som]
+    [som],
   );
 
   const continuar = useCallback(() => {
@@ -328,11 +382,17 @@ export function Masmorra({
     setBatalha(null);
     setFase("mapa");
     j.espera = PASSO;
-    explosao(j.particulas, b.inimigo.x * CASA + 8, b.inimigo.y * CASA + 8, ["#f4f4f4", "#a7f070"], 10);
+    explosao(
+      j.particulas,
+      b.inimigo.x * CASA + 8,
+      b.inimigo.y * CASA + 8,
+      ["#f4f4f4", "#a7f070"],
+      10,
+    );
     setMensagem(
       andar.inimigos.length
         ? `${NOME_INIMIGO[b.inimigo.tipo]} derrotado! Faltam ${andar.inimigos.length}.`
-        : "Sala limpa: a escada abriu! Vá até ela."
+        : "Sala limpa: a escada abriu! Vá até ela.",
     );
   }, [entrarNoAndar, proximaPergunta, som, terminar]);
 
@@ -341,10 +401,14 @@ export function Masmorra({
       const f = estado.current.fase;
       if (f === "mapa") {
         const d: Record<string, [number, number]> = {
-          arrowup: [0, -1], w: [0, -1],
-          arrowdown: [0, 1], s: [0, 1],
-          arrowleft: [-1, 0], a: [-1, 0],
-          arrowright: [1, 0], d: [1, 0],
+          arrowup: [0, -1],
+          w: [0, -1],
+          arrowdown: [0, 1],
+          s: [0, 1],
+          arrowleft: [-1, 0],
+          a: [-1, 0],
+          arrowright: [1, 0],
+          d: [1, 0],
         };
         const dir = d[e.key.toLowerCase()];
         if (dir) {
@@ -356,7 +420,8 @@ export function Masmorra({
         }
       } else if (f === "batalha") {
         const n = Number(e.key);
-        if (n >= 1 && n <= (estado.current.batalha?.pergunta.alternativas.length ?? 0)) responder(n - 1);
+        if (n >= 1 && n <= (estado.current.batalha?.pergunta.alternativas.length ?? 0))
+          responder(n - 1);
       }
     };
     window.addEventListener("keydown", tecla);
@@ -381,7 +446,8 @@ export function Masmorra({
 
     ctx.drawImage(j.fundo, 0, 0);
     desenharEscada(ctx, andar, t);
-    for (const i of andar.itens) desenhar(ctx, i.tipo === "bau" ? BAU : POCAO, i.x * CASA, i.y * CASA);
+    for (const i of andar.itens)
+      desenhar(ctx, i.tipo === "bau" ? BAU : POCAO, i.x * CASA, i.y * CASA);
     const quadro = calmo ? 0 : Math.floor(t * 3) % 2;
     for (const m of andar.inimigos) desenhar(ctx, SPRITES[m.tipo][quadro], m.x * CASA, m.y * CASA);
     if (j.rota.length) {
@@ -389,7 +455,13 @@ export function Masmorra({
       ctx.fillStyle = "#ffcd75";
       ctx.fillRect(fim.x * CASA + 6, fim.y * CASA + 6, 4, 4);
     }
-    desenhar(ctx, HEROI_FRENTE[andando && !calmo ? Math.floor(t * 10) % 2 : 0], h.vx * CASA, h.vy * CASA, { inverter: h.inverter });
+    desenhar(
+      ctx,
+      HEROI_FRENTE[andando && !calmo ? Math.floor(t * 10) % 2 : 0],
+      h.vx * CASA,
+      h.vy * CASA,
+      { inverter: h.inverter },
+    );
     atualizarParticulas(ctx, j.particulas, dt);
   };
 
@@ -419,9 +491,16 @@ export function Masmorra({
     const monstroX = 110 - (j.quemInveste === "inimigo" ? salto : 0);
     const piscando = j.pisca > 0 && Math.floor(j.pisca * 20) % 2 === 0;
     const quadro = calmo ? 0 : Math.floor(t * 3) % 2;
-    desenhar(ctx, HEROI_LADO[0], heroiX, 24, { escala: 2, branco: piscando && j.quemInveste === "inimigo" });
+    desenhar(ctx, HEROI_LADO[0], heroiX, 24, {
+      escala: 2,
+      branco: piscando && j.quemInveste === "inimigo",
+    });
     if (b.inimigo.vida > 0 || j.pisca > 0) {
-      desenhar(ctx, SPRITES[b.inimigo.tipo][quadro], monstroX, 24, { escala: 2, inverter: true, branco: piscando && j.quemInveste === "heroi" });
+      desenhar(ctx, SPRITES[b.inimigo.tipo][quadro], monstroX, 24, {
+        escala: 2,
+        inverter: true,
+        branco: piscando && j.quemInveste === "heroi",
+      });
     }
     // vida do monstro
     const larguraVida = 34;
@@ -431,19 +510,38 @@ export function Masmorra({
     ctx.fillStyle = "#566c86";
     ctx.fillRect(bx + 1, 9, larguraVida, 5);
     ctx.fillStyle = "#b13e53";
-    ctx.fillRect(bx + 1, 9, Math.round((Math.max(0, j.vidaVisivel) / b.inimigo.vidaMax) * larguraVida), 5);
+    ctx.fillRect(
+      bx + 1,
+      9,
+      Math.round((Math.max(0, j.vidaVisivel) / b.inimigo.vidaMax) * larguraVida),
+      5,
+    );
     atualizarParticulas(ctx, j.particulas, dt);
   };
 
   if (resultado) {
     return (
       <div className="space-y-3">
-        <p role="status" className={`fonte-pixel text-center text-3xl font-bold ${venceu ? "text-verde" : "text-vermelho"}`}>
+        <p
+          role="status"
+          className={`fonte-pixel text-center text-3xl font-bold ${venceu ? "text-verde" : "text-vermelho"}`}
+        >
           {venceu ? "Você venceu a Prova Viva!" : "A masmorra venceu desta vez…"}
         </p>
-        <TelaResultado jogo="masmorra" titulo="Masmorra do Saber" resultado={resultado} recordeAnterior={recorde} aoRepetir={aoRepetir} aoSair={aoSair}>
+        <TelaResultado
+          jogo="masmorra"
+          titulo="Masmorra do Saber"
+          resultado={resultado}
+          recordeAnterior={recorde}
+          aoRepetir={aoRepetir}
+          aoSair={aoSair}
+        >
           <RevisaoErros
-            itens={erros.map((p) => ({ texto: p.enunciado, resposta: p.alternativas[p.correta], explicacao: p.explicacao }))}
+            itens={erros.map((p) => ({
+              texto: p.enunciado,
+              resposta: p.alternativas[p.correta],
+              explicacao: p.explicacao,
+            }))}
           />
         </TelaResultado>
       </div>
@@ -458,10 +556,16 @@ export function Masmorra({
         subtitulo={`${TOTAL_ANDARES} andares · ${perguntas.length} perguntas do seu material · por turnos`}
         regras={[
           ["Explore", "Os monstros só andam quando você anda: pense com calma."],
-          ["Lute estudando", "Encostou num monstro? Acertar a pergunta causa dano. Errar custa um coração."],
+          [
+            "Lute estudando",
+            "Encostou num monstro? Acertar a pergunta causa dano. Errar custa um coração.",
+          ],
           ["Suba", "Limpe a sala para abrir a escada. No fim, enfrente a Prova Viva."],
         ]}
-        controles={{ toque: "Toque na casa para andar até ela, ou use o direcional.", teclado: "Setas ou WASD para andar · 1 a 4 para responder" }}
+        controles={{
+          toque: "Toque na casa para andar até ela, ou use o direcional.",
+          teclado: "Setas ou WASD para andar · 1 a 4 para responder",
+        }}
         aoComecar={() => {
           g.current.inicio = performance.now();
           entrarNoAndar(1);
@@ -489,7 +593,10 @@ export function Masmorra({
     const respondeu = escolha !== null;
     const acertou = escolha === pergunta.correta;
     return (
-      <section className="painel-pixel space-y-3 p-3 sm:p-4" aria-label={`Batalha contra ${NOME_INIMIGO[inimigo.tipo]}`}>
+      <section
+        className="painel-pixel space-y-3 p-3 sm:p-4"
+        aria-label={`Batalha contra ${NOME_INIMIGO[inimigo.tipo]}`}
+      >
         {placar}
         <div className="palco-pixel">
           <div className="space-y-2">
@@ -500,21 +607,42 @@ export function Masmorra({
               fracaoAltura={0.28}
               rotulo={`Você contra ${NOME_INIMIGO[inimigo.tipo]}, com ${Math.max(0, inimigo.vida)} de ${inimigo.vidaMax} de vida.`}
             />
-            <p className="font-titulo font-bold text-center text-lg text-[var(--px-ouro)]">
+            <p className="text-center font-titulo text-lg font-bold text-[var(--px-ouro)]">
               {NOME_INIMIGO[inimigo.tipo]}
               {combo >= 2 ? ` · sequência de ${combo}` : ""}
             </p>
           </div>
           <div className="space-y-3">
-            <p key={pergunta.enunciado} className="whitespace-pre-line text-base font-semibold leading-snug sm:text-lg xl:text-xl">
+            <p
+              key={pergunta.enunciado}
+              className="text-base leading-snug font-semibold whitespace-pre-line sm:text-lg xl:text-xl"
+            >
               {pergunta.enunciado}
             </p>
             <div className="grid gap-2">
               {pergunta.alternativas.map((a, i) => {
-                const marca = !respondeu ? "" : i === pergunta.correta ? "certo" : i === escolha ? "errado" : "";
+                const marca = !respondeu
+                  ? ""
+                  : i === pergunta.correta
+                    ? "certo"
+                    : i === escolha
+                      ? "errado"
+                      : "";
                 return (
-                  <button key={i} type="button" disabled={respondeu} className={`btn-pixel justify-start text-left text-sm font-semibold sm:text-base xl:text-lg ${marca}`} onClick={() => responder(i)}>
-                    <span className="font-titulo font-bold shrink-0 text-[var(--px-ouro)]">{respondeu && i === pergunta.correta ? "✓" : respondeu && i === escolha ? "✗" : i + 1}</span>
+                  <button
+                    key={i}
+                    type="button"
+                    disabled={respondeu}
+                    className={`btn-pixel justify-start text-left text-sm font-semibold sm:text-base xl:text-lg ${marca}`}
+                    onClick={() => responder(i)}
+                  >
+                    <span className="shrink-0 font-titulo font-bold text-[var(--px-ouro)]">
+                      {respondeu && i === pergunta.correta
+                        ? "✓"
+                        : respondeu && i === escolha
+                          ? "✗"
+                          : i + 1}
+                    </span>
                     <span>{a}</span>
                   </button>
                 );
@@ -523,11 +651,22 @@ export function Masmorra({
             <div aria-live="assertive">
               {respondeu && (
                 <div className="space-y-2">
-                  <p className={`font-bold ${acertou ? "text-[var(--px-verde)]" : "text-[var(--px-vermelho)]"}`}>
-                    {acertou ? "Golpe certeiro!" : `O monstro atacou! A resposta era: ${pergunta.alternativas[pergunta.correta]}`}
+                  <p
+                    className={`font-bold ${acertou ? "text-[var(--px-verde)]" : "text-[var(--px-vermelho)]"}`}
+                  >
+                    {acertou
+                      ? "Golpe certeiro!"
+                      : `O monstro atacou! A resposta era: ${pergunta.alternativas[pergunta.correta]}`}
                   </p>
-                  {pergunta.explicacao && <p className="text-sm text-[var(--px-suave)]">{pergunta.explicacao}</p>}
-                  <button type="button" className="btn-pixel ouro w-full" autoFocus onClick={continuar}>
+                  {pergunta.explicacao && (
+                    <p className="text-sm text-[var(--px-suave)]">{pergunta.explicacao}</p>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-pixel ouro w-full"
+                    autoFocus
+                    onClick={continuar}
+                  >
                     Continuar
                   </button>
                 </div>
@@ -558,13 +697,22 @@ export function Masmorra({
           aoTocar={(x, y) => irAte(Math.floor(x / CASA), Math.floor(y / CASA))}
         />
         <div className="space-y-3">
-          <p role="status" className="min-h-12 border-2 border-[var(--px-borda)] p-2 text-sm font-semibold sm:text-base xl:p-4 xl:text-xl">
+          <p
+            role="status"
+            className="min-h-12 border-2 border-[var(--px-borda)] p-2 text-sm font-semibold sm:text-base xl:p-4 xl:text-xl"
+          >
             {mensagem}
           </p>
           <div className="flex items-center justify-between gap-3">
             <div className="so-toque grid-cols-3 grid-rows-3 gap-1">
               {dpad.map(([seta, rotulo, dx, dy, lugar]) => (
-                <button key={seta} type="button" aria-label={rotulo} className={`btn-pixel h-12 w-12 p-0 text-xl ${lugar}`} onClick={() => mover(dx, dy)}>
+                <button
+                  key={seta}
+                  type="button"
+                  aria-label={rotulo}
+                  className={`btn-pixel h-12 w-12 p-0 text-xl ${lugar}`}
+                  onClick={() => mover(dx, dy)}
+                >
                   {seta}
                 </button>
               ))}
@@ -582,7 +730,9 @@ export function Masmorra({
               >
                 Ir até o alvo
               </button>
-              <p className="so-mouse text-sm text-[var(--px-suave)]">Setas ou WASD para andar, ou clique em uma casa.</p>
+              <p className="so-mouse text-sm text-[var(--px-suave)]">
+                Setas ou WASD para andar, ou clique em uma casa.
+              </p>
             </div>
           </div>
         </div>

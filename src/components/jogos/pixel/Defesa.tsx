@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { embaralhar } from "@/lib/gerador";
 import type { Par } from "@/lib/jogos";
-import { atualizarParticulas, contrasteAlto, desenhar, explosao, flutuar, reduzMovimento, type Particula } from "@/lib/pixel";
+import {
+  atualizarParticulas,
+  contrasteAlto,
+  desenhar,
+  explosao,
+  flutuar,
+  reduzMovimento,
+  type Particula,
+} from "@/lib/pixel";
 import { BIBLIOTECARIA, FANTASMA, LARVA, LIVRO, TRACA, type Sprite } from "@/lib/sprites";
 import { TelaResultado, type ResultadoJogo } from "../comum";
 import { Coracoes, InicioPixel, PlacarPixel, RevisaoErros, TelaPixel, useSom } from "./comum";
@@ -91,7 +99,12 @@ export function Defesa({
   const opcoes = useMemo(() => {
     if (!atual) return [];
     const n = g.current.total + 1;
-    const outros = embaralhar(baralho.filter((p) => p !== atual), semente + n).slice(0, 3).map((p) => p.termo);
+    const outros = embaralhar(
+      baralho.filter((p) => p !== atual),
+      semente + n,
+    )
+      .slice(0, 3)
+      .map((p) => p.termo);
     return embaralhar([atual.termo, ...outros], semente + n * 3);
   }, [atual, baralho, semente]);
 
@@ -111,7 +124,7 @@ export function Defesa({
       setResultado(r);
       if (j.total) aoTerminar(r);
     },
-    [aoTerminar, som]
+    [aoTerminar, som],
   );
 
   const surgir = useCallback(() => {
@@ -121,7 +134,14 @@ export function Defesa({
     const livres = [0, 1, 2].filter((l) => !ocupadas.includes(l));
     const linha = livres.length ? livres[j.surgidas % livres.length] : j.surgidas % 3;
     const x = estado.current.calmo && reduzMovimento() ? L - 34 : L + 4;
-    j.pragas.push({ id: j.proximoId++, x, destino: x, linha, especie: j.surgidas % ESPECIES.length, batida: Math.random() * 4 });
+    j.pragas.push({
+      id: j.proximoId++,
+      x,
+      destino: x,
+      linha,
+      especie: j.surgidas % ESPECIES.length,
+      batida: Math.random() * 4,
+    });
     j.surgidas++;
   }, [metaAlvos]);
 
@@ -145,7 +165,9 @@ export function Defesa({
         setRecado({ certo: true, texto: `Isso! ${par.termo}.` });
         // a magia acerta a praga mais perto dos livros (surge uma, se não houver nenhuma à vista)
         if (!j.pragas.length) surgir();
-        const alvo = [...j.pragas].sort((a, b) => a.x - b.x).find((p) => !j.magias.some((m) => m.alvo === p));
+        const alvo = [...j.pragas]
+          .sort((a, b) => a.x - b.x)
+          .find((p) => !j.magias.some((m) => m.alvo === p));
         if (alvo) {
           j.conjura = 0.25;
           j.magias.push({ x: 34, y: 50, alvo });
@@ -167,7 +189,7 @@ export function Defesa({
         if (j.respostas % 2 === 1) surgir();
       }
     },
-    [som, surgir]
+    [som, surgir],
   );
 
   useEffect(() => {
@@ -235,7 +257,13 @@ export function Defesa({
     j.conjura = Math.max(0, j.conjura - dt);
     j.tremor = Math.max(0, j.tremor - dt);
     const bibliotecaria = j.conjura > 0 ? 1 : 0;
-    desenhar(ctx, BIBLIOTECARIA[bibliotecaria], 20, 44 + (parado ? 0 : Math.round(Math.sin(t * 2))), { branco: j.tremor > 0 && Math.floor(j.tremor * 24) % 2 === 0 });
+    desenhar(
+      ctx,
+      BIBLIOTECARIA[bibliotecaria],
+      20,
+      44 + (parado ? 0 : Math.round(Math.sin(t * 2))),
+      { branco: j.tremor > 0 && Math.floor(j.tremor * 24) % 2 === 0 },
+    );
 
     // pragas
     for (const p of [...j.pragas]) {
@@ -286,12 +314,20 @@ export function Defesa({
     atualizarParticulas(ctx, j.particulas, dt);
 
     // todos os conceitos respondidos e a última magia já chegou: as pragas que sobraram fogem
-    if (emJogo && !s.fila.length && !j.magias.length) terminar(true, estado.current.pontos, estado.current.livros);
+    if (emJogo && !s.fila.length && !j.magias.length)
+      terminar(true, estado.current.pontos, estado.current.livros);
   };
 
   if (resultado) {
     return (
-      <TelaResultado jogo="defesa" titulo="Defesa da Biblioteca" resultado={resultado} recordeAnterior={recorde} aoRepetir={aoRepetir} aoSair={aoSair}>
+      <TelaResultado
+        jogo="defesa"
+        titulo="Defesa da Biblioteca"
+        resultado={resultado}
+        recordeAnterior={recorde}
+        aoRepetir={aoRepetir}
+        aoSair={aoSair}
+      >
         <RevisaoErros itens={erros.map((e) => ({ texto: e.definicao, resposta: e.termo }))} />
       </TelaResultado>
     );
@@ -308,7 +344,10 @@ export function Defesa({
           ["Proteja", "Cada praga que chega à estante come um livro. Sem livros, acabou."],
           ["Cuidado", "Errar faz a praga da frente dar um salto e o conceito volta depois."],
         ]}
-        controles={{ toque: "Toque no conceito certo.", teclado: "1 a 4 para escolher o conceito · P = pausa" }}
+        controles={{
+          toque: "Toque no conceito certo.",
+          teclado: "1 a 4 para escolher o conceito · P = pausa",
+        }}
         comCalma
         aoComecar={(c) => {
           setCalmo(c);
@@ -335,19 +374,41 @@ export function Defesa({
       />
       <div className="palco-pixel">
         <div className="space-y-2">
-          <TelaPixel largura={L} altura={A} quadro={quadro} fracaoAltura={0.32} rotulo={`Biblioteca sob ataque: restam ${livros} livros e ${metaAlvos - derrotadas} pragas.`} />
+          <TelaPixel
+            largura={L}
+            altura={A}
+            quadro={quadro}
+            fracaoAltura={0.32}
+            rotulo={`Biblioteca sob ataque: restam ${livros} livros e ${metaAlvos - derrotadas} pragas.`}
+          />
         </div>
         <div className="space-y-3">
-          <p aria-live="polite" className={`min-h-6 text-center text-sm font-bold ${recado?.certo ? "text-[var(--px-verde)]" : "text-[var(--px-vermelho)]"}`}>
+          <p
+            aria-live="polite"
+            className={`min-h-6 text-center text-sm font-bold ${recado?.certo ? "text-[var(--px-verde)]" : "text-[var(--px-vermelho)]"}`}
+          >
             {recado?.texto ?? (combo >= 3 ? `Sequência de ${combo}!` : "")}
           </p>
-          <p key={atual?.termo} aria-live="polite" className="flex min-h-24 items-center border-2 border-[var(--px-borda)] p-3 text-base font-semibold leading-snug sm:text-lg xl:p-5 xl:text-2xl">
+          <p
+            key={atual?.termo}
+            aria-live="polite"
+            className="flex min-h-24 items-center border-2 border-[var(--px-borda)] p-3 text-base leading-snug font-semibold sm:text-lg xl:p-5 xl:text-2xl"
+          >
             {pausado ? "Jogo em pausa." : atual ? atual.definicao : "Última magia a caminho!"}
           </p>
           <div className="grid grid-cols-2 gap-2">
             {opcoes.map((termo, i) => (
-              <button key={termo} data-opcao-defesa type="button" disabled={pausado} className="btn-pixel min-h-14 text-sm sm:text-base xl:min-h-20 xl:text-lg" onClick={() => responder(termo)}>
-                <span className="so-mouse font-titulo font-bold shrink-0 text-[var(--px-ouro)]">{i + 1}</span>
+              <button
+                key={termo}
+                data-opcao-defesa
+                type="button"
+                disabled={pausado}
+                className="btn-pixel min-h-14 text-sm sm:text-base xl:min-h-20 xl:text-lg"
+                onClick={() => responder(termo)}
+              >
+                <span className="so-mouse shrink-0 font-titulo font-bold text-[var(--px-ouro)]">
+                  {i + 1}
+                </span>
                 <span className="min-w-0 break-words">{termo}</span>
               </button>
             ))}

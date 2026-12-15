@@ -35,9 +35,14 @@ export function TelaPixel({
     const medir = () => {
       if (!caixa.current) return;
       const dpr = window.devicePixelRatio || 1;
-      const lateral = window.matchMedia("(min-width: 900px), (orientation: landscape) and (max-height: 560px)").matches;
+      const lateral = window.matchMedia(
+        "(min-width: 900px), (orientation: landscape) and (max-height: 560px)",
+      ).matches;
       const fracao = lateral ? fracaoLateral : fracaoAltura;
-      const maximo = Math.min(caixa.current.clientWidth, (window.innerHeight * fracao * largura) / altura);
+      const maximo = Math.min(
+        caixa.current.clientWidth,
+        (window.innerHeight * fracao * largura) / altura,
+      );
       setCss((Math.max(1, Math.floor((maximo * dpr) / largura)) / dpr) * largura);
     };
     medir();
@@ -80,7 +85,10 @@ export function TelaPixel({
         onPointerDown={(e) => {
           if (!aoTocar) return;
           const r = e.currentTarget.getBoundingClientRect();
-          aoTocar(((e.clientX - r.left) / r.width) * largura, ((e.clientY - r.top) / r.height) * altura);
+          aoTocar(
+            ((e.clientX - r.left) / r.width) * largura,
+            ((e.clientY - r.top) / r.height) * altura,
+          );
         }}
       />
     </div>
@@ -88,7 +96,17 @@ export function TelaPixel({
 }
 
 /** Sprite solto na interface (hub, placar, canteiros da horta). */
-export function SpritePixel({ sprite, tamanho = 32, inverter = false, className = "" }: { sprite: Sprite; tamanho?: number; inverter?: boolean; className?: string }) {
+export function SpritePixel({
+  sprite,
+  tamanho = 32,
+  inverter = false,
+  className = "",
+}: {
+  sprite: Sprite;
+  tamanho?: number;
+  inverter?: boolean;
+  className?: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const larguraSprite = Math.max(...sprite.map((l) => l.length));
   useEffect(() => {
@@ -142,15 +160,34 @@ export function useSom() {
 
 /* ---------- Placar ---------- */
 
-export function Coracoes({ vidas, maximo, sprite, rotulo = "vidas" }: { vidas: number; maximo: number; sprite?: Sprite; rotulo?: string }) {
+export function Coracoes({
+  vidas,
+  maximo,
+  sprite,
+  rotulo = "vidas",
+}: {
+  vidas: number;
+  maximo: number;
+  sprite?: Sprite;
+  rotulo?: string;
+}) {
   return (
-    <span className="flex items-center gap-0.5" role="img" aria-label={`${vidas} de ${maximo} ${rotulo}`}>
+    <span
+      className="flex items-center gap-0.5"
+      role="img"
+      aria-label={`${vidas} de ${maximo} ${rotulo}`}
+    >
       {Array.from({ length: maximo }, (_, i) =>
         sprite ? (
-          <SpritePixel key={i} sprite={sprite} tamanho={28} className={i < vidas ? "" : "opacity-25"} />
+          <SpritePixel
+            key={i}
+            sprite={sprite}
+            tamanho={28}
+            className={i < vidas ? "" : "opacity-25"}
+          />
         ) : (
           <SpritePixel key={i} sprite={i < vidas ? CORACAO : CORACAO_VAZIO} tamanho={20} />
-        )
+        ),
       )}
     </span>
   );
@@ -180,17 +217,31 @@ export function PlacarPixel({
       <dl className="ml-auto flex items-center gap-3">
         {itens.map(([rotulo, valor]) => (
           <div key={rotulo} className="text-right leading-none">
-            <dt className="text-[0.65rem] font-bold uppercase tracking-wider text-[var(--px-suave)]">{rotulo}</dt>
-            <dd className="font-titulo font-bold mt-1 text-xl font-bold tabular-nums text-[var(--px-ouro)]">{valor}</dd>
+            <dt className="text-[0.65rem] font-bold tracking-wider text-[var(--px-suave)] uppercase">
+              {rotulo}
+            </dt>
+            <dd className="mt-1 font-titulo text-xl font-bold text-[var(--px-ouro)] tabular-nums">
+              {valor}
+            </dd>
           </div>
         ))}
       </dl>
       {aoPausar && (
-        <button type="button" className="btn-pixel min-h-10 min-w-10 px-2 text-sm" onClick={aoPausar} aria-pressed={pausado}>
+        <button
+          type="button"
+          className="btn-pixel min-h-10 min-w-10 px-2 text-sm"
+          onClick={aoPausar}
+          aria-pressed={pausado}
+        >
           {pausado ? "Seguir" : "Pausa"}
         </button>
       )}
-      <button type="button" className="btn-pixel min-h-10 min-w-10 px-2 text-sm" onClick={som.alternar} aria-pressed={som.ligado}>
+      <button
+        type="button"
+        className="btn-pixel min-h-10 min-w-10 px-2 text-sm"
+        onClick={som.alternar}
+        aria-pressed={som.ligado}
+      >
         {som.ligado ? "Som: sim" : "Som: não"}
       </button>
     </div>
@@ -229,46 +280,61 @@ export function InicioPixel({
   }, [comCalma]);
   return (
     <div className="mx-auto max-w-5xl">
-    <section className="painel-pixel space-y-5 p-4 sm:p-6">
-      <button type="button" className="btn-pixel min-h-10 px-3 text-sm" onClick={aoSair}>
-        ← Sair
-      </button>
-      <div className="flex flex-col items-center text-center">
-        <SpritePixel sprite={sprite} tamanho={80} />
-        <h2 className="fonte-pixel mt-3 text-3xl font-bold sm:text-4xl">{titulo}</h2>
-        <p className="mt-1 text-[var(--px-suave)]">{subtitulo}</p>
-      </div>
-      <ul className="mx-auto grid max-w-2xl gap-2 text-sm sm:grid-cols-3">
-        {regras.map(([t, d]) => (
-          <li key={t} className="border-2 border-[var(--px-borda)] p-3">
-            <p className="font-titulo font-bold text-base font-bold text-[var(--px-ouro)]">{t}</p>
-            <p className="mt-1 text-[var(--px-suave)]">{d}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="so-mouse text-center text-sm text-[var(--px-suave)]">{controles.teclado}</p>
-      <p className="so-toque text-center text-sm text-[var(--px-suave)]">{controles.toque}</p>
-      {comCalma && (
-        <label className="mx-auto flex max-w-md cursor-pointer items-start gap-3 border-2 border-[var(--px-borda)] p-3 text-sm">
-          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" checked={calmo} onChange={(e) => setCalmo(e.target.checked)} />
-          <span>
-            <span className="font-bold">Sem pressa:</span> nada anda enquanto você pensa.
-            {sugerido && " Já vem marcado porque seu aparelho pede menos movimento; desmarque para jogar contra o tempo."}
-          </span>
-        </label>
-      )}
-      <div className="flex justify-center">
-        <button type="button" className="btn-pixel ouro font-titulo font-bold min-w-48 text-xl" autoFocus onClick={() => aoComecar(calmo)}>
-          Começar
+      <section className="painel-pixel space-y-5 p-4 sm:p-6">
+        <button type="button" className="btn-pixel min-h-10 px-3 text-sm" onClick={aoSair}>
+          ← Sair
         </button>
-      </div>
-    </section>
+        <div className="flex flex-col items-center text-center">
+          <SpritePixel sprite={sprite} tamanho={80} />
+          <h2 className="fonte-pixel mt-3 text-3xl font-bold sm:text-4xl">{titulo}</h2>
+          <p className="mt-1 text-[var(--px-suave)]">{subtitulo}</p>
+        </div>
+        <ul className="mx-auto grid max-w-2xl gap-2 text-sm sm:grid-cols-3">
+          {regras.map(([t, d]) => (
+            <li key={t} className="border-2 border-[var(--px-borda)] p-3">
+              <p className="font-titulo text-base font-bold text-[var(--px-ouro)]">{t}</p>
+              <p className="mt-1 text-[var(--px-suave)]">{d}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="so-mouse text-center text-sm text-[var(--px-suave)]">{controles.teclado}</p>
+        <p className="so-toque text-center text-sm text-[var(--px-suave)]">{controles.toque}</p>
+        {comCalma && (
+          <label className="mx-auto flex max-w-md cursor-pointer items-start gap-3 border-2 border-[var(--px-borda)] p-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-5 w-5 shrink-0"
+              checked={calmo}
+              onChange={(e) => setCalmo(e.target.checked)}
+            />
+            <span>
+              <span className="font-bold">Sem pressa:</span> nada anda enquanto você pensa.
+              {sugerido &&
+                " Já vem marcado porque seu aparelho pede menos movimento; desmarque para jogar contra o tempo."}
+            </span>
+          </label>
+        )}
+        <div className="flex justify-center">
+          <button
+            type="button"
+            className="btn-pixel ouro min-w-48 font-titulo text-xl font-bold"
+            autoFocus
+            onClick={() => aoComecar(calmo)}
+          >
+            Começar
+          </button>
+        </div>
+      </section>
     </div>
   );
 }
 
 /** Lista "Revise o que errou" da tela de resultado. */
-export function RevisaoErros({ itens }: { itens: { texto: string; resposta: string; explicacao?: string }[] }) {
+export function RevisaoErros({
+  itens,
+}: {
+  itens: { texto: string; resposta: string; explicacao?: string }[];
+}) {
   if (!itens.length) return null;
   return (
     <>

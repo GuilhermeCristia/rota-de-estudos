@@ -4,33 +4,84 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Jogo, Partida } from "@/lib/tipos";
 
 /** O que cada jogo devolve ao terminar; o hub completa com jogo, título e data. */
-export type ResultadoJogo = Pick<Partida, "pontos" | "acertos" | "total" | "segundos" | "maiorCombo">;
+export type ResultadoJogo = Pick<
+  Partida,
+  "pontos" | "acertos" | "total" | "segundos" | "maiorCombo"
+>;
 
 /*
  * Identidade de cada jogo: gradiente (texto branco sobre ele passa de 4,5:1),
  * ícone e duração estimada. Usada no hub, na barra do jogo e no resultado.
  */
-export const IDENTIDADE: Record<Jogo, { de: string; ate: string; icone: string; duracao: string }> = {
-  pares: { de: "#5b3df5", ate: "#7c3aed", icone: "M7 7h4v4H7zM13 13h4v4h-4zM11 9h2a2 2 0 0 1 2 2v2", duracao: "~1 min" },
-  relampago: { de: "#b4440a", ate: "#be185d", icone: "M13 2L4 14h7l-1 8 9-12h-7z", duracao: "60 s" },
-  montar: {
-    de: "#0e7490",
-    ate: "#0369a1",
-    icone: "M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z",
-    duracao: "~2 min",
-  },
-  flashcards: { de: "#0b7a53", ate: "#15803d", icone: "M4 7h11v12H4zM8 4h12v12", duracao: "5–10 min" },
-  masmorra: { de: "#3d2a78", ate: "#29366f", icone: "M5 21V9l7-5 7 5v12M9 21v-7h6v7", duracao: "~5 min" },
-  corrida: { de: "#1d6b4a", ate: "#a5344a", icone: "M4 17h16M4 7h16M15 4l5 3-5 3M9 14l-5 3 5 3", duracao: "~3 min" },
-  defesa: { de: "#7a3a1f", ate: "#5d275d", icone: "M5 4h5v16H5zM14 4h5v16h-5zM10 8h4", duracao: "~3 min" },
-  horta: { de: "#176a4a", ate: "#257179", icone: "M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z", duracao: "5–10 min" },
-};
+export const IDENTIDADE: Record<Jogo, { de: string; ate: string; icone: string; duracao: string }> =
+  {
+    pares: {
+      de: "#5b3df5",
+      ate: "#7c3aed",
+      icone: "M7 7h4v4H7zM13 13h4v4h-4zM11 9h2a2 2 0 0 1 2 2v2",
+      duracao: "~1 min",
+    },
+    relampago: {
+      de: "#b4440a",
+      ate: "#be185d",
+      icone: "M13 2L4 14h7l-1 8 9-12h-7z",
+      duracao: "60 s",
+    },
+    montar: {
+      de: "#0e7490",
+      ate: "#0369a1",
+      icone:
+        "M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z",
+      duracao: "~2 min",
+    },
+    flashcards: {
+      de: "#0b7a53",
+      ate: "#15803d",
+      icone: "M4 7h11v12H4zM8 4h12v12",
+      duracao: "5–10 min",
+    },
+    masmorra: {
+      de: "#3d2a78",
+      ate: "#29366f",
+      icone: "M5 21V9l7-5 7 5v12M9 21v-7h6v7",
+      duracao: "~5 min",
+    },
+    corrida: {
+      de: "#1d6b4a",
+      ate: "#a5344a",
+      icone: "M4 17h16M4 7h16M15 4l5 3-5 3M9 14l-5 3 5 3",
+      duracao: "~3 min",
+    },
+    defesa: {
+      de: "#7a3a1f",
+      ate: "#5d275d",
+      icone: "M5 4h5v16H5zM14 4h5v16h-5zM10 8h4",
+      duracao: "~3 min",
+    },
+    horta: {
+      de: "#176a4a",
+      ate: "#257179",
+      icone: "M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z",
+      duracao: "5–10 min",
+    },
+  };
 
-export const gradienteJogo = (j: Jogo) => `linear-gradient(135deg, ${IDENTIDADE[j].de}, ${IDENTIDADE[j].ate})`;
+export const gradienteJogo = (j: Jogo) =>
+  `linear-gradient(135deg, ${IDENTIDADE[j].de}, ${IDENTIDADE[j].ate})`;
 
 export function IconeJogo({ jogo, tamanho = 24 }: { jogo: Jogo; tamanho?: number }) {
   return (
-    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width={tamanho}
+      height={tamanho}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d={IDENTIDADE[jogo].icone} />
     </svg>
   );
@@ -112,15 +163,25 @@ export function BarraJogo({
       <button type="button" className="btn-secundario min-h-9 px-3 text-sm" onClick={aoSair}>
         ← Sair
       </button>
-      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: gradienteJogo(jogo) }}>
+      <span
+        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-white"
+        style={{ background: gradienteJogo(jogo) }}
+      >
         <IconeJogo jogo={jogo} tamanho={18} />
       </span>
       <h2 className="font-titulo text-xl font-bold">{titulo}</h2>
       <dl className="relative ml-auto flex gap-2">
         {placar.map(([rotulo, valor]) => (
-          <div key={rotulo} className="min-w-16 rounded-xl border border-linha bg-papel px-3 py-1 text-center">
-            <dt className="text-[0.65rem] font-bold uppercase tracking-wider text-tinta-suave">{rotulo}</dt>
-            <dd className="font-titulo text-lg font-extrabold tabular-nums leading-tight">{valor}</dd>
+          <div
+            key={rotulo}
+            className="min-w-16 rounded-xl border border-linha bg-papel px-3 py-1 text-center"
+          >
+            <dt className="text-[0.65rem] font-bold tracking-wider text-tinta-suave uppercase">
+              {rotulo}
+            </dt>
+            <dd className="font-titulo text-lg leading-tight font-extrabold tabular-nums">
+              {valor}
+            </dd>
           </div>
         ))}
         {extra}
@@ -142,7 +203,7 @@ export function Contagem({ aoTerminar }: { aoTerminar: () => void }) {
   }, [n, aoTerminar]);
   return (
     <div className="flex min-h-64 items-center justify-center" role="status" aria-live="assertive">
-      <span key={n} className="anim-estourar font-titulo text-8xl font-extrabold texto-gradiente">
+      <span key={n} className="anim-estourar texto-gradiente font-titulo text-8xl font-extrabold">
         {n || "Já!"}
       </span>
     </div>
@@ -153,7 +214,10 @@ const CORES_CONFETE = ["#5b3df5", "#8a3ffc", "#e8590c", "#0b9b6a", "#0e8fb8", "#
 
 function Confete() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-visible">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-visible"
+    >
       {Array.from({ length: 42 }, (_, i) => (
         <span
           key={i}
@@ -204,10 +268,13 @@ export function TelaResultado({
   const referencia = Math.max(recordeAnterior, resultado.pontos, 1);
 
   return (
-    <section className="cartao surgir relative space-y-5 overflow-hidden p-0 text-center sm:p-0" aria-labelledby="titulo-resultado">
+    <section
+      className="cartao surgir relative space-y-5 overflow-hidden p-0 text-center sm:p-0"
+      aria-labelledby="titulo-resultado"
+    >
       {recorde && <Confete />}
-      <div className="px-6 pb-2 pt-7 text-white" style={{ background: gradienteJogo(jogo) }}>
-        <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-90">{titulo}</p>
+      <div className="px-6 pt-7 pb-2 text-white" style={{ background: gradienteJogo(jogo) }}>
+        <p className="text-xs font-bold tracking-[0.14em] uppercase opacity-90">{titulo}</p>
         <div className="mt-3 flex justify-center gap-2" aria-label={`${nEstrelas} de 3 estrelas`}>
           {[1, 2, 3].map((n) => (
             <svg
@@ -219,15 +286,21 @@ export function TelaResultado({
               className={n <= nEstrelas ? "anim-estourar" : "opacity-30"}
               style={{ animationDelay: `${200 + n * 180}ms` }}
             >
-              <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill={n <= nEstrelas ? "#ffd43b" : "#fff"} />
+              <path
+                d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"
+                fill={n <= nEstrelas ? "#ffd43b" : "#fff"}
+              />
             </svg>
           ))}
         </div>
-        <h2 id="titulo-resultado" className="mt-2 font-titulo text-6xl font-extrabold tabular-nums tracking-tight">
+        <h2
+          id="titulo-resultado"
+          className="mt-2 font-titulo text-6xl font-extrabold tracking-tight tabular-nums"
+        >
           {pontos}
           <span className="ml-2 text-xl font-bold opacity-90">pontos</span>
         </h2>
-        <p role="status" className="mb-4 mt-1 font-bold">
+        <p role="status" className="mt-1 mb-4 font-bold">
           {recorde ? "🏆 Novo recorde!" : mensagem}
         </p>
       </div>
@@ -242,7 +315,13 @@ export function TelaResultado({
               <div key={rotulo} className="flex items-center gap-3">
                 <span className="w-40 shrink-0 text-tinta-suave">{rotulo}</span>
                 <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-linha">
-                  <span className="block h-full rounded-full" style={{ width: `${(Number(valor) / referencia) * 100}%`, background: gradienteJogo(jogo) }} />
+                  <span
+                    className="block h-full rounded-full"
+                    style={{
+                      width: `${(Number(valor) / referencia) * 100}%`,
+                      background: gradienteJogo(jogo),
+                    }}
+                  />
                 </span>
                 <span className="w-12 text-right font-bold tabular-nums">{valor}</span>
               </div>
@@ -253,7 +332,10 @@ export function TelaResultado({
           {[
             ["Acertos", `${resultado.acertos}/${resultado.total}`],
             ["Aproveitamento", `${pct}%`],
-            [resultado.maiorCombo ? "Maior combo" : "Tempo", resultado.maiorCombo ? `×${resultado.maiorCombo}` : formatarTempo(resultado.segundos)],
+            [
+              resultado.maiorCombo ? "Maior combo" : "Tempo",
+              resultado.maiorCombo ? `×${resultado.maiorCombo}` : formatarTempo(resultado.segundos),
+            ],
           ].map(([r, v]) => (
             <div key={r} className="rounded-2xl border border-linha bg-papel p-3">
               <dt className="text-xs text-tinta-suave">{r}</dt>
@@ -262,7 +344,13 @@ export function TelaResultado({
           ))}
         </dl>
         <div className="flex flex-wrap justify-center gap-2">
-          <button type="button" className="btn-primario px-6" onClick={aoRepetir} style={{ background: gradienteJogo(jogo), color: "#fff" }} autoFocus>
+          <button
+            type="button"
+            className="btn-primario px-6"
+            onClick={aoRepetir}
+            style={{ background: gradienteJogo(jogo), color: "#fff" }}
+            autoFocus
+          >
             Jogar de novo
           </button>
           <button type="button" className="btn-secundario" onClick={aoSair}>

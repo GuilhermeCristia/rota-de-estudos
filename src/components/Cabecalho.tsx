@@ -31,7 +31,14 @@ export function Logo() {
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="9" fill="url(#logo-grad)" />
-      <path d="M8.5 25C8.5 18 20 22 20 15.5V6.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M8.5 25C8.5 18 20 22 20 15.5V6.5"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <circle cx="8.5" cy="25" r="2.7" fill="#fff" />
       <path d="M20.6 5.6h5.9l-1.7 2.8 1.7 2.8h-5.9z" fill="#fff" />
     </svg>
@@ -68,7 +75,11 @@ export function Cabecalho() {
   return (
     <header className="sticky top-0 z-30 px-3 pt-3">
       <div className="cartao mx-auto flex max-w-6xl items-center gap-3 rounded-2xl px-3 py-2 sm:px-4 sm:py-2">
-        <Link href="/" className="flex items-center gap-2.5 font-titulo text-lg font-bold tracking-tight text-tinta" aria-label="Rota de Estudos, página inicial">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 font-titulo text-lg font-bold tracking-tight text-tinta"
+          aria-label="Rota de Estudos, página inicial"
+        >
           <Logo />
           <span className="hidden whitespace-nowrap sm:inline">Rota de Estudos</span>
         </Link>
@@ -82,8 +93,10 @@ export function Cabecalho() {
                   <Link
                     href={l.href}
                     aria-current={ativo ? "page" : undefined}
-                    className={`whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold transition ${
-                      ativo ? "bg-destaque-claro text-destaque-forte" : "text-tinta-suave hover:bg-destaque-claro/60 hover:text-tinta"
+                    className={`rounded-xl px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition ${
+                      ativo
+                        ? "bg-destaque-claro text-destaque-forte"
+                        : "text-tinta-suave hover:bg-destaque-claro/60 hover:text-tinta"
                     }`}
                   >
                     {l.rotulo}
@@ -107,7 +120,12 @@ export function Cabecalho() {
               <span className="sr-only">Opções de acessibilidade</span>
             </button>
             {a11yAberto && (
-              <div id="painel-acessibilidade" className="surgir absolute right-0 mt-2 w-72" role="group" aria-label="Acessibilidade">
+              <div
+                id="painel-acessibilidade"
+                className="surgir absolute right-0 mt-2 w-72"
+                role="group"
+                aria-label="Acessibilidade"
+              >
                 <PainelAcessibilidade pref={pref} setPref={setPref} />
               </div>
             )}
@@ -124,7 +142,10 @@ export function Cabecalho() {
             </Link>
           ) : (
             supabaseConfigurado && (
-              <Link href="/entrar" className="btn-primario hidden min-h-10 rounded-xl sm:inline-flex">
+              <Link
+                href="/entrar"
+                className="btn-primario hidden min-h-10 rounded-xl sm:inline-flex"
+              >
                 Entrar
               </Link>
             )
@@ -144,7 +165,11 @@ export function Cabecalho() {
       </div>
 
       {menuAberto && (
-        <nav id="menu-movel" aria-label="Principal (celular)" className="cartao surgir mx-auto mt-2 max-w-6xl rounded-2xl p-2 xl:hidden">
+        <nav
+          id="menu-movel"
+          aria-label="Principal (celular)"
+          className="cartao surgir mx-auto mt-2 max-w-6xl rounded-2xl p-2 xl:hidden"
+        >
           <ul className="grid gap-1">
             {[...LINKS, { href: "/perfil", rotulo: "Meu perfil" }].map((l) => (
               <li key={l.href}>
@@ -152,7 +177,9 @@ export function Cabecalho() {
                   href={l.href}
                   aria-current={caminho.startsWith(l.href) ? "page" : undefined}
                   className={`block rounded-xl px-3 py-3 font-semibold ${
-                    caminho.startsWith(l.href) ? "bg-destaque-claro text-destaque-forte" : "hover:bg-destaque-claro"
+                    caminho.startsWith(l.href)
+                      ? "bg-destaque-claro text-destaque-forte"
+                      : "hover:bg-destaque-claro"
                   }`}
                 >
                   {l.rotulo}
@@ -162,11 +189,18 @@ export function Cabecalho() {
             {supabaseConfigurado && (
               <li className="border-t border-linha pt-1">
                 {sessao ? (
-                  <button type="button" onClick={sair} className="block w-full rounded-xl px-3 py-3 text-left font-semibold text-vermelho hover:bg-vermelho-claro">
+                  <button
+                    type="button"
+                    onClick={sair}
+                    className="block w-full rounded-xl px-3 py-3 text-left font-semibold text-vermelho hover:bg-vermelho-claro"
+                  >
                     Sair
                   </button>
                 ) : (
-                  <Link href="/entrar" className="block rounded-xl px-3 py-3 font-semibold text-destaque hover:bg-destaque-claro">
+                  <Link
+                    href="/entrar"
+                    className="block rounded-xl px-3 py-3 font-semibold text-destaque hover:bg-destaque-claro"
+                  >
                     Entrar
                   </Link>
                 )}
@@ -182,9 +216,16 @@ export function Cabecalho() {
 type Prefs = ReturnType<typeof usePreferencias>;
 
 /** Controles de acessibilidade, usados no cabeçalho e na página de perfil. */
-export function PainelAcessibilidade({ pref, setPref, embutido = false }: Prefs & { embutido?: boolean }) {
+export function PainelAcessibilidade({
+  pref,
+  setPref,
+  embutido = false,
+}: Prefs & { embutido?: boolean }) {
   return (
-    <div className={embutido ? "space-y-4" : "cartao space-y-4 rounded-2xl"} style={embutido ? undefined : { boxShadow: "var(--sombra-forte)" }}>
+    <div
+      className={embutido ? "space-y-4" : "cartao space-y-4 rounded-2xl"}
+      style={embutido ? undefined : { boxShadow: "var(--sombra-forte)" }}
+    >
       <fieldset>
         <legend className="rotulo">Tamanho do texto</legend>
         <div className="flex gap-2">
@@ -199,20 +240,38 @@ export function PainelAcessibilidade({ pref, setPref, embutido = false }: Prefs 
               aria-pressed={pref.escala === o.v}
               aria-label={o.n}
               onClick={() => setPref({ escala: o.v })}
-              className={pref.escala === o.v ? "btn-primario flex-1 px-2" : "btn-secundario flex-1 px-2"}
+              className={
+                pref.escala === o.v ? "btn-primario flex-1 px-2" : "btn-secundario flex-1 px-2"
+              }
             >
               {o.r}
             </button>
           ))}
         </div>
       </fieldset>
-      <Interruptor rotulo="Tema escuro" ligado={pref.tema === "escuro"} onChange={(v) => setPref({ tema: v ? "escuro" : "claro" })} />
-      <Interruptor rotulo="Alto contraste" ligado={pref.contraste === "alto"} onChange={(v) => setPref({ contraste: v ? "alto" : "normal" })} />
+      <Interruptor
+        rotulo="Tema escuro"
+        ligado={pref.tema === "escuro"}
+        onChange={(v) => setPref({ tema: v ? "escuro" : "claro" })}
+      />
+      <Interruptor
+        rotulo="Alto contraste"
+        ligado={pref.contraste === "alto"}
+        onChange={(v) => setPref({ contraste: v ? "alto" : "normal" })}
+      />
     </div>
   );
 }
 
-function Interruptor({ rotulo, ligado, onChange }: { rotulo: string; ligado: boolean; onChange: (v: boolean) => void }) {
+function Interruptor({
+  rotulo,
+  ligado,
+  onChange,
+}: {
+  rotulo: string;
+  ligado: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <button
       type="button"
@@ -228,7 +287,9 @@ function Interruptor({ rotulo, ligado, onChange }: { rotulo: string; ligado: boo
           ligado ? "border-destaque bg-destaque" : "border-linha bg-linha"
         }`}
       >
-        <span className={`absolute h-5 w-5 rounded-full bg-superficie shadow transition-all ${ligado ? "left-[1.35rem]" : "left-0.5"}`} />
+        <span
+          className={`absolute h-5 w-5 rounded-full bg-superficie shadow transition-all ${ligado ? "left-[1.35rem]" : "left-0.5"}`}
+        />
       </span>
     </button>
   );

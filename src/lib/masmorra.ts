@@ -34,7 +34,12 @@ export interface Andar {
 }
 
 const VIDA: Record<TipoInimigo, number> = { gosma: 1, morcego: 1, esqueleto: 2, prova: 3 };
-export const NOME_INIMIGO: Record<TipoInimigo, string> = { gosma: "Gosma", morcego: "Morcego", esqueleto: "Esqueleto", prova: "Prova Viva" };
+export const NOME_INIMIGO: Record<TipoInimigo, string> = {
+  gosma: "Gosma",
+  morcego: "Morcego",
+  esqueleto: "Esqueleto",
+  prova: "Prova Viva",
+};
 
 const DIRECOES: Posicao[] = [
   { x: 1, y: 0 },
@@ -79,12 +84,20 @@ function tudoConectado(paredes: boolean[][], de: Posicao) {
 export function gerarAndar(numero: number, semente: number): Andar {
   const rng = geradorAleatorio(semente + numero * 7919);
   const inteiro = (n: number) => Math.floor(rng() * n);
-  const paredes = Array.from({ length: TAMANHO }, (_, y) => Array.from({ length: TAMANHO }, (_, x) => x === 0 || y === 0 || x === TAMANHO - 1 || y === TAMANHO - 1));
+  const paredes = Array.from({ length: TAMANHO }, (_, y) =>
+    Array.from(
+      { length: TAMANHO },
+      (_, x) => x === 0 || y === 0 || x === TAMANHO - 1 || y === TAMANHO - 1,
+    ),
+  );
 
   // cantos opostos (sorteados) para atravessar a sala inteira
   const invX = rng() < 0.5;
   const invY = rng() < 0.5;
-  const canto = (x: number, y: number): Posicao => ({ x: invX ? TAMANHO - 1 - x : x, y: invY ? TAMANHO - 1 - y : y });
+  const canto = (x: number, y: number): Posicao => ({
+    x: invX ? TAMANHO - 1 - x : x,
+    y: invY ? TAMANHO - 1 - y : y,
+  });
   const inicio = canto(1, TAMANHO - 2);
   const escada = canto(TAMANHO - 2, 1);
 
@@ -93,9 +106,18 @@ export function gerarAndar(numero: number, semente: number): Andar {
     const x = 2 + inteiro(TAMANHO - 4);
     const y = 2 + inteiro(TAMANHO - 4);
     const horizontal = rng() < 0.5;
-    const casas = [0, 1, 2].slice(0, 2 + inteiro(2)).map((i) => (horizontal ? { x: x + i, y } : { x, y: y + i }));
+    const casas = [0, 1, 2]
+      .slice(0, 2 + inteiro(2))
+      .map((i) => (horizontal ? { x: x + i, y } : { x, y: y + i }));
     const livres = casas.filter((c) => c.x < TAMANHO - 1 && c.y < TAMANHO - 1);
-    if (livres.some((c) => Math.abs(c.x - inicio.x) + Math.abs(c.y - inicio.y) < 2 || Math.abs(c.x - escada.x) + Math.abs(c.y - escada.y) < 2)) continue;
+    if (
+      livres.some(
+        (c) =>
+          Math.abs(c.x - inicio.x) + Math.abs(c.y - inicio.y) < 2 ||
+          Math.abs(c.x - escada.x) + Math.abs(c.y - escada.y) < 2,
+      )
+    )
+      continue;
     livres.forEach((c) => (paredes[c.y][c.x] = true));
     if (!tudoConectado(paredes, inicio)) livres.forEach((c) => (paredes[c.y][c.x] = false));
   }
@@ -116,12 +138,27 @@ export function gerarAndar(numero: number, semente: number): Andar {
     ["gosma", "morcego", "morcego", "esqueleto"],
     ["esqueleto", "morcego"],
   ];
-  const inimigos: Inimigo[] = tipos[numero - 1].map((tipo, i) => ({ id: numero * 100 + i, tipo, ...sortear(4), vida: VIDA[tipo], vidaMax: VIDA[tipo] }));
+  const inimigos: Inimigo[] = tipos[numero - 1].map((tipo, i) => ({
+    id: numero * 100 + i,
+    tipo,
+    ...sortear(4),
+    vida: VIDA[tipo],
+    vidaMax: VIDA[tipo],
+  }));
   if (numero === TOTAL_ANDARES) {
     // o chefe guarda a escada: fica parado ao lado dela
-    const vizinha = DIRECOES.map((d) => ({ x: escada.x + d.x, y: escada.y + d.y })).find((p) => !paredes[p.y][p.x] && !ocupadas.has(`${p.x},${p.y}`)) ?? sortear(4);
+    const vizinha =
+      DIRECOES.map((d) => ({ x: escada.x + d.x, y: escada.y + d.y })).find(
+        (p) => !paredes[p.y][p.x] && !ocupadas.has(`${p.x},${p.y}`),
+      ) ?? sortear(4);
     ocupadas.add(`${vizinha.x},${vizinha.y}`);
-    inimigos.push({ id: numero * 100 + 9, tipo: "prova", ...vizinha, vida: VIDA.prova, vidaMax: VIDA.prova });
+    inimigos.push({
+      id: numero * 100 + 9,
+      tipo: "prova",
+      ...vizinha,
+      vida: VIDA.prova,
+      vidaMax: VIDA.prova,
+    });
   }
   const itens: ItemAndar[] = [{ tipo: "bau", ...sortear(3) }];
   if (numero > 1) itens.push({ tipo: "pocao", ...sortear(2) });
@@ -146,7 +183,12 @@ export function caminho(andar: Andar, de: Posicao, alvo: Posicao): Posicao[] {
     for (const d of DIRECOES) {
       const n = { x: p.x + d.x, y: p.y + d.y };
       const ehAlvo = n.x === alvo.x && n.y === alvo.y;
-      if (andar.paredes[n.y]?.[n.x] !== false || vistos.has(chave(n)) || (ocupada.has(chave(n)) && !ehAlvo)) continue;
+      if (
+        andar.paredes[n.y]?.[n.x] !== false ||
+        vistos.has(chave(n)) ||
+        (ocupada.has(chave(n)) && !ehAlvo)
+      )
+        continue;
       vistos.add(chave(n));
       veio.set(chave(n), p);
       fila.push(n);
@@ -184,7 +226,9 @@ export function moverInimigos(andar: Andar, heroi: Posicao, rng: () => number): 
     } else {
       opcoes = [...DIRECOES].sort(() => rng() - 0.5);
     }
-    const passo = opcoes.filter((d) => d.x || d.y).find((d) => livre({ x: m.x + d.x, y: m.y + d.y }, m));
+    const passo = opcoes
+      .filter((d) => d.x || d.y)
+      .find((d) => livre({ x: m.x + d.x, y: m.y + d.y }, m));
     if (passo && (persegue || rng() < 0.6)) {
       m.x += passo.x;
       m.y += passo.y;
@@ -195,7 +239,9 @@ export function moverInimigos(andar: Andar, heroi: Posicao, rng: () => number): 
 
 /** Monstro mais próximo a pé; sem monstros, a escada. */
 export function proximoAlvo(andar: Andar, heroi: Posicao): Posicao {
-  const rotas = andar.inimigos.map((m) => ({ m, rota: caminho(andar, heroi, m) })).filter((r) => r.rota.length);
+  const rotas = andar.inimigos
+    .map((m) => ({ m, rota: caminho(andar, heroi, m) }))
+    .filter((r) => r.rota.length);
   rotas.sort((a, b) => a.rota.length - b.rota.length);
   return rotas[0]?.m ?? andar.escada;
 }

@@ -30,7 +30,10 @@ export default function ResumosPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="titulo-pagina">Resumos</h1>
-          <p className="subtitulo mt-1">Resumos de estudo das suas apostilas, slides e PDFs, prontos para revisar ou salvar em PDF.</p>
+          <p className="subtitulo mt-1">
+            Resumos de estudo das suas apostilas, slides e PDFs, prontos para revisar ou salvar em
+            PDF.
+          </p>
         </div>
         <Link href="/gerar?alvo=resumo" className="btn-primario">
           + Novo resumo
@@ -41,7 +44,8 @@ export default function ResumosPage() {
         <div className="cartao space-y-3 text-center">
           <p className="font-titulo text-xl font-bold">Nenhum resumo ainda</p>
           <p className="subtitulo mx-auto max-w-lg">
-            Em <strong>Gerar</strong>, envie um PDF e marque <strong>Resumo</strong> em &quot;O que gerar&quot;. Dá para escolher entre curto, médio ou detalhado.
+            Em <strong>Gerar</strong>, envie um PDF e marque <strong>Resumo</strong> em &quot;O que
+            gerar&quot;. Dá para escolher entre curto, médio ou detalhado.
           </p>
           <Link href="/gerar?alvo=resumo" className="btn-primario">
             Gerar um resumo
@@ -55,7 +59,12 @@ export default function ResumosPage() {
                 <label htmlFor="filtro-materia" className="rotulo">
                   Matéria
                 </label>
-                <select id="filtro-materia" className="campo" value={materia} onChange={(e) => setMateria(e.target.value)}>
+                <select
+                  id="filtro-materia"
+                  className="campo"
+                  value={materia}
+                  onChange={(e) => setMateria(e.target.value)}
+                >
                   <option value="">Todas</option>
                   {materias.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -73,10 +82,12 @@ export default function ResumosPage() {
                     aria-pressed={selecionado === r.id}
                     onClick={() => setSelecionado(r.id)}
                     className={`w-full rounded-2xl border-2 p-3 text-left transition ${
-                      selecionado === r.id ? "border-destaque bg-destaque-claro" : "border-linha bg-superficie hover:border-destaque/50"
+                      selecionado === r.id
+                        ? "border-destaque bg-destaque-claro"
+                        : "border-linha bg-superficie hover:border-destaque/50"
                     }`}
                   >
-                    <span className="block font-bold leading-snug">{r.dados.titulo}</span>
+                    <span className="block leading-snug font-bold">{r.dados.titulo}</span>
                     <span className="mt-1 block text-xs text-tinta-suave">
                       {TAMANHOS[r.dados.tamanho].rotulo} · {r.dados.secoes.length} seções
                       {r.dados.origem === "ia" ? " · IA" : ""}
@@ -85,7 +96,9 @@ export default function ResumosPage() {
                   </button>
                 </li>
               ))}
-              {!lista.length && <li className="text-sm text-tinta-suave">Nenhum resumo desta matéria.</li>}
+              {!lista.length && (
+                <li className="text-sm text-tinta-suave">Nenhum resumo desta matéria.</li>
+              )}
             </ul>
           </aside>
 

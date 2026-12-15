@@ -45,7 +45,8 @@ Use somente informações presentes no texto; não invente conteúdo.`;
 const TAMANHOS_IA = {
   curto: "curto, cerca de 1 página: 3 a 5 seções com 2 a 4 pontos cada e 5 a 8 conceitos",
   medio: "médio, 2 a 3 páginas: 4 a 7 seções com 3 a 6 pontos cada e 8 a 12 conceitos",
-  detalhado: "detalhado: 5 a 10 seções com 4 a 8 pontos cada (inclua exemplos do material) e 10 a 15 conceitos",
+  detalhado:
+    "detalhado: 5 a 10 seções com 4 a 8 pontos cada (inclua exemplos do material) e 10 a 15 conceitos",
 } as const;
 
 const INSTRUCOES_MAPA = `Você é especialista em aprendizagem e em mapas conceituais (Novak) e prepara material de estudo em português do Brasil para {PUBLICO}.
@@ -82,7 +83,11 @@ Use somente informações presentes no texto.`;
  * Modelos do Gemini em ordem de preferência; se um falhar (cota 429, sobrecarga 503) ou demorar, tenta o próximo.
  * O 3.5 Flash é o melhor equilíbrio (~10 s por mapa); o 3.8 Flash é mais profundo, mas passa de 60 s.
  */
-const MODELOS_GEMINI = (process.env.GEMINI_MODEL || "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.8-flash").split(",").map((m) => m.trim());
+const MODELOS_GEMINI = (
+  process.env.GEMINI_MODEL || "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.8-flash"
+)
+  .split(",")
+  .map((m) => m.trim());
 
 // pouco "raciocínio": a tarefa é organizar o texto, e a função tem tempo limitado na Vercel
 function configRaciocinio(modelo: string) {
@@ -92,7 +97,10 @@ function configRaciocinio(modelo: string) {
 }
 
 class ErroIa extends Error {
-  constructor(public status: number, mensagem: string) {
+  constructor(
+    public status: number,
+    mensagem: string,
+  ) {
     super(mensagem);
   }
 }
@@ -108,21 +116,24 @@ async function gerarComGemini(chave: string, sistema: string, usuario: string): 
     if (resta < 5_000) break;
     let resposta: Response;
     try {
-      resposta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": chave },
-        signal: AbortSignal.timeout(resta),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sistema }] },
-          contents: [{ role: "user", parts: [{ text: usuario }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            maxOutputTokens: 16000,
-            temperature: 0.7,
-            ...(configRaciocinio(modelo) ? { thinkingConfig: configRaciocinio(modelo) } : {}),
-          },
-        }),
-      });
+      resposta = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": chave },
+          signal: AbortSignal.timeout(resta),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sistema }] },
+            contents: [{ role: "user", parts: [{ text: usuario }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              maxOutputTokens: 16000,
+              temperature: 0.7,
+              ...(configRaciocinio(modelo) ? { thinkingConfig: configRaciocinio(modelo) } : {}),
+            },
+          }),
+        },
+      );
     } catch {
       console.error(`Gemini (${modelo}) passou do tempo.`);
       ultimoErro = new ErroIa(504, "A IA demorou demais.");
@@ -135,8 +146,12 @@ async function gerarComGemini(chave: string, sistema: string, usuario: string): 
       continue;
     }
     const dados = await resposta.json();
-    const partes: { text?: string; thought?: boolean }[] = dados.candidates?.[0]?.content?.parts ?? [];
-    const texto = partes.filter((p) => !p.thought && p.text).map((p) => p.text).join("");
+    const partes: { text?: string; thought?: boolean }[] =
+      dados.candidates?.[0]?.content?.parts ?? [];
+    const texto = partes
+      .filter((p) => !p.thought && p.text)
+      .map((p) => p.text)
+      .join("");
     if (texto) return texto;
     ultimoErro = new ErroIa(502, "A IA não devolveu conteúdo.");
   }
@@ -173,10 +188,20 @@ export async function POST(req: Request) {
   const chaveGemini = process.env.GEMINI_API_KEY;
   const chaveAnthropic = process.env.ANTHROPIC_API_KEY;
   if (!chaveGemini && !chaveAnthropic) {
-    return NextResponse.json({ erro: "IA não configurada (defina GEMINI_API_KEY ou ANTHROPIC_API_KEY)." }, { status: 501 });
+    return NextResponse.json(
+      { erro: "IA não configurada (defina GEMINI_API_KEY ou ANTHROPIC_API_KEY)." },
+      { status: 501 },
+    );
   }
 
-  let corpo: { texto?: string; titulo?: string; quantidade?: number; modo?: string; alvo?: Alvo; tamanho?: TamanhoResumo };
+  let corpo: {
+    texto?: string;
+    titulo?: string;
+    quantidade?: number;
+    modo?: string;
+    alvo?: Alvo;
+    tamanho?: TamanhoResumo;
+  };
   try {
     corpo = await req.json();
   } catch {
@@ -191,15 +216,31 @@ export async function POST(req: Request) {
     corpo.modo === "concurseiro"
       ? "de bancas de concurso (FGV, CESPE/Cebraspe, FCC), cobrando detalhes e pegadinhas comuns"
       : "de provas universitárias, priorizando compreensão de conceitos";
-  const alvo: Alvo = corpo.alvo === "mapa" || corpo.alvo === "resumo" || corpo.alvo === "cartoes" ? corpo.alvo : "questoes";
-  const tamanho: TamanhoResumo = corpo.tamanho && corpo.tamanho in TAMANHOS_IA ? corpo.tamanho : "medio";
+  const alvo: Alvo =
+    corpo.alvo === "mapa" || corpo.alvo === "resumo" || corpo.alvo === "cartoes"
+      ? corpo.alvo
+      : "questoes";
+  const tamanho: TamanhoResumo =
+    corpo.tamanho && corpo.tamanho in TAMANHOS_IA ? corpo.tamanho : "medio";
   const publico =
-    corpo.modo === "concurseiro" ? "concurseiros (dê ênfase ao que as bancas costumam cobrar)" : "universitários (dê ênfase à compreensão dos conceitos)";
-  const instrucoes: Record<Alvo, string> = { mapa: INSTRUCOES_MAPA, resumo: INSTRUCOES_RESUMO, questoes: INSTRUCOES_QUESTOES, cartoes: INSTRUCOES_CARTOES };
+    corpo.modo === "concurseiro"
+      ? "concurseiros (dê ênfase ao que as bancas costumam cobrar)"
+      : "universitários (dê ênfase à compreensão dos conceitos)";
+  const instrucoes: Record<Alvo, string> = {
+    mapa: INSTRUCOES_MAPA,
+    resumo: INSTRUCOES_RESUMO,
+    questoes: INSTRUCOES_QUESTOES,
+    cartoes: INSTRUCOES_CARTOES,
+  };
   const sistema = instrucoes[alvo]
     .replace("{TAMANHO}", TAMANHOS_IA[tamanho])
     .replace("{PUBLICO}", publico)
-    .replace("{QTD}", String(alvo === "cartoes" ? Math.min(40, Math.max(8, Math.round(texto.length / 220))) : quantidade))
+    .replace(
+      "{QTD}",
+      String(
+        alvo === "cartoes" ? Math.min(40, Math.max(8, Math.round(texto.length / 220))) : quantidade,
+      ),
+    )
     .replace("{ESTILO}", estilo);
   const usuario = `Título do material: ${corpo.titulo ?? "Material"}
 
@@ -208,7 +249,9 @@ ${texto}`;
 
   let saida: string;
   try {
-    saida = chaveGemini ? await gerarComGemini(chaveGemini, sistema, usuario) : await gerarComAnthropic(chaveAnthropic!, sistema, usuario);
+    saida = chaveGemini
+      ? await gerarComGemini(chaveGemini, sistema, usuario)
+      : await gerarComAnthropic(chaveAnthropic!, sistema, usuario);
   } catch (e) {
     const status = e instanceof ErroIa && e.status === 429 ? 429 : 502;
     return NextResponse.json({ erro: e instanceof Error ? e.message : "Falha na IA." }, { status });
@@ -218,7 +261,8 @@ ${texto}`;
     const inicio = saida.indexOf("{");
     const fim = saida.lastIndexOf("}");
     const json = JSON.parse(saida.slice(inicio, fim + 1));
-    if (alvo === "questoes") return NextResponse.json({ questoes: Array.isArray(json.questoes) ? json.questoes : [] });
+    if (alvo === "questoes")
+      return NextResponse.json({ questoes: Array.isArray(json.questoes) ? json.questoes : [] });
     if (alvo === "cartoes") return NextResponse.json({ cartoes: normalizarCartoes(json.cartoes) });
     if (alvo === "resumo") {
       const resumo = normalizarResumo(json, corpo.titulo ?? "Material", tamanho);
@@ -231,7 +275,10 @@ ${texto}`;
     const resumo = typeof json.resumo === "string" ? json.resumo.trim().slice(0, 800) : undefined;
     return NextResponse.json({ mapa, resumo, conexoes: normalizarConexoes(json.conexoes, mapa) });
   } catch {
-    return NextResponse.json({ erro: "Não foi possível interpretar a resposta da IA." }, { status: 502 });
+    return NextResponse.json(
+      { erro: "Não foi possível interpretar a resposta da IA." },
+      { status: 502 },
+    );
   }
 }
 
@@ -242,7 +289,11 @@ function normalizarCartoes(entrada: unknown) {
   return entrada
     .map((c) => {
       const r = (c ?? {}) as Record<string, unknown>;
-      return { contexto: txt(r.contexto, 80) || undefined, frente: txt(r.frente, 400), verso: txt(r.verso, 800) };
+      return {
+        contexto: txt(r.contexto, 80) || undefined,
+        frente: txt(r.frente, 400),
+        verso: txt(r.verso, 800),
+      };
     })
     .filter((c) => c.frente && c.verso && (/[?]s*$/.test(c.frente) || /_{3,}/.test(c.frente)))
     .slice(0, 40);

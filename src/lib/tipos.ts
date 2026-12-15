@@ -33,7 +33,8 @@ export interface Sessao {
 }
 
 /** Natureza do conteúdo do nó; vira um selo no mapa e ajuda a revisar (ex.: só as "atenção"). */
-export type TipoNo = "definicao" | "exemplo" | "processo" | "comparacao" | "atencao" | "formula" | "dado";
+export type TipoNo =
+  "definicao" | "exemplo" | "processo" | "comparacao" | "atencao" | "formula" | "dado";
 
 export interface NoMapa {
   texto: string; // ideia curta (palavra-chave ou frase curta)
@@ -68,7 +69,15 @@ export interface Questao {
   nivel?: "facil" | "medio" | "dificil";
 }
 
-export type TipoQuestao = "definicao" | "conceito" | "certo-errado" | "afirmativas" | "exceto" | "numerica" | "lacuna" | "aplicacao";
+export type TipoQuestao =
+  | "definicao"
+  | "conceito"
+  | "certo-errado"
+  | "afirmativas"
+  | "exceto"
+  | "numerica"
+  | "lacuna"
+  | "aplicacao";
 
 export interface Questionario {
   titulo: string;
@@ -117,7 +126,8 @@ export interface Resumo {
   revisao: string[]; // perguntas de autoteste
 }
 
-export type Jogo = "pares" | "relampago" | "montar" | "flashcards" | "masmorra" | "corrida" | "defesa" | "horta";
+export type Jogo =
+  "pares" | "relampago" | "montar" | "flashcards" | "masmorra" | "corrida" | "defesa" | "horta";
 
 /** Resultado de uma partida de mini game; os acertos entram no índice de evolução. */
 export interface Partida {
@@ -180,4 +190,13 @@ export const CORES_AVATAR = [
   "linear-gradient(135deg, #16132b, #55516f)",
 ];
 
-export const CORES = ["#5b3df5", "#0e8fb8", "#0b9b6a", "#e8590c", "#e11d48", "#d6336c", "#8a3ffc", "#55516f"];
+export const CORES = [
+  "#5b3df5",
+  "#0e8fb8",
+  "#0b9b6a",
+  "#e8590c",
+  "#e11d48",
+  "#d6336c",
+  "#8a3ffc",
+  "#55516f",
+];

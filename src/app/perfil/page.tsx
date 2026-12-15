@@ -24,11 +24,16 @@ export default function PerfilPage() {
   const { itens: mapas } = useColecao("mapa");
   const [exportando, setExportando] = useState(false);
 
-  const r = useMemo(() => calcularIndice(perfil, sessoes, tentativas, partidas), [perfil, sessoes, tentativas, partidas]);
+  const r = useMemo(
+    () => calcularIndice(perfil, sessoes, tentativas, partidas),
+    [perfil, sessoes, tentativas, partidas],
+  );
 
   const minutosPorDia = useMemo(() => {
     const m = new Map<string, number>();
-    sessoes.forEach((s) => m.set(chaveDia(s.dados.data), (m.get(chaveDia(s.dados.data)) ?? 0) + s.dados.minutos));
+    sessoes.forEach((s) =>
+      m.set(chaveDia(s.dados.data), (m.get(chaveDia(s.dados.data)) ?? 0) + s.dados.minutos),
+    );
     return m;
   }, [sessoes]);
 
@@ -39,7 +44,10 @@ export default function PerfilPage() {
     let anterior: Date | null = null;
     for (const d of dias) {
       const data = new Date(`${d}T12:00:00`);
-      atual = anterior && Math.round((data.getTime() - anterior.getTime()) / 86400000) === 1 ? atual + 1 : 1;
+      atual =
+        anterior && Math.round((data.getTime() - anterior.getTime()) / 86400000) === 1
+          ? atual + 1
+          : 1;
       melhor = Math.max(melhor, atual);
       anterior = data;
     }
@@ -52,13 +60,34 @@ export default function PerfilPage() {
   const media = totalQuestoes ? Math.round((totalAcertos / totalQuestoes) * 100) : null;
 
   const conquistas = [
-    { nome: "Primeiro passo", desc: "Registre sua primeira sessão de estudo", atual: sessoes.length, meta: 1 },
+    {
+      nome: "Primeiro passo",
+      desc: "Registre sua primeira sessão de estudo",
+      atual: sessoes.length,
+      meta: 1,
+    },
     { nome: "Semana firme", desc: "Estude 7 dias seguidos", atual: melhorSequencia, meta: 7 },
-    { nome: "Maratonista", desc: "Acumule 20 horas de estudo", atual: Math.floor(totalMin / 60), meta: 20 },
+    {
+      nome: "Maratonista",
+      desc: "Acumule 20 horas de estudo",
+      atual: Math.floor(totalMin / 60),
+      meta: 20,
+    },
     { nome: "Cartógrafo", desc: "Gere 3 mapas mentais", atual: mapas.length, meta: 3 },
     { nome: "Treino de banca", desc: "Responda 50 questões", atual: totalQuestoes, meta: 50 },
-    { nome: "Pontaria", desc: "Mantenha 80% de acertos (mín. 20 questões)", atual: totalQuestoes >= 20 ? (media ?? 0) : 0, meta: 80 },
-    { nome: "Hora do jogo", desc: "Jogue 10 partidas de mini games", atual: partidas.filter((p) => p.dados.jogo !== "flashcards" && p.dados.jogo !== "horta").length, meta: 10 },
+    {
+      nome: "Pontaria",
+      desc: "Mantenha 80% de acertos (mín. 20 questões)",
+      atual: totalQuestoes >= 20 ? (media ?? 0) : 0,
+      meta: 80,
+    },
+    {
+      nome: "Hora do jogo",
+      desc: "Jogue 10 partidas de mini games",
+      atual: partidas.filter((p) => p.dados.jogo !== "flashcards" && p.dados.jogo !== "horta")
+        .length,
+      meta: 10,
+    },
     {
       nome: "Combo de mestre",
       desc: "Faça 15 acertos seguidos em um mini game",
@@ -68,7 +97,9 @@ export default function PerfilPage() {
     {
       nome: "Memória de elefante",
       desc: "Revise 100 flashcards",
-      atual: partidas.filter((p) => p.dados.jogo === "flashcards" || p.dados.jogo === "horta").reduce((t, p) => t + p.dados.total, 0),
+      atual: partidas
+        .filter((p) => p.dados.jogo === "flashcards" || p.dados.jogo === "horta")
+        .reduce((t, p) => t + p.dados.total, 0),
       meta: 100,
     },
   ];
@@ -76,15 +107,34 @@ export default function PerfilPage() {
 
   const nome = perfil?.nome || sessao?.user.email?.split("@")[0] || "Estudante";
   const membroDesde = sessao?.user.created_at
-    ? new Date(sessao.user.created_at).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+    ? new Date(sessao.user.created_at).toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric",
+      })
     : null;
 
   async function exportar() {
     setExportando(true);
     try {
-      const tipos: TipoRegistro[] = ["perfil", "materia", "sessao", "mapa", "questionario", "tentativa", "anexo", "anotacao", "resumo", "partida", "cartao"];
-      const dados = Object.fromEntries(await Promise.all(tipos.map(async (t) => [t, await listar(t)] as const)));
-      const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" }));
+      const tipos: TipoRegistro[] = [
+        "perfil",
+        "materia",
+        "sessao",
+        "mapa",
+        "questionario",
+        "tentativa",
+        "anexo",
+        "anotacao",
+        "resumo",
+        "partida",
+        "cartao",
+      ];
+      const dados = Object.fromEntries(
+        await Promise.all(tipos.map(async (t) => [t, await listar(t)] as const)),
+      );
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" }),
+      );
       const a = document.createElement("a");
       a.href = url;
       a.download = `rota-de-estudos-${chaveDia(new Date())}.json`;
@@ -98,9 +148,24 @@ export default function PerfilPage() {
   return (
     <div className="space-y-8">
       <section className="cartao surgir overflow-hidden p-0 sm:p-0" aria-labelledby="titulo-nome">
-        <div aria-hidden="true" className="relative h-28 sm:h-36" style={{ background: perfil?.avatarCor ?? "var(--gradiente)" }}>
-          <svg className="absolute inset-0 h-full w-full opacity-30" preserveAspectRatio="none" viewBox="0 0 400 100">
-            <path d="M0 80 C 80 20, 140 90, 220 50 S 340 10, 400 30" stroke="#fff" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" fill="none" />
+        <div
+          aria-hidden="true"
+          className="relative h-28 sm:h-36"
+          style={{ background: perfil?.avatarCor ?? "var(--gradiente)" }}
+        >
+          <svg
+            className="absolute inset-0 h-full w-full opacity-30"
+            preserveAspectRatio="none"
+            viewBox="0 0 400 100"
+          >
+            <path
+              d="M0 80 C 80 20, 140 90, 220 50 S 340 10, 400 30"
+              stroke="#fff"
+              strokeWidth="2"
+              strokeDasharray="2 8"
+              strokeLinecap="round"
+              fill="none"
+            />
           </svg>
         </div>
         <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:items-end sm:px-8">
@@ -112,7 +177,9 @@ export default function PerfilPage() {
               {nome}
             </h1>
             <p className="flex flex-wrap items-center gap-2 text-tinta-suave">
-              <span className={`etiqueta ${perfil?.modo === "concurseiro" ? "bg-ambar-claro text-ambar" : "bg-destaque-claro text-destaque-forte"}`}>
+              <span
+                className={`etiqueta ${perfil?.modo === "concurseiro" ? "bg-ambar-claro text-ambar" : "bg-destaque-claro text-destaque-forte"}`}
+              >
                 {perfil?.modo === "concurseiro" ? "Concurseiro" : "Universitário"}
               </span>
               {perfil?.objetivo && <span>{perfil.objetivo}</span>}
@@ -132,14 +199,40 @@ export default function PerfilPage() {
         </h2>
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
-            { r: "Índice de evolução", v: String(r.indice), d: rotuloIndice(r.indice), cor: "text-destaque" },
-            { r: "Total estudado", v: formatarMinutos(totalMin), d: `${sessoes.length} sessões`, cor: "text-tinta" },
-            { r: "Sequência atual", v: `${r.sequencia} ${r.sequencia === 1 ? "dia" : "dias"}`, d: `recorde: ${melhorSequencia}`, cor: "text-ambar" },
-            { r: "Acertos", v: media === null ? "—" : `${media}%`, d: `${totalQuestoes} questões`, cor: "text-verde" },
+            {
+              r: "Índice de evolução",
+              v: String(r.indice),
+              d: rotuloIndice(r.indice),
+              cor: "text-destaque",
+            },
+            {
+              r: "Total estudado",
+              v: formatarMinutos(totalMin),
+              d: `${sessoes.length} sessões`,
+              cor: "text-tinta",
+            },
+            {
+              r: "Sequência atual",
+              v: `${r.sequencia} ${r.sequencia === 1 ? "dia" : "dias"}`,
+              d: `recorde: ${melhorSequencia}`,
+              cor: "text-ambar",
+            },
+            {
+              r: "Acertos",
+              v: media === null ? "—" : `${media}%`,
+              d: `${totalQuestoes} questões`,
+              cor: "text-verde",
+            },
           ].map((n, i) => (
-            <div key={n.r} className="cartao surgir p-4 sm:p-5" style={{ animationDelay: `${80 * (i + 1)}ms` }}>
+            <div
+              key={n.r}
+              className="cartao surgir p-4 sm:p-5"
+              style={{ animationDelay: `${80 * (i + 1)}ms` }}
+            >
               <dt className="text-sm text-tinta-suave">{n.r}</dt>
-              <dd className={`font-titulo text-3xl font-extrabold tracking-tight ${n.cor}`}>{n.v}</dd>
+              <dd className={`font-titulo text-3xl font-extrabold tracking-tight ${n.cor}`}>
+                {n.v}
+              </dd>
               <dd className="text-sm text-tinta-suave">{n.d}</dd>
             </div>
           ))}
@@ -163,25 +256,51 @@ export default function PerfilPage() {
               const ok = c.atual >= c.meta;
               const pct = Math.min(100, Math.round((c.atual / c.meta) * 100));
               return (
-                <li key={c.nome} className={`flex items-center gap-3 rounded-2xl border p-3 ${ok ? "border-destaque/30 bg-destaque-claro" : "border-linha"}`}>
+                <li
+                  key={c.nome}
+                  className={`flex items-center gap-3 rounded-2xl border p-3 ${ok ? "border-destaque/30 bg-destaque-claro" : "border-linha"}`}
+                >
                   <span
                     aria-hidden="true"
                     className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${ok ? "text-white" : "bg-linha text-tinta-suave"}`}
-                    style={ok ? { background: "linear-gradient(135deg, #5b3df5, #e8590c)" } : undefined}
+                    style={
+                      ok ? { background: "linear-gradient(135deg, #5b3df5, #e8590c)" } : undefined
+                    }
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      {ok ? <path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z" /> : <path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" />}
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      {ok ? (
+                        <path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z" />
+                      ) : (
+                        <path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" />
+                      )}
                     </svg>
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold leading-tight">
+                    <p className="leading-tight font-bold">
                       {c.nome}
-                      <span className="sr-only">{ok ? " (desbloqueada)" : ` (${pct}% concluída)`}</span>
+                      <span className="sr-only">
+                        {ok ? " (desbloqueada)" : ` (${pct}% concluída)`}
+                      </span>
                     </p>
                     <p className="text-sm text-tinta-suave">{c.desc}</p>
                     {!ok && (
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-linha" aria-hidden="true">
-                        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "var(--gradiente)" }} />
+                      <div
+                        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-linha"
+                        aria-hidden="true"
+                      >
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${pct}%`, background: "var(--gradiente)" }}
+                        />
                       </div>
                     )}
                   </div>
@@ -209,7 +328,8 @@ export default function PerfilPage() {
             </h2>
             {sessao ? (
               <p className="text-sm">
-                Conectado como <span className="font-semibold break-all">{sessao.user.email}</span>. Seus dados ficam salvos na nuvem.
+                Conectado como <span className="font-semibold break-all">{sessao.user.email}</span>.
+                Seus dados ficam salvos na nuvem.
               </p>
             ) : (
               <p className="text-sm">
@@ -226,10 +346,16 @@ export default function PerfilPage() {
               </p>
             )}
             <p className="text-sm text-tinta-suave">
-              {materias.length} matérias · {sessoes.length} sessões · {mapas.length} mapas · {tentativas.length} questionários respondidos
+              {materias.length} matérias · {sessoes.length} sessões · {mapas.length} mapas ·{" "}
+              {tentativas.length} questionários respondidos
             </p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn-secundario" onClick={exportar} disabled={exportando}>
+              <button
+                type="button"
+                className="btn-secundario"
+                onClick={exportar}
+                disabled={exportando}
+              >
                 {exportando ? "Preparando…" : "Baixar meus dados"}
               </button>
               {sessao && (
@@ -257,7 +383,7 @@ function MapaAtividade({ minutosPorDia }: { minutosPorDia: Map<string, number> }
     for (let d = 0; d < 7; d++) {
       const data = new Date(inicio);
       data.setDate(inicio.getDate() + s * 7 + d);
-      coluna.push({ data, min: data > hoje ? -1 : minutosPorDia.get(chaveDia(data)) ?? 0 });
+      coluna.push({ data, min: data > hoje ? -1 : (minutosPorDia.get(chaveDia(data)) ?? 0) });
     }
     semanas.push(coluna);
   }
@@ -276,7 +402,10 @@ function MapaAtividade({ minutosPorDia }: { minutosPorDia: Map<string, number> }
         </span>
       </div>
       <div className="mt-4 flex gap-2">
-        <div className="grid grid-rows-7 gap-1 pr-1 text-[0.65rem] leading-none text-tinta-suave" aria-hidden="true">
+        <div
+          className="grid grid-rows-7 gap-1 pr-1 text-[0.65rem] leading-none text-tinta-suave"
+          aria-hidden="true"
+        >
           {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
             <span key={i} className="flex items-center">
               {d}
@@ -294,16 +423,29 @@ function MapaAtividade({ minutosPorDia }: { minutosPorDia: Map<string, number> }
               {coluna.map((c) => (
                 <span
                   key={c.data.toISOString()}
-                  title={c.min < 0 ? undefined : `${c.data.toLocaleDateString("pt-BR")}: ${c.min ? formatarMinutos(c.min) : "sem estudo"}`}
+                  title={
+                    c.min < 0
+                      ? undefined
+                      : `${c.data.toLocaleDateString("pt-BR")}: ${c.min ? formatarMinutos(c.min) : "sem estudo"}`
+                  }
                   className={`block aspect-square w-full rounded-[5px] ${c.min < 0 ? "opacity-0" : "bg-linha"}`}
-                  style={c.min > 0 ? { background: `color-mix(in oklab, var(--destaque) ${opacidades[nivel(c.min)] * 100}%, var(--linha))` } : undefined}
+                  style={
+                    c.min > 0
+                      ? {
+                          background: `color-mix(in oklab, var(--destaque) ${opacidades[nivel(c.min)] * 100}%, var(--linha))`,
+                        }
+                      : undefined
+                  }
                 />
               ))}
             </div>
           ))}
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-tinta-suave" aria-hidden="true">
+      <div
+        className="mt-3 flex items-center justify-end gap-1.5 text-xs text-tinta-suave"
+        aria-hidden="true"
+      >
         Menos
         {opacidades.map((o) => (
           <span

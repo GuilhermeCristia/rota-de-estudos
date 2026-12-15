@@ -36,7 +36,7 @@ export function desenhar(
   sprite: Sprite,
   x: number,
   y: number,
-  op: { inverter?: boolean; branco?: boolean; escala?: number } = {}
+  op: { inverter?: boolean; branco?: boolean; escala?: number } = {},
 ) {
   const img = folha(sprite, op.branco ? "branco" : "normal");
   const e = op.escala ?? 1;
@@ -70,7 +70,14 @@ const DIGITOS: Record<string, string> = {
   x: "000101010101000",
 };
 
-export function textoPixel(ctx: CanvasRenderingContext2D, texto: string, x: number, y: number, cor = "#f4f4f4", contorno = "#1a1c2c") {
+export function textoPixel(
+  ctx: CanvasRenderingContext2D,
+  texto: string,
+  x: number,
+  y: number,
+  cor = "#f4f4f4",
+  contorno = "#1a1c2c",
+) {
   let cx = Math.round(x - (texto.length * 4 - 1) / 2);
   const py = Math.round(y);
   for (const ch of texto) {
@@ -108,7 +115,14 @@ export function explosao(lista: Particula[], x: number, y: number, cores: string
   for (let i = 0; i < n; i++) {
     const ang = (i / n) * Math.PI * 2 + Math.random();
     const v = 20 + Math.random() * 45;
-    lista.push({ x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 15, vida: 0.35 + Math.random() * 0.35, cor: cores[i % cores.length] });
+    lista.push({
+      x,
+      y,
+      vx: Math.cos(ang) * v,
+      vy: Math.sin(ang) * v - 15,
+      vida: 0.35 + Math.random() * 0.35,
+      cor: cores[i % cores.length],
+    });
   }
 }
 
@@ -139,7 +153,9 @@ export function atualizarParticulas(ctx: CanvasRenderingContext2D, lista: Partic
 /* ---------- Preferências de acessibilidade ---------- */
 
 export function reduzMovimento() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 export function contrasteAlto() {
@@ -152,12 +168,34 @@ export type Som = "passo" | "acerto" | "erro" | "item" | "vitoria" | "derrota" |
 
 const NOTAS: Record<Som, [number, number][]> = {
   passo: [[140, 0.03]],
-  acerto: [[660, 0.07], [880, 0.1]],
-  erro: [[220, 0.1], [150, 0.16]],
-  item: [[520, 0.06], [780, 0.06], [1040, 0.09]],
-  tiro: [[900, 0.04], [500, 0.05]],
-  vitoria: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.22]],
-  derrota: [[330, 0.14], [262, 0.14], [196, 0.26]],
+  acerto: [
+    [660, 0.07],
+    [880, 0.1],
+  ],
+  erro: [
+    [220, 0.1],
+    [150, 0.16],
+  ],
+  item: [
+    [520, 0.06],
+    [780, 0.06],
+    [1040, 0.09],
+  ],
+  tiro: [
+    [900, 0.04],
+    [500, 0.05],
+  ],
+  vitoria: [
+    [523, 0.1],
+    [659, 0.1],
+    [784, 0.1],
+    [1047, 0.22],
+  ],
+  derrota: [
+    [330, 0.14],
+    [262, 0.14],
+    [196, 0.26],
+  ],
 };
 
 let audio: AudioContext | null = null;

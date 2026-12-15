@@ -49,13 +49,21 @@ export function gerarCronograma(perfil: Perfil, materias: Registro<Materia>[], h
   }
 
   const tipos: BlocoEstudo["tipo"][] =
-    perfil.modo === "concurseiro" ? ["teoria", "questões", "revisão"] : ["teoria", "revisão", "questões"];
+    perfil.modo === "concurseiro"
+      ? ["teoria", "questões", "revisão"]
+      : ["teoria", "revisão", "questões"];
   const contadorTipo = new Map<string, number>();
   fila.forEach((m, i) => {
     const dia = dias[i % dias.length];
     const n = contadorTipo.get(m.id) ?? 0;
     contadorTipo.set(m.id, n + 1);
-    grade[dia].push({ materiaId: m.id, nome: m.dados.nome, cor: m.dados.cor, minutos: BLOCO, tipo: tipos[n % tipos.length] });
+    grade[dia].push({
+      materiaId: m.id,
+      nome: m.dados.nome,
+      cor: m.dados.cor,
+      minutos: BLOCO,
+      tipo: tipos[n % tipos.length],
+    });
   });
   return grade;
 }
@@ -82,7 +90,8 @@ export function dataDoConcurso(perfil: Perfil | null) {
 /** Provas da disciplina em ordem de data, incluindo a `dataProva` do formato antigo. */
 export function provasDaMateria(m: Materia): Prova[] {
   const lista = (m.provas ?? []).filter((p) => p.data);
-  if (m.dataProva && !lista.some((p) => p.data === m.dataProva)) lista.push({ nome: "Prova", data: m.dataProva });
+  if (m.dataProva && !lista.some((p) => p.data === m.dataProva))
+    lista.push({ nome: "Prova", data: m.dataProva });
   return lista.sort((a, b) => a.data.localeCompare(b.data));
 }
 
@@ -100,12 +109,15 @@ export function proximasProvas(materias: Registro<Materia>[], hoje = new Date())
     .flatMap((m) =>
       provasDaMateria(m.dados)
         .map((p) => ({ ...p, dias: diasAte(p.data, hoje)!, materia: m }))
-        .filter((p) => p.dias >= 0)
+        .filter((p) => p.dias >= 0),
     )
     .sort((a, b) => a.dias - b.dias);
 }
 
-export function dataCurta(iso: string, opcoes: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit" }) {
+export function dataCurta(
+  iso: string,
+  opcoes: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit" },
+) {
   return new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("pt-BR", opcoes);
 }
 

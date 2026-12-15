@@ -39,24 +39,39 @@ export default function QuestionariosPage() {
           <Link href="/gerar?alvo=questoes" className="btn-primario">
             Gerar de um PDF
           </Link>
-          <button type="button" className="btn-secundario" onClick={() => setCriando((c) => !c)} aria-expanded={criando}>
+          <button
+            type="button"
+            className="btn-secundario"
+            onClick={() => setCriando((c) => !c)}
+            aria-expanded={criando}
+          >
             Criar manualmente
           </button>
         </div>
       </header>
 
-      {criando && <CriarManual aoConcluir={() => setCriando(false)} materias={materias.map((m) => ({ id: m.id, nome: m.dados.nome }))} />}
+      {criando && (
+        <CriarManual
+          aoConcluir={() => setCriando(false)}
+          materias={materias.map((m) => ({ id: m.id, nome: m.dados.nome }))}
+        />
+      )}
 
       {!questionarios.length ? (
         <div className="cartao">
-          <p className="subtitulo">Nenhum questionário ainda. Envie um PDF em “Mapas mentais” para gerar o primeiro.</p>
+          <p className="subtitulo">
+            Nenhum questionário ainda. Envie um PDF em “Mapas mentais” para gerar o primeiro.
+          </p>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[...questionarios].reverse().map((q) => {
             const ts = tentativas.filter((t) => t.dados.questionarioId === q.id);
             const ultima = ts[ts.length - 1]?.dados;
-            const melhor = ts.reduce((m, t) => Math.max(m, Math.round((t.dados.acertos / t.dados.total) * 100)), 0);
+            const melhor = ts.reduce(
+              (m, t) => Math.max(m, Math.round((t.dados.acertos / t.dados.total) * 100)),
+              0,
+            );
             return (
               <li key={q.id} className="cartao flex flex-col gap-3">
                 <div>
@@ -64,12 +79,20 @@ export default function QuestionariosPage() {
                   <p className="text-sm text-tinta-suave">
                     {q.dados.questoes.length} questões
                     {nomeMateria(q.dados.materiaId) ? ` · ${nomeMateria(q.dados.materiaId)}` : ""}
-                    {q.dados.origem === "ia" ? " · IA" : q.dados.origem === "manual" ? " · manual" : ""}
+                    {q.dados.origem === "ia"
+                      ? " · IA"
+                      : q.dados.origem === "manual"
+                        ? " · manual"
+                        : ""}
                   </p>
                 </div>
                 {ultima ? (
                   <p className="text-sm">
-                    Última: <strong>{ultima.acertos}/{ultima.total}</strong> · Melhor: <strong>{melhor}%</strong> · {ts.length}{" "}
+                    Última:{" "}
+                    <strong>
+                      {ultima.acertos}/{ultima.total}
+                    </strong>{" "}
+                    · Melhor: <strong>{melhor}%</strong> · {ts.length}{" "}
                     {ts.length === 1 ? "tentativa" : "tentativas"}
                   </p>
                 ) : (
@@ -83,7 +106,10 @@ export default function QuestionariosPage() {
                   <button
                     type="button"
                     className="btn-perigo"
-                    onClick={() => confirm(`Apagar o questionário "${q.dados.titulo}"?`) && remover("questionario", q.id)}
+                    onClick={() =>
+                      confirm(`Apagar o questionário "${q.dados.titulo}"?`) &&
+                      remover("questionario", q.id)
+                    }
                   >
                     Apagar<span className="sr-only"> {q.dados.titulo}</span>
                   </button>
@@ -97,7 +123,13 @@ export default function QuestionariosPage() {
   );
 }
 
-function Resolver({ questionario, aoSair }: { questionario: Registro<Questionario>; aoSair: () => void }) {
+function Resolver({
+  questionario,
+  aoSair,
+}: {
+  questionario: Registro<Questionario>;
+  aoSair: () => void;
+}) {
   const questoes = questionario.dados.questoes;
   const [indice, setIndice] = useState(0);
   const [respostas, setRespostas] = useState<(number | null)[]>(() => questoes.map(() => null));
@@ -133,16 +165,26 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
 
   if (fim) {
     const pct = Math.round((acertos / questoes.length) * 100);
-    const erradas = questoes.map((x, i) => ({ x, i })).filter(({ x, i }) => respostas[i] !== x.correta);
+    const erradas = questoes
+      .map((x, i) => ({ x, i }))
+      .filter(({ x, i }) => respostas[i] !== x.correta);
     return (
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="cartao text-center">
           <h1 ref={tituloRef} tabIndex={-1} className="titulo-pagina outline-none">
             Resultado: {acertos} de {questoes.length}
           </h1>
-          <p className={`mt-2 font-titulo text-5xl font-semibold ${pct >= 70 ? "text-verde" : pct >= 50 ? "text-ambar" : "text-vermelho"}`}>{pct}%</p>
+          <p
+            className={`mt-2 font-titulo text-5xl font-semibold ${pct >= 70 ? "text-verde" : pct >= 50 ? "text-ambar" : "text-vermelho"}`}
+          >
+            {pct}%
+          </p>
           <p className="subtitulo mt-2">
-            {pct >= 70 ? "Ótimo! Continue revisando para fixar." : pct >= 50 ? "Bom caminho — revise os pontos que errou." : "Vale reler o material e tentar de novo."}
+            {pct >= 70
+              ? "Ótimo! Continue revisando para fixar."
+              : pct >= 50
+                ? "Bom caminho — revise os pontos que errou."
+                : "Vale reler o material e tentar de novo."}
           </p>
           <div className="mt-4 flex justify-center gap-2">
             <button type="button" className="btn-primario" onClick={aoSair}>
@@ -158,13 +200,15 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
             <ol className="mt-3 space-y-4">
               {erradas.map(({ x, i }) => (
                 <li key={i} className="border-l-4 border-vermelho pl-3">
-                  <p className="whitespace-pre-line font-semibold">
+                  <p className="font-semibold whitespace-pre-line">
                     {i + 1}. {x.enunciado}
                   </p>
                   <p className="text-sm">
                     Sua resposta: {respostas[i] !== null ? x.alternativas[respostas[i]!] : "—"}
                   </p>
-                  <p className="text-sm font-semibold text-verde">Correta: {x.alternativas[x.correta]}</p>
+                  <p className="text-sm font-semibold text-verde">
+                    Correta: {x.alternativas[x.correta]}
+                  </p>
                   {x.explicacao && <p className="text-sm text-tinta-suave">{x.explicacao}</p>}
                 </li>
               ))}
@@ -185,8 +229,18 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
           Questão {indice + 1} de {questoes.length}
         </p>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-linha" role="progressbar" aria-valuemin={0} aria-valuemax={questoes.length} aria-valuenow={indice + 1} aria-label="Progresso">
-        <div className="h-full bg-destaque transition-all" style={{ width: `${((indice + 1) / questoes.length) * 100}%` }} />
+      <div
+        className="h-2 overflow-hidden rounded-full bg-linha"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={questoes.length}
+        aria-valuenow={indice + 1}
+        aria-label="Progresso"
+      >
+        <div
+          className="h-full bg-destaque transition-all"
+          style={{ width: `${((indice + 1) / questoes.length) * 100}%` }}
+        />
       </div>
 
       <form
@@ -201,11 +255,23 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
           <legend>
             {(q.tipo || q.nivel) && (
               <p className="mb-2 flex flex-wrap gap-1.5">
-                {q.tipo && <span className="etiqueta bg-destaque-claro text-destaque-forte">{ROTULO_TIPO[q.tipo]}</span>}
-                {q.nivel && <span className="etiqueta bg-papel text-tinta-suave">{ROTULO_NIVEL[q.nivel]}</span>}
+                {q.tipo && (
+                  <span className="etiqueta bg-destaque-claro text-destaque-forte">
+                    {ROTULO_TIPO[q.tipo]}
+                  </span>
+                )}
+                {q.nivel && (
+                  <span className="etiqueta bg-papel text-tinta-suave">
+                    {ROTULO_NIVEL[q.nivel]}
+                  </span>
+                )}
               </p>
             )}
-            <h1 ref={tituloRef} tabIndex={-1} className="whitespace-pre-line text-lg font-bold outline-none sm:text-xl">
+            <h1
+              ref={tituloRef}
+              tabIndex={-1}
+              className="text-lg font-bold whitespace-pre-line outline-none sm:text-xl"
+            >
               {q.enunciado}
             </h1>
           </legend>
@@ -217,7 +283,13 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
                 <label
                   key={i}
                   className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 ${
-                    certa ? "border-verde bg-verde-claro" : errada ? "border-vermelho bg-vermelho-claro" : escolha === i ? "border-destaque bg-destaque-claro" : "border-linha"
+                    certa
+                      ? "border-verde bg-verde-claro"
+                      : errada
+                        ? "border-vermelho bg-vermelho-claro"
+                        : escolha === i
+                          ? "border-destaque bg-destaque-claro"
+                          : "border-linha"
                   }`}
                 >
                   <input
@@ -241,9 +313,13 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
 
         <div aria-live="assertive">
           {confirmada && (
-            <div className={`rounded-xl p-3 ${escolha === q.correta ? "bg-verde-claro" : "bg-vermelho-claro"}`}>
+            <div
+              className={`rounded-xl p-3 ${escolha === q.correta ? "bg-verde-claro" : "bg-vermelho-claro"}`}
+            >
               <p className={`font-bold ${escolha === q.correta ? "text-verde" : "text-vermelho"}`}>
-                {escolha === q.correta ? "Correto!" : `Incorreto. Resposta: ${String.fromCharCode(65 + q.correta)})`}
+                {escolha === q.correta
+                  ? "Correto!"
+                  : `Incorreto. Resposta: ${String.fromCharCode(65 + q.correta)})`}
               </p>
               {q.explicacao && <p className="mt-1 text-sm">{q.explicacao}</p>}
             </div>
@@ -251,22 +327,43 @@ function Resolver({ questionario, aoSair }: { questionario: Registro<Questionari
         </div>
 
         <button type="submit" className="btn-primario w-full" disabled={escolha === null}>
-          {!confirmada ? "Confirmar resposta" : indice < questoes.length - 1 ? "Próxima questão" : "Ver resultado"}
+          {!confirmada
+            ? "Confirmar resposta"
+            : indice < questoes.length - 1
+              ? "Próxima questão"
+              : "Ver resultado"}
         </button>
       </form>
     </div>
   );
 }
 
-function CriarManual({ aoConcluir, materias }: { aoConcluir: () => void; materias: { id: string; nome: string }[] }) {
-  const vazia = (): Questao => ({ enunciado: "", alternativas: ["", "", "", ""], correta: 0, explicacao: "" });
+function CriarManual({
+  aoConcluir,
+  materias,
+}: {
+  aoConcluir: () => void;
+  materias: { id: string; nome: string }[];
+}) {
+  const vazia = (): Questao => ({
+    enunciado: "",
+    alternativas: ["", "", "", ""],
+    correta: 0,
+    explicacao: "",
+  });
   const [titulo, setTitulo] = useState("");
   const [materiaId, setMateriaId] = useState("");
   const [questoes, setQuestoes] = useState<Questao[]>([vazia()]);
 
-  const atualizarQ = (i: number, parcial: Partial<Questao>) => setQuestoes((qs) => qs.map((q, j) => (j === i ? { ...q, ...parcial } : q)));
+  const atualizarQ = (i: number, parcial: Partial<Questao>) =>
+    setQuestoes((qs) => qs.map((q, j) => (j === i ? { ...q, ...parcial } : q)));
 
-  const validas = questoes.filter((q) => q.enunciado.trim() && q.alternativas.filter((a) => a.trim()).length >= 2 && q.alternativas[q.correta]?.trim());
+  const validas = questoes.filter(
+    (q) =>
+      q.enunciado.trim() &&
+      q.alternativas.filter((a) => a.trim()).length >= 2 &&
+      q.alternativas[q.correta]?.trim(),
+  );
 
   async function salvar(e: FormEvent) {
     e.preventDefault();
@@ -293,13 +390,23 @@ function CriarManual({ aoConcluir, materias }: { aoConcluir: () => void; materia
           <label htmlFor="cq-titulo" className="rotulo">
             Título
           </label>
-          <input id="cq-titulo" className="campo" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+          <input
+            id="cq-titulo"
+            className="campo"
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+          />
         </div>
         <div>
           <label htmlFor="cq-materia" className="rotulo">
             Matéria
           </label>
-          <select id="cq-materia" className="campo" value={materiaId} onChange={(e) => setMateriaId(e.target.value)}>
+          <select
+            id="cq-materia"
+            className="campo"
+            value={materiaId}
+            onChange={(e) => setMateriaId(e.target.value)}
+          >
             <option value="">Sem matéria</option>
             {materias.map((m) => (
               <option key={m.id} value={m.id}>
@@ -317,7 +424,13 @@ function CriarManual({ aoConcluir, materias }: { aoConcluir: () => void; materia
             <label htmlFor={`cq-enun-${i}`} className="rotulo">
               Enunciado
             </label>
-            <textarea id={`cq-enun-${i}`} rows={2} className="campo" value={q.enunciado} onChange={(e) => atualizarQ(i, { enunciado: e.target.value })} />
+            <textarea
+              id={`cq-enun-${i}`}
+              rows={2}
+              className="campo"
+              value={q.enunciado}
+              onChange={(e) => atualizarQ(i, { enunciado: e.target.value })}
+            />
           </div>
           {q.alternativas.map((a, j) => (
             <div key={j} className="flex items-center gap-2">
@@ -336,7 +449,11 @@ function CriarManual({ aoConcluir, materias }: { aoConcluir: () => void; materia
                 id={`cq-alt-${i}-${j}`}
                 className="campo"
                 value={a}
-                onChange={(e) => atualizarQ(i, { alternativas: q.alternativas.map((x, k) => (k === j ? e.target.value : x)) })}
+                onChange={(e) =>
+                  atualizarQ(i, {
+                    alternativas: q.alternativas.map((x, k) => (k === j ? e.target.value : x)),
+                  })
+                }
               />
             </div>
           ))}
@@ -344,10 +461,19 @@ function CriarManual({ aoConcluir, materias }: { aoConcluir: () => void; materia
             <label htmlFor={`cq-exp-${i}`} className="rotulo">
               Explicação (opcional)
             </label>
-            <input id={`cq-exp-${i}`} className="campo" value={q.explicacao ?? ""} onChange={(e) => atualizarQ(i, { explicacao: e.target.value })} />
+            <input
+              id={`cq-exp-${i}`}
+              className="campo"
+              value={q.explicacao ?? ""}
+              onChange={(e) => atualizarQ(i, { explicacao: e.target.value })}
+            />
           </div>
           {questoes.length > 1 && (
-            <button type="button" className="btn-perigo min-h-9 text-sm" onClick={() => setQuestoes((qs) => qs.filter((_, j) => j !== i))}>
+            <button
+              type="button"
+              className="btn-perigo min-h-9 text-sm"
+              onClick={() => setQuestoes((qs) => qs.filter((_, j) => j !== i))}
+            >
               Remover questão {i + 1}
             </button>
           )}
@@ -355,7 +481,11 @@ function CriarManual({ aoConcluir, materias }: { aoConcluir: () => void; materia
       ))}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-secundario" onClick={() => setQuestoes((qs) => [...qs, vazia()])}>
+        <button
+          type="button"
+          className="btn-secundario"
+          onClick={() => setQuestoes((qs) => [...qs, vazia()])}
+        >
           + Questão
         </button>
         <button type="submit" className="btn-primario" disabled={!titulo.trim() || !validas.length}>

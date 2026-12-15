@@ -69,7 +69,7 @@ export function EditorMapa({
   const [materiaId, setMateriaId] = useState(existente?.dados.materiaId ?? "");
   const [resumo, setResumo] = useState(existente?.dados.resumo ?? "");
   const [itens, setItens] = useState<Item[]>(() =>
-    existente ? achatar(existente.dados.raiz) : [{ id: novoId(), nivel: 0, texto: "" }]
+    existente ? achatar(existente.dados.raiz) : [{ id: novoId(), nivel: 0, texto: "" }],
   );
   const [conexoes, setConexoes] = useState<ConexaoMapa[]>(existente?.dados.conexoes ?? []);
   const [abertos, setAbertos] = useState<Set<string>>(new Set()); // itens com o campo de detalhe aberto
@@ -80,7 +80,10 @@ export function EditorMapa({
   const campos = useRef(new Map<string, HTMLInputElement>());
 
   const raiz = useMemo(() => montar(titulo, itens), [titulo, itens]);
-  const textos = useMemo(() => [...new Set(itens.map((i) => i.texto.trim()).filter(Boolean))], [itens]);
+  const textos = useMemo(
+    () => [...new Set(itens.map((i) => i.texto.trim()).filter(Boolean))],
+    [itens],
+  );
 
   const focar = (id: string) => requestAnimationFrame(() => campos.current.get(id)?.focus());
 
@@ -116,18 +119,32 @@ export function EditorMapa({
         let p = i - 1;
         while (p >= 0 && lista[p].nivel > nivel) p--;
         if (p < 0 || lista[p].nivel !== nivel) return lista;
-        return [...lista.slice(0, p), ...lista.slice(i, fim), ...lista.slice(p, i), ...lista.slice(fim)];
+        return [
+          ...lista.slice(0, p),
+          ...lista.slice(i, fim),
+          ...lista.slice(p, i),
+          ...lista.slice(fim),
+        ];
       }
       if (fim >= lista.length || lista[fim].nivel !== nivel) return lista;
       const fimProx = fimDoBloco(lista, fim);
-      return [...lista.slice(0, i), ...lista.slice(fim, fimProx), ...lista.slice(i, fim), ...lista.slice(fimProx)];
+      return [
+        ...lista.slice(0, i),
+        ...lista.slice(fim, fimProx),
+        ...lista.slice(i, fim),
+        ...lista.slice(fimProx),
+      ];
     });
     focar(itens[i].id);
   }
 
   function remover(i: number) {
     const fim = fimDoBloco(itens, i);
-    if (fim - i > 1 && !confirm(`Apagar "${itens[i].texto || "tópico"}" e seus ${fim - i - 1} subtópicos?`)) return;
+    if (
+      fim - i > 1 &&
+      !confirm(`Apagar "${itens[i].texto || "tópico"}" e seus ${fim - i - 1} subtópicos?`)
+    )
+      return;
     const anterior = itens[i - 1]?.id;
     setItens((lista) => {
       const resto = [...lista.slice(0, i), ...lista.slice(fim)];
@@ -163,7 +180,8 @@ export function EditorMapa({
     const mapa = topicosParaMapa(topicos, titulo);
     if (!titulo.trim()) setTitulo(mapa.texto);
     const novos = achatar(mapa);
-    if (novos.length) setItens((lista) => (lista.length === 1 && !lista[0].texto ? novos : [...lista, ...novos]));
+    if (novos.length)
+      setItens((lista) => (lista.length === 1 && !lista[0].texto ? novos : [...lista, ...novos]));
     setTopicos("");
     setColando(false);
   }
@@ -220,13 +238,24 @@ export function EditorMapa({
           <label htmlFor="ed-titulo" className="rotulo">
             Tema central
           </label>
-          <input id="ed-titulo" className="campo" placeholder="Ex.: Direito Administrativo – Atos" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+          <input
+            id="ed-titulo"
+            className="campo"
+            placeholder="Ex.: Direito Administrativo – Atos"
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+          />
         </div>
         <div>
           <label htmlFor="ed-materia" className="rotulo">
             Matéria
           </label>
-          <select id="ed-materia" className="campo" value={materiaId} onChange={(e) => setMateriaId(e.target.value)}>
+          <select
+            id="ed-materia"
+            className="campo"
+            value={materiaId}
+            onChange={(e) => setMateriaId(e.target.value)}
+          >
             <option value="">Sem matéria</option>
             {materias.map((m) => (
               <option key={m.id} value={m.id}>
@@ -241,7 +270,12 @@ export function EditorMapa({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-bold">Tópicos</h3>
-            <button type="button" className="text-sm font-semibold text-destaque underline" onClick={() => setColando((v) => !v)} aria-expanded={colando}>
+            <button
+              type="button"
+              className="text-sm font-semibold text-destaque underline"
+              onClick={() => setColando((v) => !v)}
+              aria-expanded={colando}
+            >
               {colando ? "Fechar importação" : "Colar lista de tópicos"}
             </button>
           </div>
@@ -249,24 +283,33 @@ export function EditorMapa({
           {colando && (
             <div className="space-y-2 rounded-2xl bg-papel p-3">
               <label htmlFor="ed-colar" className="rotulo">
-                Um tópico por linha; o recuo (espaços ou Tab) define o nível. Use &quot;tópico | explicação&quot; para incluir o detalhe.
+                Um tópico por linha; o recuo (espaços ou Tab) define o nível. Use &quot;tópico |
+                explicação&quot; para incluir o detalhe.
               </label>
               <textarea
                 id="ed-colar"
                 rows={6}
                 className="campo py-2 font-mono text-sm"
-                placeholder={"Atos administrativos\n  Atributos\n    Presunção de legitimidade | vale até prova em contrário\n    Imperatividade\n  Elementos\n    Competência"}
+                placeholder={
+                  "Atos administrativos\n  Atributos\n    Presunção de legitimidade | vale até prova em contrário\n    Imperatividade\n  Elementos\n    Competência"
+                }
                 value={topicos}
                 onChange={(e) => setTopicos(e.target.value)}
               />
-              <button type="button" className="btn-secundario min-h-9 text-sm" onClick={importarTopicos} disabled={!topicos.trim()}>
+              <button
+                type="button"
+                className="btn-secundario min-h-9 text-sm"
+                onClick={importarTopicos}
+                disabled={!topicos.trim()}
+              >
                 Adicionar ao mapa
               </button>
             </div>
           )}
 
           <p className="text-xs text-tinta-suave">
-            <kbd>Enter</kbd> novo tópico · <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> recuar ou avançar · <kbd>Alt+↑↓</kbd> mover · <kbd>Backspace</kbd> no vazio apaga
+            <kbd>Enter</kbd> novo tópico · <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> recuar ou avançar ·{" "}
+            <kbd>Alt+↑↓</kbd> mover · <kbd>Backspace</kbd> no vazio apaga
           </p>
 
           <ol className="space-y-1.5" aria-label="Tópicos do mapa">
@@ -294,7 +337,9 @@ export function EditorMapa({
                     className="campo min-h-10 w-auto shrink-0 px-2 py-1.5 text-sm"
                     aria-label={`Tipo do tópico "${it.texto || "sem texto"}"`}
                     value={it.tipo ?? ""}
-                    onChange={(e) => mudar(it.id, { tipo: (e.target.value || undefined) as TipoNo | undefined })}
+                    onChange={(e) =>
+                      mudar(it.id, { tipo: (e.target.value || undefined) as TipoNo | undefined })
+                    }
                   >
                     <option value="">Tipo</option>
                     {(Object.keys(TIPOS_NO) as TipoNo[]).map((t) => (
@@ -352,7 +397,11 @@ export function EditorMapa({
               </li>
             ))}
           </ol>
-          <button type="button" className="btn-secundario min-h-9 text-sm" onClick={() => inserirDepois(itens.length - 1, 0)}>
+          <button
+            type="button"
+            className="btn-secundario min-h-9 text-sm"
+            onClick={() => inserirDepois(itens.length - 1, 0)}
+          >
             + Ramo principal
           </button>
 
@@ -360,7 +409,13 @@ export function EditorMapa({
             <label htmlFor="ed-resumo" className="rotulo">
               Resumo <span className="font-normal text-tinta-suave">(opcional)</span>
             </label>
-            <textarea id="ed-resumo" rows={2} className="campo py-2" value={resumo} onChange={(e) => setResumo(e.target.value)} />
+            <textarea
+              id="ed-resumo"
+              rows={2}
+              className="campo py-2"
+              value={resumo}
+              onChange={(e) => setResumo(e.target.value)}
+            />
           </div>
 
           <EditorConexoes conexoes={conexoes} textos={textos} onChange={setConexoes} />
@@ -373,14 +428,27 @@ export function EditorMapa({
 
         <div className="space-y-2 xl:sticky xl:top-24">
           <h3 className="font-bold">Pré-visualização</h3>
-          <MapaMental raiz={raiz} titulo={titulo || "Mapa mental"} conexoes={normalizarConexoes(conexoes, raiz)} compacto />
+          <MapaMental
+            raiz={raiz}
+            titulo={titulo || "Mapa mental"}
+            conexoes={normalizarConexoes(conexoes, raiz)}
+            compacto
+          />
         </div>
       </div>
     </section>
   );
 }
 
-function EditorConexoes({ conexoes, textos, onChange }: { conexoes: ConexaoMapa[]; textos: string[]; onChange: (c: ConexaoMapa[]) => void }) {
+function EditorConexoes({
+  conexoes,
+  textos,
+  onChange,
+}: {
+  conexoes: ConexaoMapa[];
+  textos: string[];
+  onChange: (c: ConexaoMapa[]) => void;
+}) {
   const [de, setDe] = useState("");
   const [para, setPara] = useState("");
   const [rotulo, setRotulo] = useState("");
@@ -388,16 +456,24 @@ function EditorConexoes({ conexoes, textos, onChange }: { conexoes: ConexaoMapa[
   return (
     <fieldset className="space-y-2 rounded-2xl border border-linha p-3">
       <legend className="px-1 font-bold">Conexões entre ramos</legend>
-      <p className="text-sm text-tinta-suave">Ligue ideias de ramos diferentes (ex.: &quot;depende de&quot;, &quot;contrasta com&quot;).</p>
+      <p className="text-sm text-tinta-suave">
+        Ligue ideias de ramos diferentes (ex.: &quot;depende de&quot;, &quot;contrasta com&quot;).
+      </p>
       {conexoes.length > 0 && (
         <ul className="space-y-1">
           {conexoes.map((c, i) => (
             <li key={i} className="flex items-center gap-2 text-sm">
               <span className="min-w-0 flex-1">
                 {c.de} <em className="text-tinta-suave">{c.rotulo}</em> {c.para}
-                {(!textos.includes(c.de) || !textos.includes(c.para)) && <span className="text-vermelho"> (tópico não existe mais)</span>}
+                {(!textos.includes(c.de) || !textos.includes(c.para)) && (
+                  <span className="text-vermelho"> (tópico não existe mais)</span>
+                )}
               </span>
-              <button type="button" className="btn-perigo min-h-8 px-2 text-sm" onClick={() => onChange(conexoes.filter((_, k) => k !== i))}>
+              <button
+                type="button"
+                className="btn-perigo min-h-8 px-2 text-sm"
+                onClick={() => onChange(conexoes.filter((_, k) => k !== i))}
+              >
                 Remover
               </button>
             </li>
@@ -405,14 +481,30 @@ function EditorConexoes({ conexoes, textos, onChange }: { conexoes: ConexaoMapa[
         </ul>
       )}
       <div className="grid gap-2 sm:grid-cols-3">
-        <select className="campo min-h-10 py-1.5 text-sm" aria-label="De" value={de} onChange={(e) => setDe(e.target.value)}>
+        <select
+          className="campo min-h-10 py-1.5 text-sm"
+          aria-label="De"
+          value={de}
+          onChange={(e) => setDe(e.target.value)}
+        >
           <option value="">De…</option>
           {textos.map((t) => (
             <option key={t}>{t}</option>
           ))}
         </select>
-        <input className="campo min-h-10 py-1.5 text-sm" aria-label="Relação" placeholder="relação" value={rotulo} onChange={(e) => setRotulo(e.target.value)} />
-        <select className="campo min-h-10 py-1.5 text-sm" aria-label="Para" value={para} onChange={(e) => setPara(e.target.value)}>
+        <input
+          className="campo min-h-10 py-1.5 text-sm"
+          aria-label="Relação"
+          placeholder="relação"
+          value={rotulo}
+          onChange={(e) => setRotulo(e.target.value)}
+        />
+        <select
+          className="campo min-h-10 py-1.5 text-sm"
+          aria-label="Para"
+          value={para}
+          onChange={(e) => setPara(e.target.value)}
+        >
           <option value="">Para…</option>
           {textos.map((t) => (
             <option key={t}>{t}</option>
