@@ -113,3 +113,8 @@ export function maiuscula(s: string) {
 export function semPontoFinal(s: string) {
   return s.replace(/[\s.;:]+$/, "");
 }
+
+/** Tira o termo do texto (troca por "…"), para uma definição não entregar a resposta. */
+export function mascararTermo(texto: string, termo: string) {
+  return texto.replace(new RegExp(`(^|[^\\p{L}])${escapar(termo)}(?=[^\\p{L}]|$)`, "giu"), "$1…");
+}

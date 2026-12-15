@@ -15,8 +15,8 @@ import {
   montagemDoMapa,
   paresDisponiveis,
   perguntasDisponiveis,
-  VERSAO_CARTOES,
 } from "@/lib/jogos";
+import { VERSAO_CARTOES } from "@/lib/cartoes";
 import { adicionar, useColecao } from "@/lib/store";
 import type { Cartao, Jogo, Registro } from "@/lib/tipos";
 

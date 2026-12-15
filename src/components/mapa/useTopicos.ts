@@ -48,7 +48,7 @@ export function useTopicos(inicial: () => ItemTopico[]) {
     )
       return;
     const anterior = itens[i - 1]?.id;
-    setItens((lista) => T.remover(lista, i));
+    setItens((lista) => T.removerBloco(lista, i));
     if (anterior) focar(anterior);
   }
 

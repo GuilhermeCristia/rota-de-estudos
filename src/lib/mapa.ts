@@ -273,6 +273,17 @@ export function normalizarNo(entrada: unknown, prof = 0): NoMapa | null {
   return no;
 }
 
+/** Percorre o mapa a partir de `no`, chamando `fn` com a profundidade e o pai de cada nó. */
+export function visitarMapa(
+  no: NoMapa,
+  fn: (no: NoMapa, prof: number, pai?: NoMapa) => void,
+  prof = 0,
+  pai?: NoMapa,
+) {
+  fn(no, prof, pai);
+  no.filhos?.forEach((f) => visitarMapa(f, fn, prof + 1, no));
+}
+
 export function textosDoMapa(no: NoMapa, saida: string[] = []) {
   saida.push(no.texto);
   no.filhos?.forEach((f) => textosDoMapa(f, saida));

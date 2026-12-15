@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cartaoPendente, responderCartao, type Resposta } from "@/lib/jogos";
+import { cartaoPendente, responderCartao, type Resposta } from "@/lib/cartoes";
 import {
   atualizarParticulas,
   contrasteAlto,

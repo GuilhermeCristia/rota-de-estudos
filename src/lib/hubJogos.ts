@@ -1,4 +1,4 @@
-import { cartaoPendente, VERSAO_CARTOES, type FonteMaterial } from "./jogos";
+import { cartaoPendente, VERSAO_CARTOES, type FonteMaterial } from "./cartoes";
 import { BIBLIOTECARIA, ESQUELETO, HEROI_LADO, PLANTAS, type Sprite } from "./sprites";
 import type { Cartao, Jogo, MapaMental, Partida, Questionario, Registro, Resumo } from "./tipos";
 

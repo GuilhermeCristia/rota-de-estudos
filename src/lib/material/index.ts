@@ -25,6 +25,7 @@ export {
   escapar,
   frases,
   maiuscula,
+  mascararTermo,
   normalizarTexto,
   palavrasChave,
   semAcento,

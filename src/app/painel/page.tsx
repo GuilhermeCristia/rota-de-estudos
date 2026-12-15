@@ -11,7 +11,8 @@ import {
   minutosPorSemana,
   rotuloIndice,
 } from "@/lib/indice";
-import { cartaoPendente } from "@/lib/jogos";
+import { cartaoPendente } from "@/lib/cartoes";
+import { dicasDoPainel, historicoDeAcertos, questionariosPendentes } from "@/lib/painel";
 import { dataDoConcurso, diasAte, gerarCronograma, proximasProvas, textoDias } from "@/lib/plano";
 import { useColecao, usePerfil } from "@/lib/store";
 import { DIAS_SEMANA } from "@/lib/tipos";
@@ -45,37 +46,16 @@ export default function PainelPage() {
   const textoProva = proxima
     ? `${proxima.materia.dados.nome} (${proxima.nome || "Prova"})`
     : "a prova";
-  const pendentes = questionarios.filter(
-    (q) => !tentativas.some((t) => t.dados.questionarioId === q.id),
-  );
+  const pendentes = questionariosPendentes(questionarios, tentativas);
 
   const semanas = useMemo(() => minutosPorSemana(sessoes, 8), [sessoes]);
   const porMateria = useMemo(
     () => desempenhoPorMateria(materias, tentativas, sessoes),
     [materias, tentativas, sessoes],
   );
-  const historico = useMemo(
-    () =>
-      [...tentativas]
-        .sort((a, b) => a.dados.data.localeCompare(b.dados.data))
-        .slice(-20)
-        .map((t) => ({
-          rotulo: new Date(t.dados.data).toLocaleDateString("pt-BR", {
-            day: "2-digit",
-            month: "2-digit",
-          }),
-          valor: Math.round((t.dados.acertos / t.dados.total) * 100),
-        })),
-    [tentativas],
-  );
+  const historico = useMemo(() => historicoDeAcertos(tentativas), [tentativas]);
   const totalMin = sessoes.reduce((t, s) => t + s.dados.minutos, 0);
-  const pior = porMateria
-    .filter((m) => m.aproveitamento !== null)
-    .sort((a, b) => a.aproveitamento! - b.aproveitamento!)[0];
-  const menosEstudada = [...porMateria].sort((a, b) => a.minutos - b.minutos)[0];
-  const dicaPior = pior && pior.aproveitamento! < 70;
-  const dicaTempo = menosEstudada && materias.length > 1;
-  const dicaConstancia = r.constancia < 50;
+  const dicas = dicasDoPainel(porMateria, r.constancia);
 
   if (!carregando && !perfil) {
     return (
@@ -272,25 +252,25 @@ export default function PainelPage() {
       <div id="evolucao" className="scroll-mt-24 space-y-6">
         <h2 className="font-titulo text-2xl font-bold">Sua evolução</h2>
 
-        {(dicaPior || dicaTempo || dicaConstancia) && (
+        {(dicas.pior || dicas.menosEstudada || dicas.constancia) && (
           <section className="cartao border-l-4 border-l-ambar" aria-labelledby="titulo-dicas">
             <h3 id="titulo-dicas" className="font-titulo text-lg font-semibold">
               Onde focar
             </h3>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              {dicaPior && (
+              {dicas.pior && (
                 <li>
-                  <strong>{pior.materia.dados.nome}</strong> tem o menor aproveitamento (
-                  {pior.aproveitamento}%). Revise o mapa mental e refaça as questões.
+                  <strong>{dicas.pior.materia.dados.nome}</strong> tem o menor aproveitamento (
+                  {dicas.pior.aproveitamento}%). Revise o mapa mental e refaça as questões.
                 </li>
               )}
-              {dicaTempo && (
+              {dicas.menosEstudada && (
                 <li>
-                  <strong>{menosEstudada.materia.dados.nome}</strong> é a matéria com menos tempo de
-                  estudo ({formatarMinutos(menosEstudada.minutos)}).
+                  <strong>{dicas.menosEstudada.materia.dados.nome}</strong> é a matéria com menos
+                  tempo de estudo ({formatarMinutos(dicas.menosEstudada.minutos)}).
                 </li>
               )}
-              {dicaConstancia && (
+              {dicas.constancia && (
                 <li>
                   Tente estudar um pouco todos os dias disponíveis: constância pesa mais que
                   maratonas.

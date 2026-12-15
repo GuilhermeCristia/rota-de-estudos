@@ -73,7 +73,7 @@ Configuração em `eslint.config.mjs` (flat config), `.prettierrc` e `.editorcon
 
 ### Testes
 
-Os testes cobrem a lógica pura de `src/lib` (geradores locais de questões, mapas e resumos, cronograma, índice de evolução, jogos e regras da Masmorra) e o acesso à IA em `/api/gerar` (com e sem Supabase). Ficam ao lado do código (`src/lib/*.test.ts`, `src/app/api/gerar/*.test.ts`) e rodam em ambiente Node, sem navegador nem rede. Os textos de exemplo usados como material estão em `src/test/fixtures.ts` e os construtores de dados (perfil, matéria, registro, datas) em `src/test/dados.ts`. Configuração em `vitest.config.mts` (alias `@/` igual ao do `tsconfig.json`).
+Os testes cobrem a lógica pura de `src/lib` (geradores locais de questões, mapas e resumos, cronograma, índice de evolução, painel, jogos, cartões e regras da Masmorra), o `store` no modo local e o acesso à IA em `/api/gerar` (com e sem Supabase, provedores, prompts e leitura da resposta). Ficam ao lado do código (`src/lib/*.test.ts`, `src/app/api/gerar/*.test.ts`) e rodam em ambiente Node, sem navegador nem rede. Os textos de exemplo usados como material estão em `src/test/fixtures.ts` e os construtores de dados (perfil, matéria, registro, datas) em `src/test/dados.ts`. Configuração em `vitest.config.mts` (alias `@/` igual ao do `tsconfig.json`).
 
 Funções que dependem da data recebem `hoje` por parâmetro e a Masmorra recebe o `rng`: nos testes, passe uma data fixa e um gerador previsível (ex.: `() => 0.9`) em vez de mexer no relógio. Para rodar um arquivo só: `npx vitest run src/lib/questoes.test.ts`. Testes marcados com `it.fails` documentam bugs conhecidos que ainda não foram corrigidos: quando o bug for corrigido, o teste passa a "falhar" e basta trocar `it.fails` por `it`.
 
@@ -123,16 +123,17 @@ Como a rota `/api/gerar` se protege:
 
 - Rode `npm run format` e `npm run lint` antes de commitar; o CI (`.github/workflows/ci.yml`) roda lint, formatação, tipos, testes e build em cada PR, sem segredos (o app compila no modo local). Node 24 (`.nvmrc`).
 - Textos da interface e nomes no código em português, com o vocabulário do [`GLOSSARY.md`](GLOSSARY.md). Decisões difíceis de reverter ficam em [`docs/adr/`](docs/adr/).
-- Regras puras ficam em `src/lib/` com testes ao lado; componentes e hooks em `src/components/`. Toda leitura e gravação de dados passa por `src/lib/store` (Supabase quando logado, `localStorage` no modo local; um adaptador para cada, em `store/local.ts` e `store/supabase.ts`).
-- Cores sempre pelos tokens CSS de `src/app/globals.css` (`bg-papel`, `text-tinta`, `bg-destaque`…), com contraste mínimo de 4,5:1 nos temas claro e escuro.
+- `src/lib/` guarda as regras puras (com testes ao lado) **e** os adaptadores do navegador: `store/` (com os hooks `useColecao` e `usePerfil`), `pdf.ts` (pdf.js), `anexos.ts` (IndexedDB e Storage), `pixel.ts` (canvas e áudio) e `sprites.ts` (arte). Os testes cobrem as regras puras. Componentes e hooks de tela ficam em `src/components/`.
+- Toda leitura e gravação de dados passa por `src/lib/store` (Supabase quando logado, `localStorage` no modo local; um adaptador para cada, em `store/local.ts` e `store/supabase.ts`).
+- Cores sempre pelos tokens CSS de `src/app/globals.css` (`bg-papel`, `text-tinta`, `bg-destaque`…), com contraste mínimo de 4,5:1 nos temas claro e escuro. A única exceção são os gradientes de marca da página inicial (`ChamadaFinal.tsx` e os ícones de `src/app/page.tsx`), que usam hex direto de propósito: são as cores da marca e não mudam com o tema.
 - Hover nunca desloca o próprio elemento (o `translate` no alvo entra em loop com o mouse na borda): use sombra, `scale` ou `group-hover` num filho.
 - O menu completo do cabeçalho aparece só a partir de `xl` (1280 px); ao adicionar links, confira a largura em ~1060 px e ~1300 px.
 
 ## Estrutura
 
-```
-src/app/            páginas (painel, plano, estudar, gerar, materiais, questionarios, entrar) e API (/api/gerar, /api/status)
-src/components/     cabeçalho, provedores (auth/acessibilidade), mapa mental, gráficos
-src/lib/            dados (store), geração local, leitura de PDF, cronograma, índice de evolução
-supabase/schema.sql tabela e políticas de segurança
-```
+O que não dá para ver só listando as pastas:
+
+- Páginas e rotas de API em `src/app/` (App Router). A rota `/api/gerar` só protege, valida e responde; os prompts, os provedores de IA e a leitura da resposta ficam em `src/lib/ia/`.
+- Regras puras em `src/lib/`; a leitura do material (frases, definições, listas) fica em `src/lib/material/`, e os geradores locais (`questoes/`, `mapa.ts`, `resumo.ts`, `cartoes.ts`) dependem dela.
+- Hooks com estado ao lado dos componentes, em `src/components/**/use*.ts`.
+- Dados só via `src/lib/store`; o banco é `supabase/schema.sql`. O vocabulário está no [`GLOSSARY.md`](GLOSSARY.md) e as decisões em [`docs/adr/`](docs/adr/).
