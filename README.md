@@ -1,5 +1,7 @@
 # Rota de Estudos
 
+> Código aberto sob a licença MIT, de **Guilherme Cristian**. Pode usar à vontade, mantendo o crédito: veja [Licença e créditos](#licença-e-créditos).
+
 [![CI](https://github.com/GuilhermeCristia/plano-de-estudos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GuilhermeCristia/plano-de-estudos/actions/workflows/ci.yml)
 
 Site de plano de estudos para **universitários e concurseiros**:
@@ -9,6 +11,37 @@ Site de plano de estudos para **universitários e concurseiros**:
 - **Questionários**: gerados do mesmo PDF (ou criados manualmente), com correção, explicação e revisão dos erros.
 - **Índice de evolução** (0–100): constância (35%) + meta semanal de horas (30%) + acertos nos questionários (35%), com gráficos por semana e por matéria.
 - **Acessibilidade**: fonte Atkinson Hyperlegible, ajuste de tamanho do texto, tema escuro, alto contraste, navegação por teclado, link "pular para o conteúdo", `aria-live` nas respostas e tabelas alternativas aos gráficos.
+
+## Licença e créditos
+
+O Rota de Estudos é **código aberto**, criado por [Guilherme Cristian](https://github.com/GuilhermeCristia) e distribuído sob a [licença MIT](LICENSE).
+
+**O que você pode fazer, de graça:** usar, copiar, modificar, juntar com outros projetos, publicar, distribuir, sublicenciar e até vender ou usar comercialmente.
+
+**A única condição (exigida pela MIT):** manter o aviso de copyright e o texto da licença em qualquer cópia ou parte substancial do código. Na prática, deixe os arquivos [`LICENSE`](LICENSE) e [`NOTICE`](NOTICE) junto do código.
+
+**Um pedido do autor:** em projetos derivados, dê crédito visível com a frase "Baseado no Rota de Estudos, de Guilherme Cristian" e um link para este repositório, no README e, se possível, no rodapé ou na página "Sobre" do app. Isso é um pedido, não uma obrigação legal; a obrigação é manter o aviso e a licença.
+
+Exemplo pronto para copiar (Markdown):
+
+```markdown
+Baseado no [Rota de Estudos](https://github.com/GuilhermeCristia/plano-de-estudos), de [Guilherme Cristian](https://github.com/GuilhermeCristia). Licença MIT.
+```
+
+<details>
+<summary>Tradução resumida da licença MIT</summary>
+
+Copyright (c) 2026 Guilherme Cristian
+
+É concedida permissão, gratuitamente, a qualquer pessoa que obtenha uma cópia deste software e dos arquivos de documentação associados (o "Software"), para lidar com o Software sem restrições, incluindo, sem limitação, os direitos de usar, copiar, modificar, mesclar, publicar, distribuir, sublicenciar e/ou vender cópias do Software, e de permitir que as pessoas a quem o Software é fornecido o façam, desde que respeitada a seguinte condição:
+
+O aviso de copyright acima e este aviso de permissão devem ser incluídos em todas as cópias ou partes substanciais do Software.
+
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE QUALQUER TIPO. EM NENHUM CASO OS AUTORES OU TITULARES DOS DIREITOS AUTORAIS SERÃO RESPONSÁVEIS POR QUALQUER RECLAMAÇÃO, DANO OU OUTRA RESPONSABILIDADE DECORRENTE DO SOFTWARE OU DO SEU USO.
+
+_Esta tradução é apenas informativa. Vale o texto original em inglês do arquivo [`LICENSE`](LICENSE)._
+
+</details>
 
 ## Stack
 
@@ -103,7 +136,3 @@ src/components/     cabeçalho, provedores (auth/acessibilidade), mapa mental, g
 src/lib/            dados (store), geração local, leitura de PDF, cronograma, índice de evolução
 supabase/schema.sql tabela e políticas de segurança
 ```
-
-## Licença
-
-Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE).
