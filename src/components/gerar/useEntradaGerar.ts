@@ -7,7 +7,7 @@ import { alvosDaUrl, type Alvos } from "@/lib/geracao";
 import { listar } from "@/lib/store";
 
 /**
- * O que vem de fora do formulário: se a IA está disponível (exige login), ?alvo=questoes|resumo
+ * O que vem de fora do formulário: se a IA está disponível (exige login quando há Supabase), ?alvo=questoes|resumo
  * (vindo de Questionários ou Resumos) e ?anexo=<id> (vindo da página da disciplina).
  */
 export function useEntradaGerar(f: {

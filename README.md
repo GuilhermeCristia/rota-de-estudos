@@ -18,7 +18,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (login e ban
 
 ```bash
 npm install
-cp .env.example .env.local   # preencha se quiser login e IA
+cp .env.example .env.local   # opcional: login e IA (veja abaixo)
 npm run dev
 ```
 
@@ -40,28 +40,51 @@ Configuração em `eslint.config.mjs` (flat config), `.prettierrc` e `.editorcon
 
 ### Testes
 
-Os testes cobrem a lógica pura de `src/lib` (geradores locais de questões, mapas e resumos, cronograma, índice de evolução, jogos e regras da Masmorra). Ficam ao lado do código (`src/lib/*.test.ts`) e rodam em ambiente Node, sem navegador nem rede. Os textos de exemplo usados como material estão em `src/test/fixtures.ts` e os construtores de dados (perfil, matéria, registro, datas) em `src/test/dados.ts`. Configuração em `vitest.config.mts` (alias `@/` igual ao do `tsconfig.json`).
+Os testes cobrem a lógica pura de `src/lib` (geradores locais de questões, mapas e resumos, cronograma, índice de evolução, jogos e regras da Masmorra) e o acesso à IA em `/api/gerar` (com e sem Supabase). Ficam ao lado do código (`src/lib/*.test.ts`, `src/app/api/gerar/*.test.ts`) e rodam em ambiente Node, sem navegador nem rede. Os textos de exemplo usados como material estão em `src/test/fixtures.ts` e os construtores de dados (perfil, matéria, registro, datas) em `src/test/dados.ts`. Configuração em `vitest.config.mts` (alias `@/` igual ao do `tsconfig.json`).
 
 Funções que dependem da data recebem `hoje` por parâmetro e a Masmorra recebe o `rng`: nos testes, passe uma data fixa e um gerador previsível (ex.: `() => 0.9`) em vez de mexer no relógio. Para rodar um arquivo só: `npx vitest run src/lib/questoes.test.ts`. Testes marcados com `it.fails` documentam bugs conhecidos que ainda não foram corrigidos: quando o bug for corrigido, o teste passa a "falhar" e basta trocar `it.fails` por `it`.
 
-## Supabase (login + dados na nuvem)
+## Rodando com suas próprias chaves
 
-1. Crie um projeto em https://supabase.com.
-2. Em **SQL Editor**, rode o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) (cria a tabela `registros` com RLS).
+O site público roda só em **modo local**: **não tem IA nem contas**. Os dados ficam no navegador de cada pessoa e mapas, questões, resumos e cartões saem do gerador local. Para usar IA ou login com dados na nuvem, rode a sua própria cópia com as suas chaves. Cada parte é opcional e independente.
+
+### 1. Clone e configure
+
+```bash
+git clone <url-do-seu-fork-ou-deste-repositório>
+cd plano-de-estudos
+npm install
+cp .env.example .env.local
+```
+
+Preencha em `.env.local` só o que for usar (o arquivo não vai para o Git).
+
+### 2. Banco e contas (Supabase, opcional)
+
+1. Crie o seu próprio projeto em https://supabase.com.
+2. Em **SQL Editor**, rode [`supabase/schema.sql`](supabase/schema.sql) **inteiro**: ele cria a tabela `registros` (com RLS) e, no fim, a tabela `uso_ia` e a função `registrar_uso_ia`, que limitam o uso da IA. Sem essa parte, com o Supabase configurado, a IA fica bloqueada (responde 503) em vez de rodar sem limite.
 3. Em **Project Settings → API**, copie a URL e a chave `anon` para `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. Em **Authentication → URL Configuration**, coloque a URL do site da Vercel em _Site URL_.
+4. Em **Authentication → URL Configuration**, coloque a URL do seu site em _Site URL_ (`http://localhost:3000` no desenvolvimento).
 
-## IA opcional
+### 3. IA (opcional)
 
-Defina `GEMINI_API_KEY` (plano gratuito do Google AI Studio; `GEMINI_MODEL` aceita uma lista de modelos em ordem de preferência) ou `ANTHROPIC_API_KEY` (e, se quiser, `ANTHROPIC_MODEL`). O Gemini tem prioridade quando as duas estão definidas. Com a chave, a página Gerar mostra a opção **Usar IA**, que gera mapas mais elaborados e questões no estilo de banca (concurseiro) ou de prova universitária. Se a IA falhar, o site cai automaticamente na geração local.
+- **Gemini** (tem plano gratuito): crie uma chave no [Google AI Studio](https://aistudio.google.com) (**Get API key**) e coloque em `GEMINI_API_KEY`. `GEMINI_MODEL` aceita uma lista de modelos em ordem de preferência.
+- **Anthropic**: crie uma chave em https://console.anthropic.com e coloque em `ANTHROPIC_API_KEY` (e, se quiser, `ANTHROPIC_MODEL`).
 
-A IA exige login no Supabase: a rota `/api/gerar` só aceita pedidos com o token da sessão (`Authorization: Bearer …`) e responde 401 sem ele; no modo local, a página Gerar usa a geração automática. Os limites de uso ficam na tabela `uso_ia` (função `registrar_uso_ia`, no fim de [`supabase/schema.sql`](supabase/schema.sql)): por padrão 30 chamadas por usuário e 300 no total a cada hora, ajustáveis com `IA_LIMITE_POR_HORA` e `IA_LIMITE_GLOBAL_POR_HORA`. Há também um limite em memória por IP (`IA_LIMITE_POR_IP`, padrão 40 a cada 10 minutos) e o texto enviado é limitado a 150 mil caracteres.
+O Gemini tem prioridade quando as duas estão definidas. Com a chave, a página Gerar mostra a opção **Usar IA**, que gera mapas mais elaborados e questões no estilo de banca (concurseiro) ou de prova universitária. Se a IA falhar, o site cai automaticamente na geração local.
 
-## Deploy na Vercel
+Como a rota `/api/gerar` se protege:
 
-1. Importe o repositório em https://vercel.com/new.
-2. Adicione as variáveis de ambiente acima em **Settings → Environment Variables**.
-3. Deploy. A cada `git push` na `main` a Vercel publica de novo.
+- **Com Supabase**: a IA exige login (token da sessão em `Authorization: Bearer …`; 401 sem ele) e cada chamada é registrada em `uso_ia`: por padrão 30 chamadas por usuário e 300 no total a cada hora, ajustáveis com `IA_LIMITE_POR_HORA` e `IA_LIMITE_GLOBAL_POR_HORA`.
+- **Sem Supabase** (só a chave de IA): não há contas, então a IA funciona sem login. Ideal para uso pessoal; se publicar assim, qualquer visitante gasta a sua cota, limitado só pelo limite por IP abaixo.
+- **Sempre**: limite em memória por IP (`IA_LIMITE_POR_IP`, padrão 40 a cada 10 minutos), validação do corpo e texto limitado a 150 mil caracteres.
+- **Sem chave de IA**: a rota responde 501 e o site usa o gerador local, sem mostrar erro.
+
+### 4. Deploy próprio na Vercel
+
+1. Faça um fork e importe-o em https://vercel.com/new.
+2. Adicione as mesmas variáveis do seu `.env.local` em **Settings → Environment Variables**.
+3. Deploy. A cada `git push` na `main` a Vercel publica de novo. Se usar Supabase, atualize a _Site URL_ com o endereço da Vercel.
 
 ## Contribuindo
 

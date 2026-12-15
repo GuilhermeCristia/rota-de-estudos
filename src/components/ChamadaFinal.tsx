@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { supabaseConfigurado } from "@/lib/supabase";
 import { useAuth } from "./Provedores";
 
 /** Convite para começar/criar conta no fim da home. Some para quem já entrou na conta. */
@@ -29,7 +30,10 @@ export function ChamadaFinal() {
         Sua próxima prova já tem rota.
       </h2>
       <p className="relative mx-auto mt-3 max-w-xl text-white/90">
-        Comece agora, sem cadastro. Quando quiser, crie uma conta para sincronizar entre aparelhos.
+        Comece agora, sem cadastro.
+        {supabaseConfigurado
+          ? " Quando quiser, crie uma conta para sincronizar entre aparelhos."
+          : " Seus dados ficam salvos neste navegador."}
       </p>
       <Link
         href="/plano"

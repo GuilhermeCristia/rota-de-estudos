@@ -6,7 +6,8 @@ vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ auth: { getUser }, rpc }),
 }));
 
-const { liberarIa, LIMITE_POR_USUARIO, LIMITE_GLOBAL } = await import("./acesso");
+const { liberarIa, supabaseNoServidor, LIMITE_POR_USUARIO, LIMITE_GLOBAL } =
+  await import("./acesso");
 
 describe("liberarIa", () => {
   beforeEach(() => {
@@ -26,14 +27,19 @@ describe("liberarIa", () => {
     });
   });
 
-  it("401 sem token, sem Supabase ou com sessão inválida (sem registrar uso)", async () => {
+  it("401 sem token ou com sessão inválida (sem registrar uso)", async () => {
     expect(await liberarIa(null, "mapa")).toMatchObject({ ok: false, status: 401 });
 
     getUser.mockResolvedValue({ data: { user: null }, error: new Error("jwt expired") });
     expect(await liberarIa("vencido", "mapa")).toMatchObject({ ok: false, status: 401 });
+    expect(rpc).not.toHaveBeenCalled();
+  });
 
+  it("sem Supabase não há contas: libera sem token e sem tocar no banco", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
-    expect(await liberarIa("token", "mapa")).toMatchObject({ ok: false, status: 401 });
+    expect(supabaseNoServidor()).toBe(false);
+    expect(await liberarIa(null, "mapa")).toEqual({ ok: true });
+    expect(getUser).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
   });
 
