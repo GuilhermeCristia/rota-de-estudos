@@ -1,6 +1,6 @@
-import { embaralhar, semAcento, STOPWORDS } from "../gerador";
+import { embaralhar } from "../sorteio";
+import { semAcento, STOPWORDS, type Definicao, type Lista } from "../material";
 import { igual, regexPalavra } from "./comum";
-import type { Definicao, Lista } from "./mineracao";
 
 /* ---------- distratores de termos ---------- */
 

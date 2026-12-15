@@ -1,13 +1,15 @@
-import { normalizarTexto, palavrasChave, semAcento } from "./gerador";
-import { classificar, tituloDeRamo } from "./mapa";
 import {
   extrairDefinicoes,
   extrairFrases,
   extrairListas,
   maiuscula,
+  normalizarTexto,
+  palavrasChave,
+  semAcento,
   semPontoFinal,
   type Frase,
-} from "./questoes";
+} from "./material";
+import { classificar, tituloDeRamo } from "./mapa";
 import type { Resumo, TamanhoResumo } from "./tipos";
 
 /*

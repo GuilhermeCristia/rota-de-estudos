@@ -1,6 +1,6 @@
-import { embaralhar, encurtar, escapar } from "./gerador";
+import { embaralhar } from "./sorteio";
+import { encurtar, escapar, falsificar } from "./material";
 import { chaveDia } from "./indice";
-import { falsificar } from "./questoes";
 import type { Cartao, MapaMental, NoMapa, Questionario, Resumo } from "./tipos";
 
 /*

@@ -1,14 +1,18 @@
-import { encurtar, escapar, normalizarTexto, palavrasChave, semAcento } from "./gerador";
 import {
+  encurtar,
+  escapar,
   extrairDefinicoes,
   extrairFrases,
   extrairListas,
   maiuscula,
+  normalizarTexto,
+  palavrasChave,
+  semAcento,
   semPontoFinal,
   type Definicao,
   type Frase,
   type Lista,
-} from "./questoes";
+} from "./material";
 import type { ConexaoMapa, MapaMental, NoMapa, TipoNo } from "./tipos";
 
 /*

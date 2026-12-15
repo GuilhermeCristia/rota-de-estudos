@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TEXTO_LICITACOES, TEXTO_REDES } from "@/test/fixtures";
-import { semAcento } from "./gerador";
-import { extrairDefinicoes, gerarQuestoesLocal } from "./questoes";
+import { extrairDefinicoes, semAcento } from "./material";
+import { gerarQuestoesLocal } from "./questoes";
 import type { Modo, Questao, TipoQuestao } from "./tipos";
 
 const TIPOS: TipoQuestao[] = [

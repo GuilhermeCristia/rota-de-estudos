@@ -1,14 +1,7 @@
-import { escapar, semAcento } from "../gerador";
+import { escapar, semAcento, type Frase } from "../material";
 import type { Questao, TipoQuestao } from "../tipos";
 
 /* Tipos e utilitários compartilhados pelas etapas do gerador de questões. */
-
-export interface Frase {
-  texto: string;
-  secao?: string;
-  i: number;
-  pontos: number;
-}
 
 export interface Candidata {
   questao: Questao;
@@ -39,14 +32,6 @@ export function hash(s: string) {
 
 export const igual = (a: string, b: string) =>
   semAcento(a).replace(/\W+/g, " ").trim() === semAcento(b).replace(/\W+/g, " ").trim();
-
-export function maiuscula(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-export function semPontoFinal(s: string) {
-  return s.replace(/[\s.;:]+$/, "");
-}
 
 export function regexPalavra(termo: string, flags = "iu") {
   return new RegExp(`(^|[^\\p{L}])(${escapar(termo)})(?=[^\\p{L}]|$)`, flags);

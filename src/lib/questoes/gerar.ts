@@ -1,4 +1,13 @@
-import { embaralhar, normalizarTexto, palavrasChave, semAcento } from "../gerador";
+import { embaralhar } from "../sorteio";
+import {
+  extrairDefinicoes,
+  extrairFrases,
+  extrairListas,
+  normalizarTexto,
+  palavrasChave,
+  semAcento,
+  substantivos,
+} from "../material";
 import type { Modo, Questao, TipoQuestao } from "../tipos";
 import { candidatasDefinicao, candidatasExceto, candidatasLacuna } from "./candidatas-conceitos";
 import {
@@ -7,7 +16,6 @@ import {
   candidatasNumericas,
 } from "./candidatas-frases";
 import { hash, type Candidata } from "./comum";
-import { extrairDefinicoes, extrairFrases, extrairListas, substantivos } from "./mineracao";
 
 /** Peso de cada tipo na prova, por perfil (concurseiro: mais Certo/Errado e afirmativas). */
 const MISTURA: Record<Modo, [TipoQuestao, number][]> = {
