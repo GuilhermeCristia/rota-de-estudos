@@ -81,6 +81,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </Link>
               </nav>
             </div>
+            <p className="mt-3 text-xs text-tinta-suave">
+              Rota de Estudos · por Guilherme Cristian ·{" "}
+              <a
+                href="https://github.com/GuilhermeCristia/plano-de-estudos"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-tinta"
+              >
+                Código aberto (MIT)
+                <span className="sr-only"> (abre em nova aba)</span>
+              </a>
+            </p>
           </footer>
         </Provedores>
       </body>
