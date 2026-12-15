@@ -28,10 +28,11 @@ function pedido(corpo: unknown, cabecalhos: Record<string, string> = {}, mesmoIp
 
 const valido = { alvo: "questoes", texto: TEXTO, titulo: "Biologia", quantidade: 3 };
 
-function respostaGemini() {
-  const questoes = [
+function respostaGemini(
+  questoes: unknown = [
     { enunciado: "O que a fotossíntese produz?", alternativas: ["A", "B"], correta: 0 },
-  ];
+  ],
+) {
   return new Response(
     JSON.stringify({
       candidates: [{ content: { parts: [{ text: JSON.stringify({ questoes }) }] } }],
@@ -84,6 +85,22 @@ describe("POST /api/gerar", () => {
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(getUser).not.toHaveBeenCalled();
       expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it("devolve só as questões válidas da IA", async () => {
+      fetchMock.mockImplementation(async () =>
+        respostaGemini([
+          null,
+          { enunciado: "Sem alternativas" },
+          { enunciado: "Correta fora", alternativas: ["A", "B"], correta: 5 },
+          { enunciado: "Boa?", alternativas: ["A", "B"], correta: 1, nivel: "facil" },
+        ]),
+      );
+      const r = await POST(pedido(valido));
+      expect(r.status).toBe(200);
+      expect(await r.json()).toEqual({
+        questoes: [{ enunciado: "Boa?", alternativas: ["A", "B"], correta: 1, nivel: "facil" }],
+      });
     });
 
     it("continua validando o corpo", async () => {

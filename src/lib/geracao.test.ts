@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEXTO_REDES } from "@/test/fixtures";
+import { ErroPedidoIa } from "./ia/resposta";
 import {
   alternarAlvo,
   alvosDaUrl,
@@ -9,7 +10,6 @@ import {
   montarMaterial,
   nomeDoMaterial,
   nomesDosAlvos,
-  questoesValidas,
   textoSuficiente,
   type Alvos,
   type RespostasIa,
@@ -18,7 +18,7 @@ import {
 const TODOS: Alvos = { mapa: true, questoes: true, resumo: true };
 const naoPedido = { status: "rejected", reason: null } as const;
 const SEM_IA: RespostasIa = { mapa: naoPedido, questoes: naoPedido, resumo: naoPedido };
-const ok = (value: unknown) => ({ status: "fulfilled" as const, value });
+const ok = <T>(value: T) => ({ status: "fulfilled" as const, value });
 const questao = (enunciado: string) => ({
   enunciado,
   alternativas: ["a", "b", "c", "d"],
@@ -75,17 +75,6 @@ describe("entrada", () => {
     expect(nomeDoMaterial("", "Apostila.PDF")).toBe("Apostila");
     expect(nomeDoMaterial("")).toBe("Material de estudo");
   });
-
-  it("questoesValidas descarta questões quebradas", () => {
-    const boas = questoesValidas([
-      questao("ok"),
-      { ...questao("correta fora"), correta: 4 },
-      { ...questao("uma alternativa"), alternativas: ["a"] },
-      { ...questao(""), correta: 0 },
-    ]);
-    expect(boas.map((q) => q.enunciado)).toEqual(["ok"]);
-    expect(questoesValidas(undefined)).toEqual([]);
-  });
 });
 
 describe("montarMaterial", () => {
@@ -118,8 +107,8 @@ describe("montarMaterial", () => {
       usouIa: true,
       respostas: {
         mapa: ok({ mapa: { texto: "Redes (IA)", filhos: [] }, resumo: "r", conexoes: [] }),
-        questoes: ok({ questoes: [questao("da IA"), { enunciado: "quebrada" }] }),
-        resumo: { status: "rejected", reason: 503 },
+        questoes: ok({ questoes: [questao("da IA")] }),
+        resumo: { status: "rejected", reason: new ErroPedidoIa(503) },
       },
     });
     expect(m.origemMapa).toBe("ia");
@@ -136,7 +125,7 @@ describe("montarMaterial", () => {
     const m = montarMaterial({
       ...base,
       usouIa: true,
-      respostas: { ...SEM_IA, mapa: { status: "rejected", reason: 429 } },
+      respostas: { ...SEM_IA, mapa: { status: "rejected", reason: new ErroPedidoIa(429) } },
     });
     expect(m.avisoIa).toMatch(/cota de uso/);
   });
