@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  bonusDoMonstro,
   caminho,
+  direcaoDaTecla,
   geradorAleatorio,
   gerarAndar,
+  mensagemDeVitoria,
+  mensagemDoAndar,
+  mensagemDoItem,
+  mensagemEscadaTrancada,
   moverInimigos,
+  pontosDoAcerto,
+  pontuacaoFinal,
   proximoAlvo,
   TAMANHO,
   TOTAL_ANDARES,
@@ -200,5 +208,57 @@ describe("proximoAlvo", () => {
   it("sem monstros, aponta a escada", () => {
     const sala = salaVazia();
     expect(proximoAlvo(sala, { x: 1, y: 1 })).toEqual(sala.escada);
+  });
+});
+
+describe("pontuação", () => {
+  it("acerto vale 20 e sobe 5 por sequência, até 45", () => {
+    expect([1, 2, 3, 6, 7, 20].map(pontosDoAcerto)).toEqual([20, 25, 30, 45, 45, 45]);
+  });
+
+  it("vitória soma 30 por coração; derrota não", () => {
+    expect(pontuacaoFinal(200, true, 3)).toBe(290);
+    expect(pontuacaoFinal(200, false, 3)).toBe(200);
+  });
+
+  it("só a Prova Viva dá bônus", () => {
+    expect(bonusDoMonstro("prova")).toBe(100);
+    expect(bonusDoMonstro("gosma")).toBe(0);
+  });
+});
+
+describe("mensagens", () => {
+  it("anuncia o andar e o último andar", () => {
+    expect(mensagemDoAndar(1, 4)).toBe(
+      `Andar 1 de ${TOTAL_ANDARES}: derrote os 4 monstros para abrir a escada.`,
+    );
+    expect(mensagemDoAndar(TOTAL_ANDARES, 1)).toBe("Último andar: a Prova Viva guarda a escada!");
+  });
+
+  it("escada trancada concorda o número", () => {
+    expect(mensagemEscadaTrancada(1)).toBe("A escada está trancada: faltam 1 monstro.");
+    expect(mensagemEscadaTrancada(3)).toBe("A escada está trancada: faltam 3 monstros.");
+  });
+
+  it("itens recuperam coração ou dão bônus com a vida cheia", () => {
+    const bau = { x: 1, y: 1, tipo: "bau" as const };
+    const pocao = { x: 1, y: 1, tipo: "pocao" as const };
+    expect(mensagemDoItem(bau, false)).toBe("Baú aberto: você recuperou um coração!");
+    expect(mensagemDoItem(pocao, false)).toBe("Poção: você recuperou um coração!");
+    expect(mensagemDoItem(pocao, true)).toBe("Você achou 40 pontos de bônus!");
+  });
+
+  it("vitória sobre o monstro diz quantos faltam ou que a escada abriu", () => {
+    expect(mensagemDeVitoria("gosma", 2)).toMatch(/derrotado! Faltam 2\.$/);
+    expect(mensagemDeVitoria("gosma", 0)).toBe("Sala limpa: a escada abriu! Vá até ela.");
+  });
+});
+
+describe("direcaoDaTecla", () => {
+  it("aceita setas e WASD, maiúsculas ou não", () => {
+    expect(direcaoDaTecla("ArrowUp")).toEqual([0, -1]);
+    expect(direcaoDaTecla("W")).toEqual([0, -1]);
+    expect(direcaoDaTecla("d")).toEqual([1, 0]);
+    expect(direcaoDaTecla("Enter")).toBeUndefined();
   });
 });
