@@ -121,7 +121,8 @@ Como a rota `/api/gerar` se protege:
 
 ## Contribuindo
 
-- Rode `npm run format` e `npm run lint` antes de commitar; o CI (`.github/workflows/ci.yml`) roda lint, formatação, tipos, testes e build em cada PR, sem segredos (o app compila no modo local). Node 24 (`.nvmrc`).
+- O `npm install` instala um hook de pre-commit (simple-git-hooks + lint-staged) que só roda o Prettier nos arquivos em stage. Lint, tipos e testes ficam com você (`npm run lint`, `npm run typecheck`, `npm run test`) e com o CI. Para pular o hook numa vez, use `SKIP_SIMPLE_GIT_HOOKS=1 git commit …`.
+- O CI (`.github/workflows/ci.yml`) roda lint, formatação, tipos, testes e build em cada PR, sem segredos (o app compila no modo local). Node 24 (`.nvmrc`).
 - Textos da interface e nomes no código em português, com o vocabulário do [`GLOSSARY.md`](GLOSSARY.md). Decisões difíceis de reverter ficam em [`docs/adr/`](docs/adr/).
 - `src/lib/` guarda as regras puras (com testes ao lado) **e** os adaptadores do navegador: `store/` (com os hooks `useColecao` e `usePerfil`), `pdf.ts` (pdf.js), `anexos.ts` (IndexedDB e Storage), `pixel.ts` (canvas e áudio) e `sprites.ts` (arte). Os testes cobrem as regras puras. Componentes e hooks de tela ficam em `src/components/`.
 - Toda leitura e gravação de dados passa por `src/lib/store` (Supabase quando logado, `localStorage` no modo local; um adaptador para cada, em `store/local.ts` e `store/supabase.ts`).
